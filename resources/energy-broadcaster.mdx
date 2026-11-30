@@ -16,7 +16,7 @@ Your keys stay with you: the broadcaster receives an already signed transaction 
 3. Set the URL as the node in your wallet's network settings, or use it from your server over HTTP or gRPC (the dashboard shows the gRPC server, port and TLS settings).
 
 <Warning>
-  The broadcast URL works like a password: anyone who has it spends your balance. If it leaks, switch the broadcaster off in the dashboard and create a new one.
+  The broadcast URL works like a password: anyone who has it spends your balance. If it leaks, switch the broadcaster off in the dashboard and create a new one. To limit who can use it, list your wallets' addresses in **Allowed sender addresses** below.
 </Warning>
 
 ## What is covered
@@ -51,6 +51,7 @@ All settings are on the [Broadcast](https://tronrental.com/dashboard/broadcast) 
 | **Delegate bandwidth** | On (default) — the broadcaster also delegates bandwidth to a sender that lacks it. Off — the sender pays for bandwidth itself, in TRX if it has no free bandwidth. |
 | **Contract calls** | Off — swaps, transfers of other tokens and contract calls are broadcast without energy and nothing is charged. Transfers of USDT, USDC, USDD, A7A5 and TRX are not affected. |
 | **Revert protection** | Shown when contract calls are on. If the simulation shows the call would fail, the broadcaster checks it again on the next block; if it still fails, the transaction is not broadcast, the wallet gets an error, nothing is charged and no TRX is burned. If the next block does not arrive within a few seconds or our nodes are unavailable, the call is sent as with protection off. Rarely a call that would have gone through is refused — for example, one that relies on an `approve` sent a second earlier and not yet in a block; send it again a few seconds later. Off — a failing call is broadcast without delegation, and the sender pays the fee. |
+| **Allowed sender addresses** | Empty (default) — any address can use the broadcaster. With addresses listed, only they get energy: a transaction from any other address is rejected and nothing is charged. With an empty list, anyone who learns the URL spends your balance, and that risk is yours. Up to 100 addresses; clear the list to allow any address again. |
 | **Pause** | The broadcast URL stops answering the wallet entirely — reading the balance included — until you resume it. |
 
 Transfers, swaps and contract calls that go through the broadcaster appear in the dashboard with their result: energy delegated and charged, or the reason it went out without energy.
