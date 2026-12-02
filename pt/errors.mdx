@@ -87,6 +87,7 @@ Retornados no formato padrão, em `detail.error.code`:
 | `INVALID_DURATION` | `400` | Duração não está entre os valores aceitos |
 | `ORDER_NOT_FOUND` | `404` | O ID do pedido não existe |
 | `ORDER_NOT_RECLAIMABLE` | `409` | O pedido ainda não é um pedido de largura de banda entregue (`filled`) ou falhou — só um pedido assim pode ser recuperado. Um pedido entregue cuja largura de banda é liberada automaticamente no fim do prazo também não pode ser recuperado antes |
+| `TOO_MANY_OPEN_COIN_DEPOSITS` | `400` | A conta já tem 10 depósitos em cripto não pagos (`POST /api/v1/nowpayments/deposit`). Nada foi criado — pague um deles ou aguarde até que os não pagos expirem (até 8 dias). Cancelar um depósito não libera o lugar dele |
 | `RATE_LIMIT_EXCEEDED` | `429` | Requisições em excesso — veja [Limites de Taxa](/pt/resources/rate-limits) |
 
 <Note>

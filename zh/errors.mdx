@@ -82,6 +82,7 @@ description: "API 错误代码及处理方式"
 | `INVALID_DURATION` | `400` | 时长不在允许的取值之内 |
 | `ORDER_NOT_FOUND` | `404` | 订单 ID 不存在 |
 | `ORDER_NOT_RECLAIMABLE` | `409` | 订单尚未成为已交付（`filled`）的带宽订单，或已失败——只有此类订单可以提前回收。带宽在租期结束时自动收回的已交付订单，同样不能提前回收 |
+| `TOO_MANY_OPEN_COIN_DEPOSITS` | `400` | 账户已有 10 笔未支付的币种充值（`POST /api/v1/nowpayments/deposit`）。未创建任何内容——请支付其中一笔，或等待未支付的充值过期（最多 8 天）。取消充值不会释放名额 |
 | `RATE_LIMIT_EXCEEDED` | `429` | 请求过多——参见[速率限制](/zh/resources/rate-limits) |
 
 <Note>
