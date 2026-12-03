@@ -69,17 +69,15 @@ unidades de cuota costó la llamada — `1` en este caso. Consulta [Unidades de 
   sea cual sea su tamaño.
 - Un límite flexible en los planes Start, Growth y Pro: cuando se agota la cuota, las solicitudes siguen
   funcionando y el uso por encima de ella se factura como excedente.
+- Historial de direcciones y contratos, transferencias TRC-20 y eventos de transacciones y bloques en
+  el formato común `/v1` de TRON, en el mismo host — consulta [Historial y eventos](/es/node-api/history).
 - CORS, para que las aplicaciones de navegador puedan llamar al nodo directamente.
 
 ## Qué no incluye
 
-Esto no forma parte de la API del nodo, así que Node API no lo ofrece:
-
-- **Historial de direcciones y datos indexados** — transferencias de una dirección, transferencias
-  TRC-20 por dirección, consultas de eventos de contratos (rutas como `/v1/...` y `/event/...`). Las
-  solicitudes a esas rutas reciben `404 not_found`. Para seguir transferencias, lee los bloques y sus
-  recibos — consulta el ejemplo «Seguir transferencias USDT» en [Ejemplos de código](/es/node-api/examples).
-- **JSON-RPC** (`/jsonrpc`, métodos `eth_*`) no está habilitado.
+- **Otras rutas indexadas** — las rutas `/v1/...` que no aparecen en
+  [Historial y eventos](/es/node-api/history), como las consultas de eventos de contratos, y
+  `/event/...`. Las solicitudes a esas rutas reciben `404 not_found`.
 - **Métodos que reciben una clave privada**, como `gettransactionsign` o `easytransferbyprivate`. El
   nodo no los sirve; reciben `404 method_not_found` y no cuestan nada. Firma de tu lado.
 - **Otros servicios gRPC** y la reflexión del servidor gRPC. Consulta [gRPC](/es/node-api/grpc).
@@ -108,6 +106,9 @@ Por gRPC, los mismos valores llegan en los metadatos finales: `x-node-api-wu`, `
   </Card>
   <Card title="Ejemplos de código" icon="code" href="/es/node-api/examples">
     Conectar, enviar USDT y seguir USDT con TronWeb, tronpy, curl y grpcurl.
+  </Card>
+  <Card title="Historial y eventos" icon="clock-rotate-left" href="/es/node-api/history">
+    Historial de direcciones, transferencias TRC-20 y eventos bajo `/v1`.
   </Card>
   <Card title="Planes y facturación" icon="credit-card" href="/es/node-api/plans">
     Cuotas, límites, excedente, prueba y renovación.
