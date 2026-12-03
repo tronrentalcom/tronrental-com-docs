@@ -51,7 +51,7 @@ As recusas não são cobradas e não trazem `X-Node-API-WU`, exceto `method_not_
 | `403` | `no_plan` | A conta não tem plano do Node API | Assine um plano |
 | `403` | `plan_expired` | A assinatura não está ativa: a renovação não foi paga, a assinatura terminou ou o teste acabou | Recarregue o saldo ou assine um plano |
 | `403` | `account_blocked` | O acesso à API da conta está suspenso | Fale com o suporte |
-| `404` | `not_found` | Não é um caminho de método do nó: fora de `/wallet/*` e `/walletsolidity/*` (por exemplo, `/v1/...` ou `/jsonrpc`), ou um nome de método com caracteres que não são letras e dígitos | Verifique o caminho |
+| `404` | `not_found` | Não é um caminho que o Node API atende: fora de `/wallet/*`, `/walletsolidity/*` e dos caminhos de [Histórico e eventos](/pt/node-api/history), ou um nome de método com caracteres que não são letras e dígitos | Verifique o caminho |
 | `404` | `method_not_found` | O nó não tem esse método. Os nomes dos métodos diferenciam maiúsculas de minúsculas, como no java-tron: `getaccount`, mas `getReward`. Custa 0 WU | Verifique a grafia |
 | `405` | `method_not_allowed` | Um método HTTP diferente de `GET` ou `POST` | Use `GET` ou `POST` |
 | `413` | `body_too_large` | O corpo da requisição passa de 512 KB | Envie um corpo menor |
@@ -68,6 +68,9 @@ As recusas não são cobradas e não trazem `X-Node-API-WU`, exceto `method_not_
 | `503` | `busy` | Nenhuma conexão livre com o nó em 2 segundos | Aguarde `Retry-After` |
 | `503` | `no_node` | Nenhum nó disponível no momento | Aguarde `Retry-After` |
 | `503` | `no_snapshot` | O serviço não consegue verificar chaves no momento | Aguarde `Retry-After` |
+
+Os caminhos de histórico e eventos respondem a um parâmetro inválido com `400` no seu próprio formato e
+acrescentam dois códigos, `index_unavailable` e `node_behind` — veja [Histórico e eventos](/pt/node-api/history#erros).
 
 No gRPC, os mesmos códigos chegam nos metadados finais `x-node-api-reason`, com um status gRPC no lugar
 do HTTP — veja [gRPC](/pt/node-api/grpc).

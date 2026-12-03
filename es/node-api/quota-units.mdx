@@ -55,6 +55,14 @@ la fórmula.
 Los rangos (`getblockbylimitnext`, `getblockbylatestnum`) se cobran siempre según la fórmula, sobre la
 respuesta completa, y devuelven como máximo 10 bloques por llamada.
 
+## Historial y eventos
+
+Las rutas `/v1` se ponderan según lo que leen. El historial TRC-20 cuesta 1 WU por cada 100 MB de
+índice leído (como mínimo lo que da el tamaño de su respuesta) — normalmente unos pocos WU, como máximo
+20 por llamada. Una página de transacciones añade, por cada transacción, lo que costarían
+`gettransactionbyid` y `gettransactioninfobyid`. Los eventos cuestan lo que cuestan los recibos de los
+que se leen. Consulta [Historial y eventos](/es/node-api/history#coste-y-límites).
+
 ## Ejemplos medidos
 
 | Llamada | Respuesta | WU |

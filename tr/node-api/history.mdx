@@ -1,0 +1,215 @@
+---
+title: "Geçmiş ve Olaylar"
+description: "/v1 altında adres ve kontrat geçmişi, TRC-20 transferleri, işlem ve blok olayları"
+---
+
+## Nedir
+
+Node API, düğüm yöntemleriyle aynı adreste ve aynı anahtarla, yaygın TRON `/v1` formatının geçmiş ve
+olay yollarını yanıtlar. Bu format için yazılmış bir istemci, adresi ve anahtarı değiştirdiğinizde
+çalışır.
+
+| Yol | Ne döndürür |
+|---|---|
+| `GET /v1/accounts/{address}/transactions/trc20` | Bir adresten giden ve adrese gelen TRC-20 transferleri |
+| `GET /v1/accounts/{address}/transactions` | Bir adresin işlemleri: gönderdikleri ve ona gönderilenler |
+| `GET /v1/contracts/{address}/transactions` | Bir kontrata gönderilen işlemler — çağrıları |
+| `GET /v1/transactions/{id}/events` | Bir işlemin olayları (log'ları) |
+| `GET /v1/blocks/{number}/events` | Bir bloğun olayları |
+| `GET /v1/blocks/latest/events` | En son bloğun olayları |
+
+- Yalnızca `GET`; diğer HTTP yöntemleri `405 method_not_allowed` alır.
+- `{address}` base58 (`T…`) veya hex (`41…`, `0x41…`) biçimindedir.
+- Anahtar, her yöntemde olduğu gibi `TRON-PRO-API-KEY` başlığında ya da yolda gider:
+  `https://node.tronrental.com/<YOUR_KEY>/v1/accounts/{address}/transactions`.
+- Diğer `/v1/...` yolları — örneğin `/v1/accounts/{address}` veya `/v1/contracts/{address}/events` —
+  sunulmaz ve `404 not_found` alır.
+- `GET /healthcheck` anahtarsız olarak `200 {"ok": true}` yanıtı verir: TronWeb'in `isConnected()`
+  yöntemi onu çağırır.
+
+```bash
+curl -s 'https://node.tronrental.com/v1/accounts/TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t/transactions/trc20?limit=20&only_to=true' \
+  -H 'TRON-PRO-API-KEY: <YOUR_KEY>' --compressed
+```
+
+## Ne kadar geriye
+
+| Veri | Şu tarihten itibaren |
+|---|---|
+| Bir adresin giden işlemleri ve giden TRC-20 transferleri | Ağın başlangıcı |
+| Bir adresin gelen işlemleri, bir kontratın çağrıları | 2026-05-01 00:00 UTC |
+| Bir adresin gelen TRC-20 transferleri | 2026-06-01 00:00 UTC |
+| İç işlemleri olan bir kontrat çağrısı içeren `…/transactions` sayfaları | 2026-10-08 07:32:42 UTC (blok 86,924,000) |
+| Bir işlemin veya bloğun olayları | Herhangi bir blok |
+
+Her tarihten daha yeni geçmiş her zamanki gibi sunulur; tarihin üstündeki son sayfa yine bir
+`fingerprint` taşır, ve tarihin altını okuyacak çağrı ne geçirmeniz gerektiğini söyleyen bir `400` alır:
+
+```json
+{
+  "success": false,
+  "error": "incoming transfers before 2026-06-01 are not available yet: pass only_from=true, or min_timestamp >= 1780272000000",
+  "statusCode": 400
+}
+```
+
+- `only_from=true` ile bir adresin giden tarafı ağın başlangıcına kadar okunur.
+- 2026-10-08'den önceki, TRX veya token'ları ileriye aktarmış olabilecek (iç işlemler) kontrat çağrıları,
+  bunlar olmadan gösterilmek yerine reddedilir. USDT kontratının çağrıları her zaman yanıtlanır: bu
+  kontrat başka hiçbir kontratı çağırmaz.
+
+## Parametreler
+
+Geçmiş — üç `…/transactions` yolu:
+
+| Parametre | Anlam |
+|---|---|
+| `limit` | Sayfa başına öğe, 1–200. Varsayılan 20 |
+| `fingerprint` | Sonraki sayfanın başladığı yer: önceki sayfanın `meta.fingerprint` değeri |
+| `order_by` | `block_timestamp,desc` (varsayılan, en yeniler önce) veya `block_timestamp,asc` |
+| `min_timestamp`, `max_timestamp` | Milisaniye cinsinden sınırlar. `0` sınır yok demektir |
+| `only_confirmed`, `only_unconfirmed` | `true` — yalnızca kesinleşmiş bloklar ya da yalnızca onların üstündeki bloklar. İkisi birden değil |
+| `only_to`, `only_from` | Yalnızca hesaplar: yalnızca gelen ya da yalnızca giden |
+| `contract_address` | Yalnızca TRC-20 geçmişi: tek bir token'ın transferleri |
+
+`search_internal` kabul edilir ve hiçbir etkisi yoktur. Bir kontratın `…/transactions` yolunun tek bir
+tarafı vardır — ona gönderilenler — bu yüzden orada `only_to` ve `only_from` uygulanmaz.
+
+Olaylar: `limit` (1–200, varsayılan 20), `fingerprint`, `only_confirmed` veya `only_unconfirmed`.
+
+## Sayfalama
+
+Ardından başka sayfa gelen bir sayfa `meta.fingerprint` ve `meta.links.next` taşır — yeni
+`fingerprint` ile aynı URL (ve anahtarı yola koyduysanız anahtarınız). Son sayfada ikisi de yoktur.
+
+Tek bir geçmiş çağrısı indeksin sınırlı bir bölümünü okur. Bu yüzden bir sayfa `limit` değerinden kısa,
+hatta boş dönebilir ve yine de `next` taşıyabilir. `next` kaybolana kadar onu izlemeye devam edin;
+`next` taşıyan boş bir sayfa son değildir.
+
+```python
+import requests
+
+URL = "https://node.tronrental.com/v1/accounts/{}/transactions/trc20"
+HEADERS = {"TRON-PRO-API-KEY": "<YOUR_KEY>"}
+
+def incoming_usdt(address, since_ms):
+    url = URL.format(address)
+    params = {"only_to": "true", "min_timestamp": since_ms, "limit": 200,
+              "contract_address": "TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t"}
+    while url:
+        page = requests.get(url, params=params, headers=HEADERS).json()
+        yield from page["data"]
+        url, params = page.get("meta", {}).get("links", {}).get("next"), None
+```
+
+## Yanıtlar
+
+### TRC-20 transferleri
+
+```json
+{
+  "data": [
+    {
+      "transaction_id": "8f0c…",
+      "token_info": {
+        "symbol": "USDT",
+        "address": "TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t",
+        "decimals": 6,
+        "name": "Tether USD"
+      },
+      "block_timestamp": 1796149026000,
+      "from": "TXa…",
+      "to": "TQb…",
+      "type": "Transfer",
+      "value": "1500000"
+    }
+  ],
+  "success": true,
+  "meta": {
+    "at": 1796282340623,
+    "page_size": 1,
+    "fingerprint": "…",
+    "links": { "next": "https://node.tronrental.com/v1/accounts/…/transactions/trc20?fingerprint=…" }
+  }
+}
+```
+
+- Yalnızca `Transfer` olayları; `Approval` bu geçmişte yer almaz.
+- `value`, token'ın en küçük birimleri cinsinden bir dizedir; `10^decimals` ile bölün.
+- `block_timestamp` ve `meta.at` milisaniye cinsindendir. Adresler base58'dir.
+
+### İşlemler
+
+Her öğe, düğümün sakladığı haliyle işlemdir — `txID`, `raw_data`, `raw_data_hex`, `signature`,
+`ret` — artı makbuzundan alanlar: `blockNumber`, `block_timestamp` (ms), `net_usage`, `net_fee`,
+`energy_usage`, `energy_fee`, `energy_usage_total`, `internal_transactions` ve `ret[0].fee` içindeki
+ücret. `raw_data` içindeki adresler, düğümün verdiği gibi hex'tir.
+
+- Başarısız işlemler (`REVERT`, `OUT_OF_ENERGY`) dahildir.
+- `/v1/contracts/{address}/transactions` içinde `blockNumber` ve `block_timestamp` dizedir ve
+  `ret[0]` içinde `fee` yoktur — bu formatın istemcilerinin beklediği gibi.
+- Bir iç işlem: `internal_tx_id`, `from_address`, `to_address` ve `note`, `rejected` ile
+  `call_value` içeren `data` (TRX `_` altında, bir TRC-10 token'ı kendi kimliği altında; yalnızca bir
+  değer aktarıldığında bulunur).
+
+### Olaylar
+
+```json
+{
+  "block_number": 78000000,
+  "block_timestamp": 1764000000000,
+  "caller_contract_address": "TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t",
+  "contract_address": "TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t",
+  "event_index": 0,
+  "event_name": "Transfer",
+  "event": "Transfer(address indexed from, address indexed to, uint256 value)",
+  "result": { "0": "0x…", "1": "0x…", "2": "1500000", "from": "0x…", "to": "0x…", "value": "1500000" },
+  "result_type": { "from": "address", "to": "address", "value": "uint256" },
+  "transaction_id": "8f0c…"
+}
+```
+
+- En yeniler önce: bloğun son işlemi ve onun içinde son log.
+- `_unconfirmed: true`, kesinleşmiş zincir ucunun üstündeki bir olayı işaretler.
+- Bilinmeyen bir işlem, olayı olmayan bir blok ya da henüz üretilmemiş bir blok: boş `data` ile `200`.
+- Log'lar, kontratın zincirdeki ABI'siyle çözülür. ABI'si olmayan bir kontrat için yaygın olaylar
+  (`Transfer`, `Approval`, `Swap`, `Sync` ve diğerleri) standart imzalarıyla çözülür; adlandırılamayan
+  bir log `event_name: ""` ve boş bir `result` ile gelir.
+
+TronWeb ile yalnızca `fullHost` ve anahtarı ayarlayın: olay yöntemleri bu yolları aynı adreste çağırır.
+
+```javascript
+const { TronWeb } = require('tronweb');
+
+const tronWeb = new TronWeb({
+  fullHost: 'https://node.tronrental.com',
+  headers: { 'TRON-PRO-API-KEY': '<YOUR_KEY>' },
+});
+
+const events = await tronWeb.event.getEventsByTransactionID(txId);
+```
+
+## Maliyet ve limitler
+
+| Çağrı | WU | Saniye başına limit |
+|---|---|---|
+| TRC-20 geçmişi | Okunan her 100 MB indeks için 1 WU, en az yanıtın boyutu kadar — genellikle birkaç WU, en fazla 20 | Okuma (saniyedeki WU) |
+| Bir adresin veya kontratın işlemleri | İndeks okuması artı her işlem için `gettransactionbyid` ve `gettransactioninfobyid` çağrılarının size tutacağı kadar — 20 işlemlik bir sayfa yaklaşık 40 WU ve üzeri | Okuma (saniyedeki WU) |
+| Bir işlemin olayları | `gettransactioninfobyid` gibi — makbuzun boyutuna göre | Okuma (saniyedeki WU) |
+| Bir bloğun olayları | `gettransactioninfobyblocknum` gibi: yeni bir blok (zincir ucundan en fazla 20 geride) 2 WU, daha eskisi boyutuna göre | Blok çağrıları |
+
+`X-Node-API-WU` başlığı her çağrının maliyetini gösterir. Hatalı parametreler için bir `400` en fazla
+1 WU tutar. Bkz. [Kota birimleri](/tr/node-api/quota-units).
+
+## Hatalar
+
+| Durum | Gövde veya `code` | Anlam | Ne yapmalı |
+|---|---|---|---|
+| `400` | `{"success": false, "error": "…", "statusCode": 400}` | Hatalı bir parametre, başka bir sorgudan gelen bir `fingerprint` ya da geçmişin henüz ulaşmadığı bir tarih | `error` alanını okuyun ve isteği düzeltin |
+| `503` | `index_unavailable` | İndeks meşgul, zincire yetişmeye çalışıyor ya da adres tek bir çağrı için fazla yoğun (`min_timestamp`/`max_timestamp` aralığını daraltın) | Birkaç saniye içinde yeniden deneyin |
+| `503` | `node_behind` | İşlemler: düğüm sayfadaki bir bloğa henüz ulaşmadı | Yeniden deneyin |
+| `503` | `degraded` | Eski blokların geçmişi ve olayları kısıtlı modda sunulmaz | Daha sonra yeniden deneyin |
+| `502` | `node_error` | Sayfa oluşturulurken düğüm yanıt vermedi | Yeniden deneyin |
+
+Diğer tüm retler — anahtar, plan, limitler — düğüm yöntemlerindekiyle aynıdır: bkz.
+[Limitler ve hatalar](/tr/node-api/errors).

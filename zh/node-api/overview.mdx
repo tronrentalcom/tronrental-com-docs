@@ -55,14 +55,12 @@ curl -i -X POST https://node.tronrental.com/wallet/getaccount \
 - 最多 10 个端点（视套餐而定），每个都有独立的密钥、IP 白名单和用量计数器。
 - 新区块固定计价：距链头 20 个以内的区块无论大小均为 3 WU，其回执为 2 WU。
 - Start、Growth 和 Pro 套餐为软限制：配额用完后，请求仍可正常使用，超出配额的用量按超额用量计费。
+- 同一主机上提供通用 TRON `/v1` 格式的地址和合约历史、TRC-20 转账，以及交易和区块事件——参见[历史与事件](/zh/node-api/history)。
 - 支持 CORS，浏览器应用可以直接调用节点。
 
 ## 不包含的内容
 
-以下内容不属于节点 API，因此 Node API 不提供：
-
-- **地址历史和索引数据**——某个地址的转账、按地址查询的 TRC-20 转账、合约事件查询（如 `/v1/...` 和 `/event/...` 这类路径）。对它们的请求会得到 `404 not_found`。要跟踪转账，请读取区块及其回执——参见[代码示例](/zh/node-api/examples)中的“监听 USDT”示例。
-- **JSON-RPC**（`/jsonrpc`、`eth_*` 方法）未开启。
+- **其他索引路径**——未列在[历史与事件](/zh/node-api/history)中的 `/v1/...` 路径（例如合约事件查询），以及 `/event/...`。对它们的请求会得到 `404 not_found`。
 - **需要私钥的方法**，如 `gettransactionsign` 或 `easytransferbyprivate`。节点不提供这些方法；对它们的请求会得到 `404 method_not_found`，且不计费。请在您这边签名。
 - **其他 gRPC 服务**以及 gRPC 服务器反射。参见 [gRPC](/zh/node-api/grpc)。
 
@@ -88,6 +86,9 @@ curl -i -X POST https://node.tronrental.com/wallet/getaccount \
   </Card>
   <Card title="代码示例" icon="code" href="/zh/node-api/examples">
     使用 TronWeb、tronpy、curl 和 grpcurl 接入、发送 USDT 和监听 USDT。
+  </Card>
+  <Card title="历史与事件" icon="clock-rotate-left" href="/zh/node-api/history">
+    `/v1` 下的地址历史、TRC-20 转账和事件。
   </Card>
   <Card title="套餐与计费" icon="credit-card" href="/zh/node-api/plans">
     配额、限制、超额用量、试用和续费。
