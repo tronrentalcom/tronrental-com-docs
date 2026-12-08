@@ -12,7 +12,7 @@ Transfer Packages are prepaid bundles of USDT transfers. Buy a package of N tran
 1. **Buy a package** for a specific TRON address (e.g., 500 transfers)
 2. Each outgoing USDT transfer **automatically gets energy**
 3. Package counter decrements with each transfer
-4. An active package also pays **one transfer every 24 hours** as a daily fee — the first one at activation, so a 500-transfer package starts with 499 left. A single transfer (`single_transfer: true`) has no daily fee
+4. Your packages on one address pay **one daily fee together: one transfer every 24 hours**, taken from the oldest active package that still has transfers left. The first package on an address pays it at activation, so a 500-transfer package starts with 499 left. A package bought for an address where you already have an active package starts with all its transfers; when the paying package runs out, the next one takes over the daily fee. A single transfer (`single_transfer: true`) has no daily fee
 5. When the package is exhausted, monitoring stops
 
 ### Pause
@@ -21,7 +21,7 @@ If the address will not send transfers for a while, [pause](/api-reference/trans
 
 - While paused, the daily transfer is not charged, transfers from the address get no energy and are not counted, and BW Guarantee is withdrawn. The remaining transfers are kept with no time limit.
 - The pause request answers in about 15 seconds and is in force from the response; a transfer sent before the response is still counted.
-- [Resume](/api-reference/transfer-packages/resume) when you need the address again. If the paid 24 hours ran out during the pause, one transfer is charged at once and the next 24 hours count from the resume; otherwise nothing is charged. A package with one transfer left is never charged on resume.
+- [Resume](/api-reference/transfer-packages/resume) when you need the address again. If the paid 24 hours ran out during the pause, one transfer is charged at once — one for the address, not one per package — and the next 24 hours count from the resume; otherwise nothing is charged. A package with one transfer left is never charged on resume.
 - Repeating a pause or a resume changes nothing and charges nothing.
 - While your packages on an address are paused, you cannot buy a new package for that address — resume first.
 

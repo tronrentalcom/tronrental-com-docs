@@ -12,7 +12,7 @@ Os Pacotes de Transferência são pacotes pré-pagos de transferências USDT. Co
 1. **Compre um pacote** para um endereço TRON específico (ex.: 500 transferências)
 2. Cada transferência USDT de saída **recebe energia automaticamente**
 3. O contador do pacote diminui a cada transferência
-4. Um pacote ativo também paga **uma transferência a cada 24 horas** como taxa diária — a primeira na ativação, por isso um pacote de 500 transferências começa com 499 restantes. Uma transferência única (`single_transfer: true`) não tem taxa diária
+4. Seus pacotes em um mesmo endereço pagam **uma única taxa diária juntos: uma transferência a cada 24 horas**, descontada do pacote ativo mais antigo que ainda tenha transferências. O primeiro pacote de um endereço paga a taxa na ativação, por isso um pacote de 500 transferências começa com 499 restantes. Um pacote comprado para um endereço onde você já tem um pacote ativo começa com todas as transferências; quando o pacote pagante se esgota, o próximo assume a taxa diária. Uma transferência única (`single_transfer: true`) não tem taxa diária
 5. Quando o pacote é esgotado, o monitoramento é interrompido
 
 ### Pausa
@@ -21,7 +21,7 @@ Se o endereço vai ficar um tempo sem enviar transferências, [pause](/pt/api-re
 
 - Durante a pausa, a transferência diária não é cobrada, as transferências do endereço não recebem energia e não são contadas, e o BW Guarantee é retirado. As transferências restantes são mantidas, sem limite de tempo.
 - A requisição de pausa responde em cerca de 15 segundos e vale a partir da resposta; uma transferência enviada antes da resposta ainda é contada.
-- [Retome](/pt/api-reference/transfer-packages/resume) quando precisar do endereço de novo. Se as 24 horas pagas acabaram durante a pausa, uma transferência é cobrada na hora e as próximas 24 horas contam a partir da retomada; caso contrário, nada é cobrado. Um pacote com uma única transferência restante nunca é cobrado na retomada.
+- [Retome](/pt/api-reference/transfer-packages/resume) quando precisar do endereço de novo. Se as 24 horas pagas acabaram durante a pausa, uma transferência é cobrada na hora — uma por endereço, não uma por pacote — e as próximas 24 horas contam a partir da retomada; caso contrário, nada é cobrado. Um pacote com uma única transferência restante nunca é cobrado na retomada.
 - Repetir uma pausa ou uma retomada não altera nada e não cobra nada.
 - Enquanto seus pacotes em um endereço estão pausados, você não pode comprar um novo pacote para esse endereço — retome primeiro.
 
