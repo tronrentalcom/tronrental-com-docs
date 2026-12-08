@@ -14,7 +14,7 @@ description: "Transfer paketlerinizi yeni bir TRON adresine taşıyın"
 - Yeni adres TRON ağında henüz etkinleştirilmemişse, [satın almada](/tr/api-reference/transfer-packages/buy) olduğu gibi hesabınızın masrafıyla etkinleştirilir.
 - Eski adresten yapılan transferler yanıttan sonra artık karşılanmaz ve sayılmaz.
 
-Yeni adreste herhangi bir hesaba ait **hiç transfer paketi** ve **aktif Akıllı Mod** olmamalıdır.
+Hesabınızın paketleri yeni adreste zaten çalışıyorsa taşınan transferler onlara eklenir — o adrese bir paket daha [satın aldığınızda](/tr/api-reference/transfer-packages/buy) olduğu gibi. Yeni adreste **başka bir hesaba ait paket**, **duraklatılmış paketiniz** ve **aktif Akıllı Mod** olmamalıdır.
 
 <Warning>
   **Çağrı yaklaşık 15 saniye veya daha uzun sürede yanıt verir** — istemcinizin zaman aşımını 60 saniye olarak ayarlayın. Önce eski adrese teslimat durdurulur ve ondan önceden gönderilmiş transferler sayılır. Yanıttan sonra eski adresten yapılan bir transfer enerji almaz. Cüzdanı değiştirmeden önce yanıtı bekleyin.
@@ -114,10 +114,11 @@ Bunlar herhangi bir şey değiştirilmeden veya düşülmeden önce gelir — pa
 | `ADDRESS_NOT_ALLOWED` | `400` | Paketler bu adrese taşınamaz |
 | `CONTRACT_ADDRESS_NOT_SUPPORTED` | `400` | `new_address` bir cüzdan değil, akıllı kontrattır |
 | `PACKAGE_NOT_FOUND` | `404` | Hesabınızın `address` üzerinde aktif veya duraklatılmış paketi yok |
-| `PACKAGE_NOT_SETTLED` | `400` | `address` üzerindeki bir paketin etkinleştirilmesi hâlâ sürüyor — daha sonra yeniden deneyin |
+| `PACKAGE_NOT_SETTLED` | `400` | `address` veya `new_address` üzerindeki bir paketin etkinleştirilmesi hâlâ sürüyor — daha sonra yeniden deneyin |
 | `ADDRESS_SHARED` | `400` | `address` üzerinde başka bir hesabın aktif paketi var |
 | `SMART_MODE_ACTIVE` | `400` | `address` veya `new_address` üzerinde Akıllı Mod aktif — önce onu kapatın |
-| `ADDRESS_TAKEN` | `409` | `new_address` üzerinde zaten transfer paketleri var |
+| `ADDRESS_TAKEN` | `409` | `new_address` üzerinde başka bir hesaba ait paketler var |
+| `ADDRESS_PAUSED` | `400` | `new_address` üzerindeki paketleriniz duraklatılmış — önce [devam ettirin](/tr/api-reference/transfer-packages/resume) |
 | `MOVE_AFTER_PAUSE` | `409` | Bazı paketler yalnızca duraklatıldıktan 15 dakika sonra taşınabilir — onları [duraklatın](/tr/api-reference/transfer-packages/pause), 15 dakika bekleyin, sonra taşıyın |
 | `INSUFFICIENT_BALANCE` | `402` | `new_address` etkinleştirme gerektiriyor ve bakiyeniz bunu karşılamıyor |
 
@@ -133,7 +134,7 @@ Bunlar eski adrese teslimat durdurulduktan sonra gelir. Mesaj paketlerin şu and
 
 | Kod | Durum | Paketlerin bulunduğu yer |
 |------|--------|------|
-| `ADDRESS_TAKEN` | `409` | **Eski** adreste duraklatılmış: taşıma sırasında `new_address` üzerinde başka bir paket belirdi. Mesaj "stay paused on the old address; resume them there" ile biter. Onları orada devam ettirin veya başka bir adrese taşıyın |
+| `ADDRESS_TAKEN`, `ADDRESS_PAUSED`, `PACKAGE_NOT_SETTLED` | yukarıdaki gibi | **Eski** adreste duraklatılmış: taşıma sırasında `new_address` üzerinde başka bir hesaba ait paket belirdi, oradaki paketleriniz duraklatıldı veya oradaki yeni bir paketin etkinleştirilmesi sürüyor. Mesaj "stay paused on the old address; resume them there" ile biter. Onları orada devam ettirin veya yeniden taşıyın |
 | `MOVED_PAUSED` | nedenin durumu | **Yeni** adreste duraklatılmış: taşıma başarılı oldu, ancak orada teslimat başlatılamadı. `new_address` ile [devam ettirin](/tr/api-reference/transfer-packages/resume) |
 
 `ADDRESS_BUSY` ve `MOVE_AFTER_PAUSE` bu adımda da gelebilir; bu, adresteki başka bir işlemin araya girdiği anlamına gelir. Paketler o zaman eski adreste duraklatılmıştır; taşımayı tekrarlayın, paketleri taşır — duraklatılmış olarak varırlar.

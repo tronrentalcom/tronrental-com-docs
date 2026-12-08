@@ -137,7 +137,7 @@ koda bakarak tespit etmeyin.
 
 | Kod | Durum | Açıklama |
 |------|--------|-------------|
-| `ADDRESS_PAUSED` | `400` | Paket satın alma: bu adresteki paketleriniz duraklatılmış — önce devam ettirin |
+| `ADDRESS_PAUSED` | `400` | Paket satın alma: bu adresteki paketleriniz duraklatılmış. Paket taşıma: yeni adresteki paketleriniz duraklatılmış. Önce devam ettirin |
 | `PACKAGE_NOT_FOUND` | `404` | Duraklatma, devam ettirme veya taşıma: hesabın adreste gereken durumda paketi yok. Cüzdana ad verme, arşivleme veya geri getirme: hesabın adreste paketi yok |
 | `PACKAGE_NOT_SETTLED` | `400` | Duraklatma, devam ettirme veya taşıma: adresteki bir paketin etkinleştirilmesi hâlâ sürüyor — daha sonra yeniden deneyin |
 | `ADDRESS_SHARED` | `400` | Duraklatma veya taşıma: adreste başka bir hesabın aktif paketi var |
@@ -147,7 +147,7 @@ koda bakarak tespit etmeyin.
 | `PROVIDER_UNAVAILABLE` | `503` | Duraklatma, devam ettirme veya taşıma: adrese enerji teslimatı değiştirilemedi. Hiçbir şey değiştirilmedi — bir dakika sonra yeniden deneyin |
 | `SAME_ADDRESS` | `400` | Taşıma: yeni adres, paketlerin bulunduğu adrestir |
 | `ADDRESS_NOT_ALLOWED` | `400` | Taşıma: paketler bu adrese taşınamaz |
-| `ADDRESS_TAKEN` | `409` | Taşıma: yeni adreste zaten transfer paketleri var. Mesajda paketlerin eski adreste duraklatılmış kaldığı yazıyorsa, taşıma duraklatmadan sonra durdu — onları orada devam ettirin veya yeniden taşıyın |
+| `ADDRESS_TAKEN` | `409` | Taşıma: yeni adreste başka bir hesaba ait paketler var. Mesajda paketlerin eski adreste duraklatılmış kaldığı yazıyorsa, taşıma duraklatmadan sonra durdu — onları orada devam ettirin veya yeniden taşıyın |
 | `MOVE_AFTER_PAUSE` | `409` | Taşıma: bazı paketler yalnızca duraklatıldıktan 15 dakika sonra taşınabilir — duraklatın, 15 dakika bekleyin, sonra taşıyın |
 | `MOVED_PAUSED` | nedenin durumu | Taşıma: paketler yeni adreste ama orada duraklatılmış kaldı — yeni adresle devam ettirin |
 

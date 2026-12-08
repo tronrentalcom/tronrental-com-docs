@@ -14,7 +14,7 @@ Moves **every active and paused package of your account on the address** to a ne
 - If the new address is not activated on the TRON network yet, it is activated at your account's cost, as on a [purchase](/api-reference/transfer-packages/buy).
 - Transfers from the old address are no longer served or counted after the response.
 
-The new address must have **no transfer packages** of any account and **no active Smart Mode**.
+If packages of your account already work on the new address, the moved transfers are added to theirs, as when you [buy](/api-reference/transfer-packages/buy) another package for that address. The new address must have **no packages of another account**, **no paused packages of your account** and **no active Smart Mode**.
 
 <Warning>
   **The call answers in about 15 seconds or more** — set your client timeout to 60 seconds. Delivery to the old address is stopped first, and transfers already sent from it are counted. A transfer from the old address after the response gets no energy. Wait for the response before you switch the wallet.
@@ -114,10 +114,11 @@ These come before anything is changed or charged — the packages keep working o
 | `ADDRESS_NOT_ALLOWED` | `400` | Packages cannot be moved to this address |
 | `CONTRACT_ADDRESS_NOT_SUPPORTED` | `400` | `new_address` is a smart contract, not a wallet |
 | `PACKAGE_NOT_FOUND` | `404` | Your account has no active or paused package on `address` |
-| `PACKAGE_NOT_SETTLED` | `400` | A package on `address` is still being activated — try again later |
+| `PACKAGE_NOT_SETTLED` | `400` | A package on `address` or `new_address` is still being activated — try again later |
 | `ADDRESS_SHARED` | `400` | Another account has an active package on `address` |
 | `SMART_MODE_ACTIVE` | `400` | Smart Mode is active on `address` or on `new_address` — turn it off first |
-| `ADDRESS_TAKEN` | `409` | `new_address` already has transfer packages |
+| `ADDRESS_TAKEN` | `409` | `new_address` has packages of another account |
+| `ADDRESS_PAUSED` | `400` | Your packages on `new_address` are paused — [resume](/api-reference/transfer-packages/resume) them first |
 | `MOVE_AFTER_PAUSE` | `409` | Some packages can be moved only 15 minutes after they are paused — [pause](/api-reference/transfer-packages/pause) them, wait 15 minutes, then move |
 | `INSUFFICIENT_BALANCE` | `402` | `new_address` needs activation and your balance does not cover it |
 
@@ -133,7 +134,7 @@ These come after delivery to the old address was stopped. The message says where
 
 | Code | Status | Where the packages are |
 |------|--------|------|
-| `ADDRESS_TAKEN` | `409` | Paused on the **old** address: another package appeared on `new_address` during the move. The message ends with "stay paused on the old address; resume them there". Resume them there, or move them to another address |
+| `ADDRESS_TAKEN`, `ADDRESS_PAUSED`, `PACKAGE_NOT_SETTLED` | as above | Paused on the **old** address: during the move, a package of another account appeared on `new_address`, your packages there were paused, or a new one there is still being activated. The message ends with "stay paused on the old address; resume them there". Resume them there, or move them again |
 | `MOVED_PAUSED` | status of the cause | Paused on the **new** address: the move succeeded, but delivery there could not be started. [Resume](/api-reference/transfer-packages/resume) with `new_address` |
 
 `ADDRESS_BUSY` and `MOVE_AFTER_PAUSE` can also come at this step, when another operation on the address got in between. The packages are then paused on the old address; repeat the move to carry them over — they arrive paused.
