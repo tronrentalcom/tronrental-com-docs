@@ -33,10 +33,11 @@ Thirteen events exist today.
 
 ### Envelope
 
-Every delivery has the same three top-level keys. `timestamp` is the moment we built the event, ISO-8601 in UTC.
+Every delivery has the same four top-level keys. `id` identifies the event: a retry of the same event carries the same `id`, a new event gets a new one. `timestamp` is the moment we built the event, ISO-8601 in UTC.
 
 ```json Response
 {
+  "id": "5b0f8c1e-7d2a-4c3b-9e6f-1a2b3c4d5e6f",
   "event": "order.updated",
   "data": { },
   "timestamp": "2026-09-14T14:51:16.986341+00:00"
@@ -49,7 +50,12 @@ Headers:
 |--------|-------|
 | `Content-Type` | `application/json` |
 | `X-Webhook-Signature` | `sha256=<hex>` — see [Verifying the signature](#verifying-the-signature) |
+| `X-Webhook-Id` | the event's `id`, the same as in the body |
 | `Host` | the host of your URL |
+
+<Note>
+  `id` and `X-Webhook-Id` were added in December 2026. An event built before that has no `id` — fall back to the recipes below.
+</Note>
 
 ### `order.updated`
 
@@ -111,6 +117,7 @@ Headers:
 
 ```json Response
 {
+  "id": "5b0f8c1e-7d2a-4c3b-9e6f-1a2b3c4d5e6f",
   "event": "order.updated",
   "data": {
     "id": 247033,
@@ -166,6 +173,7 @@ Sent when an activation paid from your balance is settled: one made with [Activa
 
 ```json Response
 {
+  "id": "5b0f8c1e-7d2a-4c3b-9e6f-1a2b3c4d5e6f",
   "event": "activation.updated",
   "data": {
     "id": 12345,
@@ -232,6 +240,7 @@ Sent when a withdrawal from your balance reaches its outcome, however it was req
 
 ```json Response
 {
+  "id": "5b0f8c1e-7d2a-4c3b-9e6f-1a2b3c4d5e6f",
   "event": "withdrawal.completed",
   "data": {
     "id": 4821,
@@ -270,6 +279,7 @@ Sent to the account that owns the invoice when its status changes. `data` is the
 
 ```json Response
 {
+  "id": "5b0f8c1e-7d2a-4c3b-9e6f-1a2b3c4d5e6f",
   "event": "invoice.updated",
   "data": {
     "invoice_id": "7c1f0c2a-3b4d-4e5f-8a9b-0c1d2e3f4a5b",
@@ -341,6 +351,7 @@ An invoice belongs to your account when you created it while signed in on the we
 
 ```json Response
 {
+  "id": "5b0f8c1e-7d2a-4c3b-9e6f-1a2b3c4d5e6f",
   "event": "subscription.transfer",
   "data": {
     "subscription_id": 412,
@@ -385,14 +396,14 @@ Every `package.*` event carries these fields in `data`:
 </ResponseField>
 
 <Warning>
-  **Events can arrive out of order.** Each one is delivered on its own, with retries for up to about 35 seconds, so the `package.completed` caused by a transfer can arrive before that transfer's `package.transfer`, and a `package.transfer` can arrive before `package.activated`. For each `package_id`, keep the **lowest** `remaining` you have seen: it never grows. `completed` and `expired` are final.
+  **Events can arrive out of order.** Each one is delivered on its own, and an event your server did not accept can be retried for up to about 8 hours, so the `package.completed` caused by a transfer can arrive before that transfer's `package.transfer`, and a `package.transfer` can arrive before `package.activated`. For each `package_id`, keep the **lowest** `remaining` you have seen: it never grows. `completed` and `expired` are final.
 </Warning>
 
 <Note>
   `remaining` can also go down without an event. The daily subscription takes one transfer a day per address, from its oldest active multi-transfer package with transfers left — the first package on an address pays at activation, which is why a 500-transfer package can start at `remaining: 499` — and that charge is not announced. Two transfers from the same address in the same block can report the same `remaining`. Treat `remaining` as a hint and [List Packages](/api-reference/transfer-packages/list) as the source of truth.
 </Note>
 
-To recognise a retry, use `(package_id, tx_hash)` for `package.transfer`, `(event, package_id, timestamp)` for `package.paused`, `package.resumed` and `package.moved` — a package can be paused, resumed and moved many times — and `(event, package_id)` for the others: a retry carries the same body, the same `timestamp` and the same signature.
+To recognise a retry, use `(package_id, tx_hash)` for `package.transfer`, `(event, package_id, timestamp)` for `package.paused`, `package.resumed` and `package.moved` — a package can be paused, resumed and moved many times — and `(event, package_id)` for the others: a retry carries the same body, the same `timestamp` and the same signature. Simpler, use the envelope's `id`: a retry carries the same `id`.
 
 #### `package.transfer`
 
@@ -410,6 +421,7 @@ Here `status` is `completed` when this transfer used up the package.
 
 ```json Response
 {
+  "id": "5b0f8c1e-7d2a-4c3b-9e6f-1a2b3c4d5e6f",
   "event": "package.transfer",
   "data": {
     "package_id": 318,
@@ -440,6 +452,7 @@ A package with nothing left — for example a regular one-transfer package, whos
 
 ```json Response
 {
+  "id": "5b0f8c1e-7d2a-4c3b-9e6f-1a2b3c4d5e6f",
   "event": "package.completed",
   "data": {
     "package_id": 318,
@@ -464,6 +477,7 @@ The package became active and its transfers get energy from now on. Sent for eve
 
 ```json Response
 {
+  "id": "5b0f8c1e-7d2a-4c3b-9e6f-1a2b3c4d5e6f",
   "event": "package.activated",
   "data": {
     "package_id": 318,
@@ -483,6 +497,7 @@ An invoice for a package was not paid within its 30-minute window. Nothing was c
 
 ```json Response
 {
+  "id": "5b0f8c1e-7d2a-4c3b-9e6f-1a2b3c4d5e6f",
   "event": "package.expired",
   "data": {
     "package_id": 319,
@@ -501,6 +516,7 @@ The package was paused with [Pause Packages](/api-reference/transfer-packages/pa
 
 ```json Response
 {
+  "id": "5b0f8c1e-7d2a-4c3b-9e6f-1a2b3c4d5e6f",
   "event": "package.paused",
   "data": {
     "package_id": 318,
@@ -519,6 +535,7 @@ The package is active again after [Resume Packages](/api-reference/transfer-pack
 
 ```json Response
 {
+  "id": "5b0f8c1e-7d2a-4c3b-9e6f-1a2b3c4d5e6f",
   "event": "package.resumed",
   "data": {
     "package_id": 318,
@@ -543,6 +560,7 @@ The package was moved to a new address with [Move Packages](/api-reference/trans
 
 ```json Response
 {
+  "id": "5b0f8c1e-7d2a-4c3b-9e6f-1a2b3c4d5e6f",
   "event": "package.moved",
   "data": {
     "package_id": 318,
@@ -560,15 +578,19 @@ A move of a working package sends `package.paused` with the old address, then `p
 
 ### Delivery
 
-- Up to **3 attempts**, with pauses of **1 second** and then **4 seconds** between them. There is no pause after a success and none after the last attempt.
-- **10 seconds** timeout per attempt.
-- We expect any **`2xx`**. Anything else counts as a failed attempt.
-- **Redirects are not followed.** A `301`/`302` is a failed attempt, not a hop.
-- Missed events are **not** backfilled. When all three attempts fail, that event is gone; reconcile with [Get Order](/api-reference/orders/get-order), [Get Invoice](/api-reference/invoices/get-invoice) or [List Packages](/api-reference/transfer-packages/list) rather than waiting for a replay.
-- **Events are not ordered.** Each one is delivered on its own, so a later event can arrive first. A retry carries the same body, the same `timestamp` and the same signature.
+- We expect any **`2xx`**. **10 seconds** timeout per attempt.
+- **What is retried:** no answer (connection, TLS or read failed or timed out), any `5xx`, `408` and `429`. **Any other `3xx` or `4xx` is final** — that event is not sent again.
+- **Redirects are not followed.** A `301`/`302` is a final answer, not a hop.
+- **Quick attempts:** up to **3**, with pauses of **1 second** and then **4 seconds** between them.
+- **Later attempts:** an event that still got no `2xx` after the quick attempts is tried again later, with pauses that grow from about a minute to two hours, each time with up to 3 quick attempts. After about **8 hours** from the moment the event was built, it is given up.
+- While your server keeps failing with a retryable answer, your next events wait about a minute before we try them, instead of being sent straight into the failure.
+- Missed events are **not** backfilled. Once an event is final or given up, it is gone; reconcile with [Get Order](/api-reference/orders/get-order), [Get Invoice](/api-reference/invoices/get-invoice) or [List Packages](/api-reference/transfer-packages/list) rather than waiting for a replay.
+- **Events are not ordered.** Each one is delivered on its own, and a retried event arrives after events built later than it. A retry carries the same body — the same `id` and `timestamp` — and the same signature. To put events in order, sort by `timestamp`; to drop a repeat, keep the `id`s you have processed.
 - Every order of the account sends events, auto-refill included, so a busy account gets many of them. Answer `2xx` at once and do the heavy work after the response.
 
 Your URL must resolve to a **public** address. Loopback, private and link-local ranges are rejected, and so is a host that does not resolve — in both cases nothing is sent and no log row is written.
+
+The URL's port must be absent (`80` for `http`, `443` for `https`), `80`, `443`, or `1024`–`65535` except well-known service ports (Docker, etcd, MySQL, PostgreSQL, Redis, Elasticsearch, Kubernetes, Memcached, MongoDB and similar). Saving a URL with another port is rejected with `422`; a URL with such a port saved before this rule receives nothing, and no log row is written.
 
 ### Verifying the signature
 

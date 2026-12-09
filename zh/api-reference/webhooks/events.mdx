@@ -31,7 +31,7 @@ description: "查看最近的 Webhook 投递记录"
 </ResponseField>
 
 <ResponseField name="payload" type="object">
-  实际发送的完整信封，`event` / `data` / `timestamp`——与计算签名所用的字节完全一致。
+  实际发送的完整信封，`id` / `event` / `data` / `timestamp`——与计算签名所用的字节完全一致。重发的事件会作为新条目出现，`payload.id` 相同。
 </ResponseField>
 
 <ResponseField name="response_status" type="number">
@@ -39,7 +39,7 @@ description: "查看最近的 Webhook 投递记录"
 </ResponseField>
 
 <ResponseField name="attempts" type="number">
-  三次尝试中实际进行了几次。`1` 表示第一次就成功。
+  本次投递在三次快速尝试中实际进行了几次。`1` 表示第一次就成功，或者您的服务器给出了最终响应（`408` 和 `429` 之外的 `3xx`/`4xx`），该响应不会重试。
 </ResponseField>
 
 <ResponseField name="created_at" type="string">
@@ -59,6 +59,7 @@ curl https://api.tronrental.com/v1/webhooks/logs \
     "id": 105,
     "event_type": "order.updated",
     "payload": {
+      "id": "5b0f8c1e-7d2a-4c3b-9e6f-1a2b3c4d5e6f",
       "event": "order.updated",
       "data": {
         "id": 247033,

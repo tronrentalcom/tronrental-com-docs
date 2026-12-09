@@ -33,10 +33,11 @@ description: "实时接收账户事件通知"
 
 ### 消息信封
 
-每次投递都包含相同的三个顶层字段。`timestamp` 是我们生成该事件的时刻，ISO-8601，UTC 时区。
+每次投递都包含相同的四个顶层字段。`id` 标识事件：同一事件的重试携带相同的 `id`，新事件则获得新的 `id`。`timestamp` 是我们生成该事件的时刻，ISO-8601，UTC 时区。
 
 ```json Response
 {
+  "id": "5b0f8c1e-7d2a-4c3b-9e6f-1a2b3c4d5e6f",
   "event": "order.updated",
   "data": { },
   "timestamp": "2026-09-14T14:51:16.986341+00:00"
@@ -48,8 +49,13 @@ description: "实时接收账户事件通知"
 | 请求头 | 值 |
 |--------|-------|
 | `Content-Type` | `application/json` |
+| `X-Webhook-Id` | 事件的 `id`，与请求体中的相同 |
 | `X-Webhook-Signature` | `sha256=<hex>` — 参见下文「验证签名」 |
 | `Host` | 您 URL 的主机名 |
+
+<Note>
+  `id` 和 `X-Webhook-Id` 于 2026 年 12 月添加。在此之前生成的事件没有 `id`——请使用下文的方法。
+</Note>
 
 ### `order.updated`
 
@@ -111,6 +117,7 @@ description: "实时接收账户事件通知"
 
 ```json Response
 {
+  "id": "5b0f8c1e-7d2a-4c3b-9e6f-1a2b3c4d5e6f",
   "event": "order.updated",
   "data": {
     "id": 247033,
@@ -166,6 +173,7 @@ description: "实时接收账户事件通知"
 
 ```json Response
 {
+  "id": "5b0f8c1e-7d2a-4c3b-9e6f-1a2b3c4d5e6f",
   "event": "activation.updated",
   "data": {
     "id": 12345,
@@ -232,6 +240,7 @@ description: "实时接收账户事件通知"
 
 ```json Response
 {
+  "id": "5b0f8c1e-7d2a-4c3b-9e6f-1a2b3c4d5e6f",
   "event": "withdrawal.completed",
   "data": {
     "id": 4821,
@@ -270,6 +279,7 @@ description: "实时接收账户事件通知"
 
 ```json Response
 {
+  "id": "5b0f8c1e-7d2a-4c3b-9e6f-1a2b3c4d5e6f",
   "event": "invoice.updated",
   "data": {
     "invoice_id": "7c1f0c2a-3b4d-4e5f-8a9b-0c1d2e3f4a5b",
@@ -341,6 +351,7 @@ description: "实时接收账户事件通知"
 
 ```json Response
 {
+  "id": "5b0f8c1e-7d2a-4c3b-9e6f-1a2b3c4d5e6f",
   "event": "subscription.transfer",
   "data": {
     "subscription_id": 412,
@@ -385,14 +396,14 @@ description: "实时接收账户事件通知"
 </ResponseField>
 
 <Warning>
-  **事件可能乱序到达。**每个事件单独投递，并在约 35 秒内重试，因此由某笔转账引起的 `package.completed` 可能早于该转账的 `package.transfer` 到达，`package.transfer` 也可能早于 `package.activated` 到达。对每个 `package_id`，请保留您见过的**最小** `remaining`：它永远不会增加。`completed` 和 `expired` 是最终状态。
+  **事件可能乱序到达。**每个事件单独投递，服务器未接受的事件最多可重试约 8 小时，因此由某笔转账引起的 `package.completed` 可能早于该转账的 `package.transfer` 到达，`package.transfer` 也可能早于 `package.activated` 到达。对每个 `package_id`，请保留您见过的**最小** `remaining`：它永远不会增加。`completed` 和 `expired` 是最终状态。
 </Warning>
 
 <Note>
   `remaining` 也可能在没有事件的情况下减少。每日订阅每天为每个地址扣除一次转账，由仍有剩余转账的最早的活跃多次转账套餐承担——地址上的第一个套餐在激活时扣除，因此 500 次转账的套餐可能从 `remaining: 499` 开始——这笔扣除不会单独通知。同一地址在同一区块中的两笔转账可能报告相同的 `remaining`。请把 `remaining` 当作参考，把[套餐列表](/zh/api-reference/transfer-packages/list)当作准确来源。
 </Note>
 
-识别重发时，`package.transfer` 请使用 `(package_id, tx_hash)`，`package.paused`、`package.resumed` 和 `package.moved` 使用 `(event, package_id, timestamp)`——一个套餐可以多次暂停、恢复和迁移——其他事件使用 `(event, package_id)`：重发的请求体、`timestamp` 和签名都相同。
+识别重发时，`package.transfer` 请使用 `(package_id, tx_hash)`，`package.paused`、`package.resumed` 和 `package.moved` 使用 `(event, package_id, timestamp)`——一个套餐可以多次暂停、恢复和迁移——其他事件使用 `(event, package_id)`：重发的请求体、`timestamp` 和签名都相同。更简单的做法是使用信封中的 `id`：重发携带相同的 `id`。
 
 #### `package.transfer`
 
@@ -410,6 +421,7 @@ description: "实时接收账户事件通知"
 
 ```json Response
 {
+  "id": "5b0f8c1e-7d2a-4c3b-9e6f-1a2b3c4d5e6f",
   "event": "package.transfer",
   "data": {
     "package_id": 318,
@@ -440,6 +452,7 @@ description: "实时接收账户事件通知"
 
 ```json Response
 {
+  "id": "5b0f8c1e-7d2a-4c3b-9e6f-1a2b3c4d5e6f",
   "event": "package.completed",
   "data": {
     "package_id": 318,
@@ -464,6 +477,7 @@ description: "实时接收账户事件通知"
 
 ```json Response
 {
+  "id": "5b0f8c1e-7d2a-4c3b-9e6f-1a2b3c4d5e6f",
   "event": "package.activated",
   "data": {
     "package_id": 318,
@@ -483,6 +497,7 @@ description: "实时接收账户事件通知"
 
 ```json Response
 {
+  "id": "5b0f8c1e-7d2a-4c3b-9e6f-1a2b3c4d5e6f",
   "event": "package.expired",
   "data": {
     "package_id": 319,
@@ -501,6 +516,7 @@ description: "实时接收账户事件通知"
 
 ```json Response
 {
+  "id": "5b0f8c1e-7d2a-4c3b-9e6f-1a2b3c4d5e6f",
   "event": "package.paused",
   "data": {
     "package_id": 318,
@@ -519,6 +535,7 @@ description: "实时接收账户事件通知"
 
 ```json Response
 {
+  "id": "5b0f8c1e-7d2a-4c3b-9e6f-1a2b3c4d5e6f",
   "event": "package.resumed",
   "data": {
     "package_id": 318,
@@ -543,6 +560,7 @@ description: "实时接收账户事件通知"
 
 ```json Response
 {
+  "id": "5b0f8c1e-7d2a-4c3b-9e6f-1a2b3c4d5e6f",
   "event": "package.moved",
   "data": {
     "package_id": 318,
@@ -560,15 +578,19 @@ description: "实时接收账户事件通知"
 
 ### 投递
 
-- 最多 **3 次尝试**，两次之间分别间隔 **1 秒**和 **4 秒**。成功之后以及最后一次尝试之后没有停顿。
-- 每次尝试超时 **10 秒**。
-- 我们接受任何 **`2xx`**。其他一律视为失败尝试。
-- **不跟随重定向。** `301`/`302` 是一次失败尝试，而不是跳转。
-- 错过的事件**不会**补发。三次尝试都失败，该事件就丢失了；请用[查询订单](/zh/api-reference/orders/get-order)、[获取账单](/zh/api-reference/invoices/get-invoice)或[套餐列表](/zh/api-reference/transfer-packages/list)对账，而不是等待重发。
-- **事件不保证顺序。** 每个事件单独投递，因此较晚的事件可能先到。重试的请求体、`timestamp` 和签名都相同。
+- 我们接受任何 **`2xx`**。每次尝试超时 **10 秒**。
+- **会重试的情况：**没有响应（连接、TLS 或读取失败或超时）、任何 `5xx`、`408` 和 `429`。**其他任何 `3xx` 或 `4xx` 都是最终结果**——该事件不会再次发送。
+- **不跟随重定向。** `301`/`302` 是最终响应，而不是跳转。
+- **快速尝试：**最多 **3** 次，两次之间分别间隔 **1 秒**和 **4 秒**。
+- **后续尝试：**快速尝试后仍未收到 `2xx` 的事件会稍后再次尝试，间隔从约一分钟逐步增长到两小时，每次最多进行 3 次快速尝试。自事件生成起约 **8 小时**后放弃。
+- 当您的服务器持续以可重试的响应失败时，您后续的事件会先等待约一分钟再尝试发送，而不是直接发往故障处。
+- 错过的事件**不会**补发。事件一旦成为最终结果或被放弃，就丢失了；请用[查询订单](/zh/api-reference/orders/get-order)、[获取账单](/zh/api-reference/invoices/get-invoice)或[套餐列表](/zh/api-reference/transfer-packages/list)对账，而不是等待重发。
+- **事件不保证顺序。** 每个事件单独投递，重试的事件会晚于在它之后生成的事件到达。重试的请求体——相同的 `id` 和 `timestamp`——以及签名都相同。若要为事件排序，请按 `timestamp` 排序；若要去除重复，请保留已处理的 `id`。
 - 账户的每个订单都会发送事件，包括自动补充，因此繁忙的账户会收到大量事件。请立即返回 `2xx`，繁重的处理放在响应之后。
 
 您的 URL 必须解析到**公网**地址。回环、私有和链路本地地址段会被拒绝，无法解析的主机同样如此——这两种情况下都不会发送任何请求，也不会写入日志。
+
+URL 的端口必须省略（`http` 为 `80`，`https` 为 `443`）、为 `80`、`443`，或在 `1024`–`65535` 范围内，但知名服务端口除外（Docker、etcd、MySQL、PostgreSQL、Redis、Elasticsearch、Kubernetes、Memcached、MongoDB 及类似端口）。保存带其他端口的 URL 会被 `422` 拒绝；在此规则之前保存的带此类端口的 URL 不会收到任何请求，也不会写入日志。
 
 ### 验证签名
 

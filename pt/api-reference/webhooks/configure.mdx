@@ -28,7 +28,7 @@ Caso contrário, uma chave roubada bastaria para apontar os seus eventos para o 
 ### Corpo da requisição
 
 <ParamField body="url" type="string" required>
-  URL do webhook. Neste endpoint **somente HTTPS**, e ela não pode apontar para `localhost`, `127.0.0.1`, `0.0.0.0` ou `::1`. Além disso, a entrega é recusada no momento do envio para qualquer host que resolva para um endereço privado, loopback ou link-local. Um host que não resolve em 3 segundos é recusado da mesma forma.
+  URL do webhook. Neste endpoint **somente HTTPS**, e ela não pode apontar para `localhost`, `127.0.0.1`, `0.0.0.0` ou `::1`. A porta deve estar ausente, ser `80`, `443` ou ficar entre `1024` e `65535`, exceto portas de serviços conhecidos — veja [Entrega](/pt/api-reference/webhooks/overview#entrega). Além disso, a entrega é recusada no momento do envio para qualquer host que resolva para um endereço privado, loopback ou link-local. Um host que não resolve em 3 segundos é recusado da mesma forma.
 </ParamField>
 
 ### Resposta
