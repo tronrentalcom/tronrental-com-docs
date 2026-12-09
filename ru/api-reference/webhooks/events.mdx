@@ -31,7 +31,7 @@ description: "Последние попытки доставки вебхуко�
 </ResponseField>
 
 <ResponseField name="payload" type="object">
-  Ровно тот конверт, который был отправлен — `event` / `data` / `timestamp`, те самые байты, по которым считалась подпись.
+  Ровно тот конверт, который был отправлен — `id` / `event` / `data` / `timestamp`, те самые байты, по которым считалась подпись. Повторённое событие появляется новой записью с тем же `payload.id`.
 </ResponseField>
 
 <ResponseField name="response_status" type="number">
@@ -39,7 +39,7 @@ description: "Последние попытки доставки вебхуко�
 </ResponseField>
 
 <ResponseField name="attempts" type="number">
-  Сколько из трёх попыток было сделано. `1` — получилось с первого раза.
+  Сколько быстрых попыток сделала эта доставка из трёх. `1` — получилось с первого раза или ваш сервер дал окончательный ответ (`3xx`/`4xx`, кроме `408` и `429`), который не повторяется.
 </ResponseField>
 
 <ResponseField name="created_at" type="string">
@@ -59,6 +59,7 @@ curl https://api.tronrental.com/v1/webhooks/logs \
     "id": 105,
     "event_type": "order.updated",
     "payload": {
+      "id": "5b0f8c1e-7d2a-4c3b-9e6f-1a2b3c4d5e6f",
       "event": "order.updated",
       "data": {
         "id": 247033,

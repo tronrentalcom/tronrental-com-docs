@@ -33,10 +33,11 @@ Hoy existen trece eventos.
 
 ### Sobre del mensaje
 
-Cada entrega tiene las mismas tres claves de nivel superior. `timestamp` es el momento en que compusimos el evento, ISO-8601 en UTC.
+Cada entrega tiene las mismas cuatro claves de nivel superior. `id` identifica el evento: un reintento del mismo evento lleva el mismo `id`, un evento nuevo recibe uno nuevo. `timestamp` es el momento en que compusimos el evento, ISO-8601 en UTC.
 
 ```json Response
 {
+  "id": "5b0f8c1e-7d2a-4c3b-9e6f-1a2b3c4d5e6f",
   "event": "order.updated",
   "data": { },
   "timestamp": "2026-09-14T14:51:16.986341+00:00"
@@ -49,7 +50,12 @@ Cabeceras:
 |--------|-------|
 | `Content-Type` | `application/json` |
 | `X-Webhook-Signature` | `sha256=<hex>` — vea la sección «Verificación de la firma» más abajo |
+| `X-Webhook-Id` | el `id` del evento, el mismo que en el cuerpo |
 | `Host` | el host de su URL |
+
+<Note>
+  `id` y `X-Webhook-Id` se añadieron en diciembre de 2026. Un evento compuesto antes no tiene `id`: use las recetas de más abajo.
+</Note>
 
 ### `order.updated`
 
@@ -111,6 +117,7 @@ Cabeceras:
 
 ```json Response
 {
+  "id": "5b0f8c1e-7d2a-4c3b-9e6f-1a2b3c4d5e6f",
   "event": "order.updated",
   "data": {
     "id": 247033,
@@ -166,6 +173,7 @@ Se envía cuando se resuelve una activación pagada con su saldo: una hecha con 
 
 ```json Response
 {
+  "id": "5b0f8c1e-7d2a-4c3b-9e6f-1a2b3c4d5e6f",
   "event": "activation.updated",
   "data": {
     "id": 12345,
@@ -232,6 +240,7 @@ Se envían cuando un retiro de su saldo tiene resultado, sin importar cómo se s
 
 ```json Response
 {
+  "id": "5b0f8c1e-7d2a-4c3b-9e6f-1a2b3c4d5e6f",
   "event": "withdrawal.completed",
   "data": {
     "id": 4821,
@@ -270,6 +279,7 @@ Se envía a la cuenta propietaria de la factura cuando cambia su estado. `data` 
 
 ```json Response
 {
+  "id": "5b0f8c1e-7d2a-4c3b-9e6f-1a2b3c4d5e6f",
   "event": "invoice.updated",
   "data": {
     "invoice_id": "7c1f0c2a-3b4d-4e5f-8a9b-0c1d2e3f4a5b",
@@ -341,6 +351,7 @@ Una factura pertenece a su cuenta cuando la creó con la sesión iniciada en el 
 
 ```json Response
 {
+  "id": "5b0f8c1e-7d2a-4c3b-9e6f-1a2b3c4d5e6f",
   "event": "subscription.transfer",
   "data": {
     "subscription_id": 412,
@@ -385,14 +396,14 @@ Cada evento `package.*` incluye estos campos en `data`:
 </ResponseField>
 
 <Warning>
-  **Los eventos pueden llegar desordenados.** Cada uno se entrega por separado, con reintentos durante unos 35 segundos, así que el `package.completed` causado por una transferencia puede llegar antes que el `package.transfer` de esa transferencia, y un `package.transfer` puede llegar antes que `package.activated`. Para cada `package_id`, conserve el `remaining` **más bajo** que haya visto: nunca aumenta. `completed` y `expired` son definitivos.
+  **Los eventos pueden llegar desordenados.** Cada uno se entrega por separado, y un evento que su servidor no aceptó puede reintentarse durante unas 8 horas, así que el `package.completed` causado por una transferencia puede llegar antes que el `package.transfer` de esa transferencia, y un `package.transfer` puede llegar antes que `package.activated`. Para cada `package_id`, conserve el `remaining` **más bajo** que haya visto: nunca aumenta. `completed` y `expired` son definitivos.
 </Warning>
 
 <Note>
   `remaining` también puede bajar sin evento. La suscripción diaria consume una transferencia al día por dirección, del paquete activo de varias transferencias más antiguo que aún tenga transferencias —el primer paquete de una dirección la paga al activarse, por eso un paquete de 500 transferencias puede empezar con `remaining: 499`— y ese cargo no se notifica. Dos transferencias desde la misma dirección en el mismo bloque pueden informar el mismo `remaining`. Tome `remaining` como una indicación y [Listar paquetes](/es/api-reference/transfer-packages/list) como la fuente de verdad.
 </Note>
 
-Para reconocer un reintento, use `(package_id, tx_hash)` en `package.transfer`, `(event, package_id, timestamp)` en `package.paused`, `package.resumed` y `package.moved` —un paquete se puede pausar, reanudar y mover muchas veces— y `(event, package_id)` en los demás: un reintento trae el mismo cuerpo, el mismo `timestamp` y la misma firma.
+Para reconocer un reintento, use `(package_id, tx_hash)` en `package.transfer`, `(event, package_id, timestamp)` en `package.paused`, `package.resumed` y `package.moved` —un paquete se puede pausar, reanudar y mover muchas veces— y `(event, package_id)` en los demás: un reintento trae el mismo cuerpo, el mismo `timestamp` y la misma firma. Más simple: use el `id` del sobre; un reintento lleva el mismo `id`.
 
 #### `package.transfer`
 
@@ -410,6 +421,7 @@ Aquí `status` es `completed` cuando esta transferencia agotó el paquete.
 
 ```json Response
 {
+  "id": "5b0f8c1e-7d2a-4c3b-9e6f-1a2b3c4d5e6f",
   "event": "package.transfer",
   "data": {
     "package_id": 318,
@@ -440,6 +452,7 @@ Un paquete sin saldo —por ejemplo, un paquete normal de una transferencia cuyo
 
 ```json Response
 {
+  "id": "5b0f8c1e-7d2a-4c3b-9e6f-1a2b3c4d5e6f",
   "event": "package.completed",
   "data": {
     "package_id": 318,
@@ -464,6 +477,7 @@ El paquete se activó y desde ahora sus transferencias reciben energía. Se env�
 
 ```json Response
 {
+  "id": "5b0f8c1e-7d2a-4c3b-9e6f-1a2b3c4d5e6f",
   "event": "package.activated",
   "data": {
     "package_id": 318,
@@ -483,6 +497,7 @@ La factura de un paquete no se pagó dentro de su plazo de 30 minutos. No se cob
 
 ```json Response
 {
+  "id": "5b0f8c1e-7d2a-4c3b-9e6f-1a2b3c4d5e6f",
   "event": "package.expired",
   "data": {
     "package_id": 319,
@@ -501,6 +516,7 @@ El paquete se pausó con [Pausar paquetes](/es/api-reference/transfer-packages/p
 
 ```json Response
 {
+  "id": "5b0f8c1e-7d2a-4c3b-9e6f-1a2b3c4d5e6f",
   "event": "package.paused",
   "data": {
     "package_id": 318,
@@ -519,6 +535,7 @@ El paquete vuelve a estar activo tras [Reanudar paquetes](/es/api-reference/tran
 
 ```json Response
 {
+  "id": "5b0f8c1e-7d2a-4c3b-9e6f-1a2b3c4d5e6f",
   "event": "package.resumed",
   "data": {
     "package_id": 318,
@@ -543,6 +560,7 @@ El paquete se movió a una nueva dirección con [Mover paquetes](/es/api-referen
 
 ```json Response
 {
+  "id": "5b0f8c1e-7d2a-4c3b-9e6f-1a2b3c4d5e6f",
   "event": "package.moved",
   "data": {
     "package_id": 318,
@@ -560,15 +578,19 @@ Mover un paquete que estaba funcionando envía `package.paused` con la direcció
 
 ### Entrega
 
-- Hasta **3 intentos**, con pausas de **1 segundo** y luego **4 segundos** entre ellos. No hay pausa tras un éxito ni tras el último intento.
-- Tiempo de espera de **10 segundos** por intento.
-- Esperamos cualquier **`2xx`**. Cualquier otra cosa cuenta como intento fallido.
-- **No se siguen las redirecciones.** Un `301`/`302` es un intento fallido, no un salto.
-- Los eventos perdidos **no** se reenvían después. Si fallan los tres intentos, ese evento se pierde; concilie con [Consultar pedido](/es/api-reference/orders/get-order), [Obtener factura](/es/api-reference/invoices/get-invoice) o [Listar paquetes](/es/api-reference/transfer-packages/list) en lugar de esperar una repetición.
-- **Los eventos no llegan en orden.** Cada uno se entrega por separado, así que uno posterior puede llegar antes. Un reintento lleva el mismo cuerpo, el mismo `timestamp` y la misma firma.
+- Esperamos cualquier **`2xx`**. Tiempo de espera de **10 segundos** por intento.
+- **Qué se reintenta:** ausencia de respuesta (falló o se agotó el tiempo de la conexión, TLS o lectura), cualquier `5xx`, `408` y `429`. **Cualquier otro `3xx` o `4xx` es definitivo**: ese evento no se vuelve a enviar.
+- **No se siguen las redirecciones.** Un `301`/`302` es una respuesta definitiva, no un salto.
+- **Intentos rápidos:** hasta **3**, con pausas de **1 segundo** y luego **4 segundos** entre ellos.
+- **Intentos posteriores:** un evento que tras los intentos rápidos sigue sin `2xx` se vuelve a intentar más tarde, con pausas que crecen de aproximadamente un minuto a dos horas, y cada vez con hasta 3 intentos rápidos. Pasadas unas **8 horas** desde el momento en que se compuso el evento, se abandona.
+- Mientras su servidor siga fallando con una respuesta reintentable, sus siguientes eventos esperan alrededor de un minuto antes de que los intentemos, en lugar de enviarse directamente al fallo.
+- Los eventos perdidos **no** se reenvían después. Una vez que un evento es definitivo o se abandona, se pierde; concilie con [Consultar pedido](/es/api-reference/orders/get-order), [Obtener factura](/es/api-reference/invoices/get-invoice) o [Listar paquetes](/es/api-reference/transfer-packages/list) en lugar de esperar una repetición.
+- **Los eventos no llegan en orden.** Cada uno se entrega por separado, y un evento reintentado llega después de eventos compuestos más tarde que él. Un reintento lleva el mismo cuerpo —el mismo `id` y `timestamp`— y la misma firma. Para ordenar los eventos, ordene por `timestamp`; para descartar un repetido, conserve los `id` que ya procesó.
 - Cada pedido de la cuenta envía eventos, también la recarga automática, así que una cuenta con mucha actividad recibe muchos. Responda `2xx` de inmediato y haga el trabajo pesado después de responder.
 
 Su URL debe resolverse a una dirección **pública**. Se rechazan los rangos loopback, privados y link-local, y también un host que no resuelve: en ambos casos no se envía nada y no se escribe ninguna fila en el registro.
+
+La URL debe tener el puerto ausente (`80` para `http`, `443` para `https`), `80`, `443` o `1024`–`65535`, salvo los puertos de servicios conocidos (Docker, etcd, MySQL, PostgreSQL, Redis, Elasticsearch, Kubernetes, Memcached, MongoDB y similares). Guardar una URL con otro puerto se rechaza con `422`; una URL con ese puerto guardada antes de esta regla no recibe nada y no se escribe ninguna fila en el registro.
 
 ### Verificación de la firma
 

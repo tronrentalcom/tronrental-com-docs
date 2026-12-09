@@ -31,7 +31,7 @@ description: "हाल की वेबहुक डिलीवरी दे�
 </ResponseField>
 
 <ResponseField name="payload" type="object">
-  ठीक वही लिफ़ाफ़ा जो भेजा गया — `event` / `data` / `timestamp`, वही बाइट्स जिन पर हस्ताक्षर गिना गया।
+  ठीक वही लिफ़ाफ़ा जो भेजा गया — `id` / `event` / `data` / `timestamp`, वही बाइट्स जिन पर हस्ताक्षर गिना गया। दोबारा भेजी गई घटना नई प्रविष्टि के रूप में उसी `payload.id` के साथ दिखती है।
 </ResponseField>
 
 <ResponseField name="response_status" type="number">
@@ -39,7 +39,7 @@ description: "हाल की वेबहुक डिलीवरी दे�
 </ResponseField>
 
 <ResponseField name="attempts" type="number">
-  तीन में से कितने प्रयास किए गए। `1` यानी पहली ही बार सफल।
+  इस डिलीवरी में तीन में से कितने त्वरित प्रयास किए गए। `1` यानी पहली ही बार सफल — या आपके सर्वर ने अंतिम जवाब दिया (`408` और `429` के अलावा `3xx`/`4xx`), जिसे दोबारा नहीं भेजा जाता।
 </ResponseField>
 
 <ResponseField name="created_at" type="string">
@@ -59,6 +59,7 @@ curl https://api.tronrental.com/v1/webhooks/logs \
     "id": 105,
     "event_type": "order.updated",
     "payload": {
+      "id": "5b0f8c1e-7d2a-4c3b-9e6f-1a2b3c4d5e6f",
       "event": "order.updated",
       "data": {
         "id": 247033,

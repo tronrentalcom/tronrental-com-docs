@@ -31,7 +31,7 @@ Um array de entradas.
 </ResponseField>
 
 <ResponseField name="payload" type="object">
-  Exatamente o envelope que foi enviado, `event` / `data` / `timestamp` — os mesmos bytes sobre os quais a assinatura foi calculada.
+  Exatamente o envelope que foi enviado, `id` / `event` / `data` / `timestamp` — os mesmos bytes sobre os quais a assinatura foi calculada. Um evento reenviado aparece como uma nova entrada com o mesmo `payload.id`.
 </ResponseField>
 
 <ResponseField name="response_status" type="number">
@@ -39,7 +39,7 @@ Um array de entradas.
 </ResponseField>
 
 <ResponseField name="attempts" type="number">
-  Quantas das três tentativas foram feitas. `1` significa que deu certo na primeira.
+  Quantas tentativas rápidas esta entrega fez, de três. `1` significa que deu certo na primeira — ou que o seu servidor deu uma resposta definitiva (`3xx`/`4xx` diferente de `408` e `429`), que não é reenviada.
 </ResponseField>
 
 <ResponseField name="created_at" type="string">
@@ -59,6 +59,7 @@ curl https://api.tronrental.com/v1/webhooks/logs \
     "id": 105,
     "event_type": "order.updated",
     "payload": {
+      "id": "5b0f8c1e-7d2a-4c3b-9e6f-1a2b3c4d5e6f",
       "event": "order.updated",
       "data": {
         "id": 247033,

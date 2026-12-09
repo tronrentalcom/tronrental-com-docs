@@ -31,7 +31,7 @@ Kayıtlardan oluşan bir dizi.
 </ResponseField>
 
 <ResponseField name="payload" type="object">
-  Gönderilen zarfın aynısı: `event` / `data` / `timestamp` — imzanın hesaplandığı baytların ta kendisi.
+  Gönderilen zarfın aynısı: `id` / `event` / `data` / `timestamp` — imzanın hesaplandığı baytların ta kendisi. Yeniden denenen bir olay, aynı `payload.id` ile yeni bir kayıt olarak görünür.
 </ResponseField>
 
 <ResponseField name="response_status" type="number">
@@ -39,7 +39,7 @@ Kayıtlardan oluşan bir dizi.
 </ResponseField>
 
 <ResponseField name="attempts" type="number">
-  Üç denemeden kaçının yapıldığı. `1`, ilk seferde başarılı olduğunu gösterir.
+  Bu teslimatta üç hızlı denemeden kaçının yapıldığı. `1`, ilk seferde başarılı olduğunu — ya da sunucunuzun kesin bir yanıt verdiğini (`408` ve `429` dışındaki `3xx`/`4xx`) gösterir; bu yeniden denenmez.
 </ResponseField>
 
 <ResponseField name="created_at" type="string">
@@ -59,6 +59,7 @@ curl https://api.tronrental.com/v1/webhooks/logs \
     "id": 105,
     "event_type": "order.updated",
     "payload": {
+      "id": "5b0f8c1e-7d2a-4c3b-9e6f-1a2b3c4d5e6f",
       "event": "order.updated",
       "data": {
         "id": 247033,

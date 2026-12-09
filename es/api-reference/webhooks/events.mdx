@@ -31,7 +31,7 @@ Un array de entradas.
 </ResponseField>
 
 <ResponseField name="payload" type="object">
-  El sobre exacto que se envió, `event` / `data` / `timestamp`: los mismos bytes sobre los que se calculó la firma.
+  El sobre exacto que se envió, `id` / `event` / `data` / `timestamp`: los mismos bytes sobre los que se calculó la firma. Un evento reintentado aparece como una entrada nueva con el mismo `payload.id`.
 </ResponseField>
 
 <ResponseField name="response_status" type="number">
@@ -39,7 +39,7 @@ Un array de entradas.
 </ResponseField>
 
 <ResponseField name="attempts" type="number">
-  Cuántos de los tres intentos se hicieron. `1` significa que funcionó a la primera.
+  Cuántos intentos rápidos hizo esta entrega, de tres. `1` significa que funcionó a la primera, o que su servidor dio una respuesta definitiva (`3xx`/`4xx` distinto de `408` y `429`), que no se reintenta.
 </ResponseField>
 
 <ResponseField name="created_at" type="string">
@@ -59,6 +59,7 @@ curl https://api.tronrental.com/v1/webhooks/logs \
     "id": 105,
     "event_type": "order.updated",
     "payload": {
+      "id": "5b0f8c1e-7d2a-4c3b-9e6f-1a2b3c4d5e6f",
       "event": "order.updated",
       "data": {
         "id": 247033,

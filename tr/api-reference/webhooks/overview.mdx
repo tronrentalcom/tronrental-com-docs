@@ -33,10 +33,11 @@ Bugün on üç olay mevcut.
 
 ### Zarf
 
-Her teslimatta aynı üç üst düzey anahtar bulunur. `timestamp`, olayı oluşturduğumuz andır; ISO-8601, UTC.
+Her teslimatta aynı dört üst düzey anahtar bulunur. `id` olayı tanımlar: aynı olayın yeniden denemesi aynı `id` değerini taşır, yeni bir olay yeni bir `id` alır. `timestamp`, olayı oluşturduğumuz andır; ISO-8601, UTC.
 
 ```json Response
 {
+  "id": "5b0f8c1e-7d2a-4c3b-9e6f-1a2b3c4d5e6f",
   "event": "order.updated",
   "data": { },
   "timestamp": "2026-09-14T14:51:16.986341+00:00"
@@ -48,8 +49,13 @@ Başlıklar:
 | Başlık | Değer |
 |--------|-------|
 | `Content-Type` | `application/json` |
+| `X-Webhook-Id` | olayın `id` değeri, gövdedekiyle aynı |
 | `X-Webhook-Signature` | `sha256=<hex>` — aşağıdaki «İmzanın doğrulanması» bölümüne bakın |
 | `Host` | URL'nizin host'u |
+
+<Note>
+  `id` ve `X-Webhook-Id` Aralık 2026'da eklendi. Bundan önce oluşturulmuş bir olayda `id` yoktur — aşağıdaki yöntemlere başvurun.
+</Note>
 
 ### `order.updated`
 
@@ -111,6 +117,7 @@ Başlıklar:
 
 ```json Response
 {
+  "id": "5b0f8c1e-7d2a-4c3b-9e6f-1a2b3c4d5e6f",
   "event": "order.updated",
   "data": {
     "id": 247033,
@@ -166,6 +173,7 @@ Bakiyenizden ödenen bir etkinleştirme sonuçlandığında gönderilir: [Adres 
 
 ```json Response
 {
+  "id": "5b0f8c1e-7d2a-4c3b-9e6f-1a2b3c4d5e6f",
   "event": "activation.updated",
   "data": {
     "id": 12345,
@@ -232,6 +240,7 @@ Bakiyenizden yapılan bir çekim sonuçlandığında gönderilir; nasıl istendi
 
 ```json Response
 {
+  "id": "5b0f8c1e-7d2a-4c3b-9e6f-1a2b3c4d5e6f",
   "event": "withdrawal.completed",
   "data": {
     "id": 4821,
@@ -270,6 +279,7 @@ Faturanın durumu değiştiğinde faturanın sahibi olan hesaba gönderilir. `da
 
 ```json Response
 {
+  "id": "5b0f8c1e-7d2a-4c3b-9e6f-1a2b3c4d5e6f",
   "event": "invoice.updated",
   "data": {
     "invoice_id": "7c1f0c2a-3b4d-4e5f-8a9b-0c1d2e3f4a5b",
@@ -341,6 +351,7 @@ Bir fatura, web sitesinde oturum açmışken oluşturduysanız hesabınıza aitt
 
 ```json Response
 {
+  "id": "5b0f8c1e-7d2a-4c3b-9e6f-1a2b3c4d5e6f",
   "event": "subscription.transfer",
   "data": {
     "subscription_id": 412,
@@ -385,14 +396,14 @@ Her `package.*` olayı `data` içinde şu alanları taşır:
 </ResponseField>
 
 <Warning>
-  **Olaylar sırasız gelebilir.** Her biri ayrı ayrı, yaklaşık 35 saniyeye kadar yeniden denemelerle teslim edilir; bu yüzden bir transferin yol açtığı `package.completed`, o transferin `package.transfer` olayından önce, bir `package.transfer` da `package.activated` olayından önce gelebilir. Her `package_id` için gördüğünüz **en düşük** `remaining` değerini saklayın: bu değer hiç artmaz. `completed` ve `expired` kesindir.
+  **Olaylar sırasız gelebilir.** Her biri ayrı ayrı teslim edilir ve sunucunuzun kabul etmediği bir olay yaklaşık 8 saate kadar yeniden denenebilir; bu yüzden bir transferin yol açtığı `package.completed`, o transferin `package.transfer` olayından önce, bir `package.transfer` da `package.activated` olayından önce gelebilir. Her `package_id` için gördüğünüz **en düşük** `remaining` değerini saklayın: bu değer hiç artmaz. `completed` ve `expired` kesindir.
 </Warning>
 
 <Note>
   `remaining` olay olmadan da azalabilir. Günlük abonelik her adres için günde bir transfer düşer; bu transfer, hâlâ transferi kalan en eski aktif çok transferli paketten alınır — adresteki ilk paket etkinleştirmede öder, bu yüzden 500 transferlik bir paket `remaining: 499` ile başlayabilir — ve bu kesinti bildirilmez. Aynı adresten aynı blokta yapılan iki transfer aynı `remaining` değerini bildirebilir. `remaining` değerini bir ipucu, [Paketleri Listele](/tr/api-reference/transfer-packages/list) yanıtını ise doğruluk kaynağı olarak kabul edin.
 </Note>
 
-Bir yeniden denemeyi tanımak için `package.transfer` olayında `(package_id, tx_hash)`, `package.paused`, `package.resumed` ve `package.moved` olaylarında `(event, package_id, timestamp)` — bir paket birçok kez duraklatılıp devam ettirilebilir ve taşınabilir — diğerlerinde ise `(event, package_id)` kullanın: yeniden deneme aynı gövdeyi, aynı `timestamp` değerini ve aynı imzayı taşır.
+Bir yeniden denemeyi tanımak için `package.transfer` olayında `(package_id, tx_hash)`, `package.paused`, `package.resumed` ve `package.moved` olaylarında `(event, package_id, timestamp)` — bir paket birçok kez duraklatılıp devam ettirilebilir ve taşınabilir — diğerlerinde ise `(event, package_id)` kullanın: yeniden deneme aynı gövdeyi, aynı `timestamp` değerini ve aynı imzayı taşır. Daha basiti, zarftaki `id` değerini kullanın: yeniden deneme aynı `id` değerini taşır.
 
 #### `package.transfer`
 
@@ -410,6 +421,7 @@ Burada bu transfer paketi tükettiyse `status` değeri `completed` olur.
 
 ```json Response
 {
+  "id": "5b0f8c1e-7d2a-4c3b-9e6f-1a2b3c4d5e6f",
   "event": "package.transfer",
   "data": {
     "package_id": 318,
@@ -440,6 +452,7 @@ Kalanı olmayan bir paket — örneğin ilk günlük kesintisi tek transferini a
 
 ```json Response
 {
+  "id": "5b0f8c1e-7d2a-4c3b-9e6f-1a2b3c4d5e6f",
   "event": "package.completed",
   "data": {
     "package_id": 318,
@@ -464,6 +477,7 @@ Paket etkinleşti ve bundan sonra transferleri enerji alır. Her etkinleştirmed
 
 ```json Response
 {
+  "id": "5b0f8c1e-7d2a-4c3b-9e6f-1a2b3c4d5e6f",
   "event": "package.activated",
   "data": {
     "package_id": 318,
@@ -483,6 +497,7 @@ Bir paketin faturası 30 dakikalık süresi içinde ödenmedi. Hiçbir ücret al
 
 ```json Response
 {
+  "id": "5b0f8c1e-7d2a-4c3b-9e6f-1a2b3c4d5e6f",
   "event": "package.expired",
   "data": {
     "package_id": 319,
@@ -501,6 +516,7 @@ Paket [Paketleri Duraklat](/tr/api-reference/transfer-packages/pause) ile durakl
 
 ```json Response
 {
+  "id": "5b0f8c1e-7d2a-4c3b-9e6f-1a2b3c4d5e6f",
   "event": "package.paused",
   "data": {
     "package_id": 318,
@@ -519,6 +535,7 @@ Paket [Paketleri Devam Ettir](/tr/api-reference/transfer-packages/resume) sonras
 
 ```json Response
 {
+  "id": "5b0f8c1e-7d2a-4c3b-9e6f-1a2b3c4d5e6f",
   "event": "package.resumed",
   "data": {
     "package_id": 318,
@@ -543,6 +560,7 @@ Paket [Paketleri Taşı](/tr/api-reference/transfer-packages/move) ile yeni bir 
 
 ```json Response
 {
+  "id": "5b0f8c1e-7d2a-4c3b-9e6f-1a2b3c4d5e6f",
   "event": "package.moved",
   "data": {
     "package_id": 318,
@@ -560,15 +578,19 @@ Paket [Paketleri Taşı](/tr/api-reference/transfer-packages/move) ile yeni bir 
 
 ### Teslimat
 
-- En çok **3 deneme**, aralarında **1 saniye** ve ardından **4 saniye** bekleme ile. Başarıdan sonra ve son denemeden sonra bekleme yoktur.
-- Deneme başına **10 saniye** zaman aşımı.
-- Herhangi bir **`2xx`** bekleriz. Bunun dışındaki her şey başarısız deneme sayılır.
-- **Yönlendirmeler izlenmez.** `301`/`302` bir sıçrama değil, başarısız bir denemedir.
-- Kaçan olaylar sonradan **yeniden gönderilmez**. Üç deneme de başarısız olursa o olay kaybolur; tekrar beklemek yerine [Sipariş sorgulama](/tr/api-reference/orders/get-order), [Fatura Al](/tr/api-reference/invoices/get-invoice) veya [Paketleri Listele](/tr/api-reference/transfer-packages/list) ile mutabakat yapın.
-- **Olayların sırası garanti edilmez.** Her biri ayrı teslim edilir, bu yüzden sonraki bir olay önce gelebilir. Yeniden deneme aynı gövdeyi, aynı `timestamp` değerini ve aynı imzayı taşır.
+- Herhangi bir **`2xx`** bekleriz. Deneme başına **10 saniye** zaman aşımı.
+- **Yeniden denenenler:** yanıt yok (bağlantı, TLS veya okuma başarısız oldu ya da zaman aşımına uğradı), her `5xx`, `408` ve `429`. **Diğer her `3xx` veya `4xx` kesindir** — o olay bir daha gönderilmez.
+- **Yönlendirmeler izlenmez.** `301`/`302` bir sıçrama değil, kesin bir yanıttır.
+- **Hızlı denemeler:** en çok **3**, aralarında **1 saniye** ve ardından **4 saniye** bekleme ile.
+- **Sonraki denemeler:** hızlı denemelerden sonra hâlâ `2xx` almamış bir olay daha sonra yeniden denenir; bekleme süreleri yaklaşık bir dakikadan iki saate kadar uzar ve her seferinde en çok 3 hızlı deneme yapılır. Olayın oluşturulduğu andan yaklaşık **8 saat** sonra vazgeçilir.
+- Sunucunuz yeniden denenebilir bir yanıtla başarısız olmaya devam ettiği sürece, sonraki olaylarınız doğrudan hataya gönderilmek yerine yaklaşık bir dakika bekletilir.
+- Kaçan olaylar sonradan **yeniden gönderilmez**. Bir olay kesinleştiyse veya vazgeçildiyse kaybolur; tekrar beklemek yerine [Sipariş sorgulama](/tr/api-reference/orders/get-order), [Fatura Al](/tr/api-reference/invoices/get-invoice) veya [Paketleri Listele](/tr/api-reference/transfer-packages/list) ile mutabakat yapın.
+- **Olayların sırası garanti edilmez.** Her biri ayrı teslim edilir ve yeniden denenen bir olay, ondan sonra oluşturulan olayların ardından gelir. Yeniden deneme aynı gövdeyi — aynı `id` ve `timestamp` değerini — ve aynı imzayı taşır. Olayları sıralamak için `timestamp` ile sıralayın; tekrarı elemek için işlediğiniz `id` değerlerini saklayın.
 - Hesabın her siparişi, otomatik dolum dahil, olay gönderir; bu yüzden yoğun bir hesap çok sayıda olay alır. Hemen `2xx` yanıtı verin, ağır işi yanıttan sonra yapın.
 
 URL'niz **genel** bir adrese çözümlenmelidir. Loopback, özel ve link-local aralıklar reddedilir; hiç çözümlenmeyen bir host da öyle — her iki durumda da hiçbir şey gönderilmez ve günlüğe satır yazılmaz.
+
+URL'nin portu belirtilmemiş (`http` için `80`, `https` için `443`), `80`, `443` veya `1024`–`65535` olmalıdır; bilinen servis portları (Docker, etcd, MySQL, PostgreSQL, Redis, Elasticsearch, Kubernetes, Memcached, MongoDB ve benzerleri) hariç. Başka bir portla URL kaydetmek `422` ile reddedilir; bu kuraldan önce kaydedilmiş böyle bir portlu URL hiçbir şey almaz ve günlüğe satır yazılmaz.
 
 ### İmzanın doğrulanması
 
