@@ -51,7 +51,7 @@ description: "实时接收账户事件通知"
 | `Content-Type` | `application/json` |
 | `X-Webhook-Id` | 事件的 `id`，与请求体中的相同 |
 | `X-Webhook-Signature` | `sha256=<hex>` — 参见下文「验证签名」 |
-| `Host` | 您 URL 的主机名 |
+| `Host` | 您 URL 的主机名；端口不是默认值时带上端口，国际化域名使用 ASCII（punycode）形式 |
 
 <Note>
   `id` 和 `X-Webhook-Id` 于 2026 年 12 月添加。在此之前生成的事件没有 `id`——请使用下文的方法。
@@ -591,6 +591,8 @@ description: "实时接收账户事件通知"
 您的 URL 必须解析到**公网**地址。回环、私有和链路本地地址段会被拒绝，无法解析的主机同样如此——这两种情况下都不会发送任何请求，也不会写入日志。
 
 URL 的端口必须省略（`http` 为 `80`，`https` 为 `443`）、为 `80`、`443`，或在 `1024`–`65535` 范围内，但知名服务端口除外（Docker、etcd、MySQL、PostgreSQL、Redis、Elasticsearch、Kubernetes、Memcached、MongoDB 及类似端口）。保存带其他端口的 URL 会被 `422` 拒绝；在此规则之前保存的带此类端口的 URL 不会收到任何请求，也不会写入日志。
+
+示例和测试域名——`example.com`、`example.net`、`example.org`，以及 `.test`、`.example`、`.invalid`、`.localhost`、`.local`、`.internal`、`.home.arpa`、`.onion` 或 `.alt` 下的任何名称——以及 TronRental 自己的域名同样会被拒绝：保存这类 URL 会返回 `422`，在此规则之前保存的则不会收到任何内容，也不会写入日志记录。
 
 ### 验证签名
 

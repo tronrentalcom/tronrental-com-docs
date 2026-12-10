@@ -28,7 +28,7 @@ Aksi hâlde çalınmış bir anahtar, olaylarınızı başkasının sunucusuna y
 ### İstek gövdesi
 
 <ParamField body="url" type="string" required>
-  Webhook URL'si. Bu uç noktada **yalnızca HTTPS** ve `localhost`, `127.0.0.1`, `0.0.0.0` ya da `::1` adreslerini göstermemelidir. Port belirtilmemiş, `80`, `443` veya bilinen servis portları hariç `1024`–`65535` olmalıdır — bkz. [Teslimat](/tr/api-reference/webhooks/overview#teslimat). Ayrıca gönderim anında, özel, loopback veya link-local bir adrese çözümlenen her host için teslimat reddedilir. 3 saniye içinde çözümlenmeyen bir host da aynı şekilde reddedilir.
+  Webhook URL'si. Bu uç noktada **yalnızca HTTPS** ve `localhost`, `127.0.0.1`, `0.0.0.0` ya da `::1` adreslerini göstermemelidir. Port belirtilmemiş, `80`, `443` veya bilinen servis portları hariç `1024`–`65535` olmalıdır — bkz. [Teslimat](/tr/api-reference/webhooks/overview#teslimat). Ayrıca gönderim anında, özel, loopback veya link-local bir adrese çözümlenen her host için teslimat reddedilir. 3 saniye içinde çözümlenmeyen bir host da aynı şekilde reddedilir. Örnek ve test alan adları (`example.com`, `.test`, `.local` ve benzerleri) ile TronRental'ın kendi alan adları da reddedilir.
 </ParamField>
 
 ### Yanıt

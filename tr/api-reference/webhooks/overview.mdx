@@ -51,7 +51,7 @@ Başlıklar:
 | `Content-Type` | `application/json` |
 | `X-Webhook-Id` | olayın `id` değeri, gövdedekiyle aynı |
 | `X-Webhook-Signature` | `sha256=<hex>` — aşağıdaki «İmzanın doğrulanması» bölümüne bakın |
-| `Host` | URL'nizin host'u |
+| `Host` | URL'nizin host'u; varsayılan değilse port ile birlikte, uluslararası alan adı ASCII (punycode) biçiminde |
 
 <Note>
   `id` ve `X-Webhook-Id` Aralık 2026'da eklendi. Bundan önce oluşturulmuş bir olayda `id` yoktur — aşağıdaki yöntemlere başvurun.
@@ -591,6 +591,8 @@ Paket [Paketleri Taşı](/tr/api-reference/transfer-packages/move) ile yeni bir 
 URL'niz **genel** bir adrese çözümlenmelidir. Loopback, özel ve link-local aralıklar reddedilir; hiç çözümlenmeyen bir host da öyle — her iki durumda da hiçbir şey gönderilmez ve günlüğe satır yazılmaz.
 
 URL'nin portu belirtilmemiş (`http` için `80`, `https` için `443`), `80`, `443` veya `1024`–`65535` olmalıdır; bilinen servis portları (Docker, etcd, MySQL, PostgreSQL, Redis, Elasticsearch, Kubernetes, Memcached, MongoDB ve benzerleri) hariç. Başka bir portla URL kaydetmek `422` ile reddedilir; bu kuraldan önce kaydedilmiş böyle bir portlu URL hiçbir şey almaz ve günlüğe satır yazılmaz.
+
+Örnek ve test alan adları — `example.com`, `example.net`, `example.org` ile `.test`, `.example`, `.invalid`, `.localhost`, `.local`, `.internal`, `.home.arpa`, `.onion` veya `.alt` altındaki her ad — ve TronRental'ın kendi alan adları da aynı şekilde reddedilir: böyle bir URL'yi kaydetmek `422` döndürür, bu kuraldan önce kaydedilmiş olana ise hiçbir şey gönderilmez ve günlük satırı yazılmaz.
 
 ### İmzanın doğrulanması
 

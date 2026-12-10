@@ -28,7 +28,7 @@ De lo contrario, una clave robada bastaría para dirigir sus eventos al servidor
 ### Cuerpo de la petición
 
 <ParamField body="url" type="string" required>
-  URL del webhook. En este endpoint **solo HTTPS**, y no debe apuntar a `localhost`, `127.0.0.1`, `0.0.0.0` ni `::1`. El puerto debe estar ausente, ser `80`, `443` o estar entre `1024` y `65535`, salvo los puertos de servicios conocidos: vea [Entrega](/es/api-reference/webhooks/overview#entrega). Además, la entrega se rechaza en el momento del envío hacia cualquier host que resuelva a una dirección privada, loopback o link-local. Un host que no se resuelve en 3 segundos se rechaza de la misma forma.
+  URL del webhook. En este endpoint **solo HTTPS**, y no debe apuntar a `localhost`, `127.0.0.1`, `0.0.0.0` ni `::1`. El puerto debe estar ausente, ser `80`, `443` o estar entre `1024` y `65535`, salvo los puertos de servicios conocidos: vea [Entrega](/es/api-reference/webhooks/overview#entrega). Además, la entrega se rechaza en el momento del envío hacia cualquier host que resuelva a una dirección privada, loopback o link-local. Un host que no se resuelve en 3 segundos se rechaza de la misma forma. También se rechazan los dominios de ejemplo y de prueba (`example.com`, `.test`, `.local` y similares) y los dominios propios de TronRental.
 </ParamField>
 
 ### Respuesta
