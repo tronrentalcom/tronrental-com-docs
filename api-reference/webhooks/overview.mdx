@@ -51,7 +51,7 @@ Headers:
 | `Content-Type` | `application/json` |
 | `X-Webhook-Signature` | `sha256=<hex>` — see [Verifying the signature](#verifying-the-signature) |
 | `X-Webhook-Id` | the event's `id`, the same as in the body |
-| `Host` | the host of your URL |
+| `Host` | the host of your URL, with the port when it is not the default; an internationalized domain goes in its ASCII (punycode) form |
 
 <Note>
   `id` and `X-Webhook-Id` were added in December 2026. An event built before that has no `id` — fall back to the recipes below.
@@ -591,6 +591,8 @@ A move of a working package sends `package.paused` with the old address, then `p
 Your URL must resolve to a **public** address. Loopback, private and link-local ranges are rejected, and so is a host that does not resolve — in both cases nothing is sent and no log row is written.
 
 The URL's port must be absent (`80` for `http`, `443` for `https`), `80`, `443`, or `1024`–`65535` except well-known service ports (Docker, etcd, MySQL, PostgreSQL, Redis, Elasticsearch, Kubernetes, Memcached, MongoDB and similar). Saving a URL with another port is rejected with `422`; a URL with such a port saved before this rule receives nothing, and no log row is written.
+
+Example and test domains — `example.com`, `example.net`, `example.org` and anything under `.test`, `.example`, `.invalid`, `.localhost`, `.local`, `.internal`, `.home.arpa`, `.onion` or `.alt` — and TronRental's own domains are refused the same way: saving such a URL returns `422`, and one saved before this rule receives nothing, with no log row.
 
 ### Verifying the signature
 

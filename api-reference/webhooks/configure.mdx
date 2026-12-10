@@ -28,7 +28,7 @@ A stolen key would otherwise be enough to point your events at someone else's se
 ### Request body
 
 <ParamField body="url" type="string" required>
-  Webhook URL. **HTTPS only** on this endpoint, and it must not point at `localhost`, `127.0.0.1`, `0.0.0.0` or `::1`. The port must be absent, `80`, `443`, or `1024`–`65535` except well-known service ports — see [Delivery](/api-reference/webhooks/overview#delivery). Deliveries are additionally refused at send time to any host that resolves to a private, loopback or link-local address. A host that does not resolve within 3 seconds is refused the same way.
+  Webhook URL. **HTTPS only** on this endpoint, and it must not point at `localhost`, `127.0.0.1`, `0.0.0.0` or `::1`. The port must be absent, `80`, `443`, or `1024`–`65535` except well-known service ports — see [Delivery](/api-reference/webhooks/overview#delivery). Deliveries are additionally refused at send time to any host that resolves to a private, loopback or link-local address. A host that does not resolve within 3 seconds is refused the same way. Example and test domains (`example.com`, `.test`, `.local` and similar) and TronRental's own domains are refused as well.
 </ParamField>
 
 ### Response

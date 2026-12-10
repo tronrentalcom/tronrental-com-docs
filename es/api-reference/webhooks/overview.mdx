@@ -51,7 +51,7 @@ Cabeceras:
 | `Content-Type` | `application/json` |
 | `X-Webhook-Signature` | `sha256=<hex>` — vea la sección «Verificación de la firma» más abajo |
 | `X-Webhook-Id` | el `id` del evento, el mismo que en el cuerpo |
-| `Host` | el host de su URL |
+| `Host` | el host de su URL, con el puerto si no es el predeterminado; un dominio internacionalizado va en su forma ASCII (punycode) |
 
 <Note>
   `id` y `X-Webhook-Id` se añadieron en diciembre de 2026. Un evento compuesto antes no tiene `id`: use las recetas de más abajo.
@@ -591,6 +591,8 @@ Mover un paquete que estaba funcionando envía `package.paused` con la direcció
 Su URL debe resolverse a una dirección **pública**. Se rechazan los rangos loopback, privados y link-local, y también un host que no resuelve: en ambos casos no se envía nada y no se escribe ninguna fila en el registro.
 
 La URL debe tener el puerto ausente (`80` para `http`, `443` para `https`), `80`, `443` o `1024`–`65535`, salvo los puertos de servicios conocidos (Docker, etcd, MySQL, PostgreSQL, Redis, Elasticsearch, Kubernetes, Memcached, MongoDB y similares). Guardar una URL con otro puerto se rechaza con `422`; una URL con ese puerto guardada antes de esta regla no recibe nada y no se escribe ninguna fila en el registro.
+
+Los dominios de ejemplo y de prueba —`example.com`, `example.net`, `example.org` y todo lo que esté bajo `.test`, `.example`, `.invalid`, `.localhost`, `.local`, `.internal`, `.home.arpa`, `.onion` o `.alt`— y los dominios propios de TronRental se rechazan igual: guardar una URL así devuelve `422`, y una guardada antes de esta regla no recibe nada, sin fila en el registro.
 
 ### Verificación de la firma
 

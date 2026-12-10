@@ -51,7 +51,7 @@ Cabeçalhos:
 | `Content-Type` | `application/json` |
 | `X-Webhook-Signature` | `sha256=<hex>` — veja a seção «Verificação da assinatura» abaixo |
 | `X-Webhook-Id` | o `id` do evento, o mesmo do corpo |
-| `Host` | o host da sua URL |
+| `Host` | o host da sua URL, com a porta quando não for a padrão; um domínio internacionalizado vai na forma ASCII (punycode) |
 
 <Note>
   `id` e `X-Webhook-Id` foram adicionados em dezembro de 2026. Um evento montado antes disso não tem `id` — use as receitas abaixo.
@@ -591,6 +591,8 @@ Mover um pacote em funcionamento envia `package.paused` com o endereço antigo, 
 Sua URL precisa resolver para um endereço **público**. Faixas de loopback, privadas e link-local são recusadas, assim como um host que não resolve — em ambos os casos nada é enviado e nenhuma linha de registro é escrita.
 
 A porta da URL deve estar ausente (`80` para `http`, `443` para `https`), ser `80`, `443` ou ficar entre `1024` e `65535`, exceto portas de serviços conhecidos (Docker, etcd, MySQL, PostgreSQL, Redis, Elasticsearch, Kubernetes, Memcached, MongoDB e semelhantes). Salvar uma URL com outra porta é recusado com `422`; uma URL com essa porta salva antes desta regra não recebe nada e nenhuma linha de registro é escrita.
+
+Domínios de exemplo e de teste — `example.com`, `example.net`, `example.org` e qualquer nome sob `.test`, `.example`, `.invalid`, `.localhost`, `.local`, `.internal`, `.home.arpa`, `.onion` ou `.alt` — e os domínios da própria TronRental são recusados da mesma forma: salvar uma URL assim retorna `422`, e uma salva antes desta regra não recebe nada, sem linha no log.
 
 ### Verificação da assinatura
 
