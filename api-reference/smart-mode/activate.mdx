@@ -22,6 +22,10 @@ Starts automatic energy delivery for the specified address. The first daily fee 
   Enable BW Guarantee (+0.3 TRX per transfer)
 </ParamField>
 
+<ParamField body="bw_amount" type="integer" default="350">
+  Guarantee volume in bandwidth units, 350–5000 (default 350). A USDT transfer uses ~345 bandwidth: 350 covers exactly one, 700 covers two in a row. Used with `bw_guarantee`; the daily fee depends on it — see [Pricing](/api-reference/smart-mode/overview).
+</ParamField>
+
 <ParamField body="stop_after_transfer" type="boolean" default="false">
   Switch the subscription off after the next USDT transfer from the address: that transfer is charged as usual, then the subscription is paused, as with [Toggle Subscription](/api-reference/smart-mode/toggle). The paid day is not refunded. Resuming keeps the option on: the subscription switches off again after the next transfer.
 </ParamField>
@@ -40,6 +44,7 @@ curl -X POST https://api.tronrental.com/v1/smart-mode/activate \
     "address": "TYourAddress...",
     "label": "Main wallet",
     "bw_guarantee": true,
+    "bw_amount": 700,
     "stop_after_transfer": false
   }'
 ```

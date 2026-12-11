@@ -44,6 +44,10 @@ description: "列出您的活跃智能模式订阅"
   是否启用带宽保障
 </ResponseField>
 
+<ResponseField name="bw_amount" type="integer">
+  带宽保障容量，以 bandwidth 单位计（350–5000）
+</ResponseField>
+
 <ResponseField name="created_at" type="string">
   ISO 8601 时间戳
 </ResponseField>
@@ -66,6 +70,7 @@ curl https://api.tronrental.com/v1/smart-mode/subscriptions \
     "stop_after_transfer": false,
     "paused_reason": null,
     "bw_guarantee": true,
+    "bw_amount": 700,
     "created_at": "2026-03-05T12:00:00Z"
   },
   {
@@ -77,6 +82,7 @@ curl https://api.tronrental.com/v1/smart-mode/subscriptions \
     "stop_after_transfer": true,
     "paused_reason": "transfer",
     "bw_guarantee": false,
+    "bw_amount": 350,
     "created_at": "2026-03-04T10:00:00Z"
   }
 ]

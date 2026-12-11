@@ -22,6 +22,14 @@ Hesabiniz icin guncel Akilli Mod fiyatlandirmasini dondurur. Ozel fiyatlandirma 
   TRX cinsinden transfer basina BW Garantisi ucreti
 </ResponseField>
 
+<ResponseField name="bw_day_price_sun" type="string">
+  BW Garantisinin bir bandwidth biriminin günlük fiyatı, SUN cinsinden. 350 dışındaki bir hacim günde `bw_amount × bw_day_price_sun / 1 000 000` TRX tutar.
+</ResponseField>
+
+<ResponseField name="bw_base_day_fee_trx" type="string">
+  350 bandwidth için BW Garantisinin günlük ücreti, TRX cinsinden
+</ResponseField>
+
 ### Ornek
 
 ```bash
@@ -33,6 +41,8 @@ curl https://api.tronrental.com/v1/smart-mode/fees \
 {
   "subscription_fee_trx": "3.0",
   "transfer_fee_trx": "2.7",
-  "bw_fee_trx": "0.3"
+  "bw_fee_trx": "0.3",
+  "bw_day_price_sun": "630",
+  "bw_base_day_fee_trx": "0.3"
 }
 ```

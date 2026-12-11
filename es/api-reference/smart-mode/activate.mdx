@@ -22,6 +22,10 @@ Inicia la entrega automatica de energia para la direccion especificada. La prime
   Habilitar Garantia de BW (+0.3 TRX por transferencia)
 </ParamField>
 
+<ParamField body="bw_amount" type="integer" default="350">
+  Volumen de la garantía en unidades de bandwidth, 350–5000 (por defecto 350). Una transferencia USDT usa ~345 de bandwidth: 350 cubre exactamente una, 700 cubre dos seguidas. Se usa con `bw_guarantee`; la tarifa diaria depende de él — ver [Precios](/es/api-reference/smart-mode/overview).
+</ParamField>
+
 <ParamField body="stop_after_transfer" type="boolean" default="false">
   Desactivar la suscripcion tras la proxima transferencia de USDT desde la direccion: esa transferencia se cobra como siempre y luego la suscripcion queda en pausa, como con [Alternar suscripcion](/es/api-reference/smart-mode/toggle). El dia pagado no se reembolsa. Al reanudarla la opcion sigue activa: la suscripcion se desactivara de nuevo tras la siguiente transferencia.
 </ParamField>
@@ -40,6 +44,7 @@ curl -X POST https://api.tronrental.com/v1/smart-mode/activate \
     "address": "TYourAddress...",
     "label": "Main wallet",
     "bw_guarantee": true,
+    "bw_amount": 700,
     "stop_after_transfer": false
   }'
 ```
