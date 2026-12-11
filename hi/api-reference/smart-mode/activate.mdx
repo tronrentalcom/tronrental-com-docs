@@ -22,6 +22,10 @@ description: "TRON एड्रेस के लिए Smart Mode सक्र�
   BW Guarantee सक्षम करें (+0.3 TRX प्रति ट्रांसफर)
 </ParamField>
 
+<ParamField body="bw_amount" type="integer" default="350">
+  गारंटी की मात्रा bandwidth इकाइयों में, 350–5000 (डिफ़ॉल्ट 350)। एक USDT ट्रांसफर ~345 bandwidth लेता है: 350 ठीक एक को कवर करता है, 700 लगातार दो को। `bw_guarantee` के साथ लागू; दैनिक शुल्क इसी पर निर्भर है — देखें [मूल्य](/hi/api-reference/smart-mode/overview)।
+</ParamField>
+
 <ParamField body="stop_after_transfer" type="boolean" default="false">
   पते से अगले USDT ट्रांसफ़र के बाद सब्सक्रिप्शन बंद करें: वह ट्रांसफ़र सामान्य रूप से चार्ज होता है, फिर सब्सक्रिप्शन रुक जाता है — जैसे [सब्सक्रिप्शन टॉगल करें](/hi/api-reference/smart-mode/toggle) से। भुगतान किया गया दिन वापस नहीं होता। फिर से शुरू करने पर विकल्प चालू रहता है: अगले ट्रांसफ़र के बाद सब्सक्रिप्शन फिर बंद हो जाएगा।
 </ParamField>
@@ -40,6 +44,7 @@ curl -X POST https://api.tronrental.com/v1/smart-mode/activate \
     "address": "TYourAddress...",
     "label": "Main wallet",
     "bw_guarantee": true,
+    "bw_amount": 700,
     "stop_after_transfer": false
   }'
 ```

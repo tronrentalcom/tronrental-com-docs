@@ -22,6 +22,14 @@ description: "Получить текущие тарифы Smart Mode"
   Комиссия BW Guarantee за перевод в TRX
 </ResponseField>
 
+<ResponseField name="bw_day_price_sun" type="string">
+  Суточная цена одной единицы bandwidth гарантии, в SUN. Объём, отличный от 350, стоит `bw_amount × bw_day_price_sun / 1 000 000` TRX в сутки.
+</ResponseField>
+
+<ResponseField name="bw_base_day_fee_trx" type="string">
+  Суточная плата за BW Guarantee при 350 bandwidth, в TRX
+</ResponseField>
+
 ### Пример
 
 ```bash
@@ -33,6 +41,8 @@ curl https://api.tronrental.com/v1/smart-mode/fees \
 {
   "subscription_fee_trx": "3.0",
   "transfer_fee_trx": "2.7",
-  "bw_fee_trx": "0.3"
+  "bw_fee_trx": "0.3",
+  "bw_day_price_sun": "630",
+  "bw_base_day_fee_trx": "0.3"
 }
 ```

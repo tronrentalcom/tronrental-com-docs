@@ -22,6 +22,14 @@ Retorna os preços atuais do Smart Mode para sua conta. Se houver preços person
   Taxa do BW Guarantee por transferência em TRX
 </ResponseField>
 
+<ResponseField name="bw_day_price_sun" type="string">
+  Preço diário de uma unidade de bandwidth da BW Guarantee, em SUN. Um volume diferente de 350 custa `bw_amount × bw_day_price_sun / 1 000 000` TRX por dia.
+</ResponseField>
+
+<ResponseField name="bw_base_day_fee_trx" type="string">
+  Taxa diária da BW Guarantee com 350 de bandwidth, em TRX
+</ResponseField>
+
 ### Exemplo
 
 ```bash
@@ -33,6 +41,8 @@ curl https://api.tronrental.com/v1/smart-mode/fees \
 {
   "subscription_fee_trx": "3.0",
   "transfer_fee_trx": "2.7",
-  "bw_fee_trx": "0.3"
+  "bw_fee_trx": "0.3",
+  "bw_day_price_sun": "630",
+  "bw_base_day_fee_trx": "0.3"
 }
 ```

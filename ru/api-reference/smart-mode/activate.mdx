@@ -22,6 +22,10 @@ description: "Активация Smart Mode для адреса TRON"
   Включить BW Guarantee (+0.3 TRX за перевод)
 </ParamField>
 
+<ParamField body="bw_amount" type="integer" default="350">
+  Объём гарантии в единицах bandwidth, 350–5000 (по умолчанию 350). Перевод USDT тратит ~345 bandwidth: 350 хватает ровно на один, 700 — на два подряд. Действует при `bw_guarantee`; от него зависит суточная плата — см. [Цены](/ru/api-reference/smart-mode/overview).
+</ParamField>
+
 <ParamField body="stop_after_transfer" type="boolean" default="false">
   Выключить подписку после следующего перевода USDT с адреса: этот перевод списывается как обычно, затем подписка встаёт на паузу — как через [Переключение подписки](/ru/api-reference/smart-mode/toggle). Оплаченные сутки не возвращаются. После возобновления опция остаётся: подписка снова выключится после следующего перевода.
 </ParamField>
@@ -40,6 +44,7 @@ curl -X POST https://api.tronrental.com/v1/smart-mode/activate \
     "address": "TYourAddress...",
     "label": "Main wallet",
     "bw_guarantee": true,
+    "bw_amount": 700,
     "stop_after_transfer": false
   }'
 ```
