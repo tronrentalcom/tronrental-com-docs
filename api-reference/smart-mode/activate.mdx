@@ -30,6 +30,19 @@ Starts automatic energy delivery for the specified address. The first daily fee 
   Switch the subscription off after the next USDT transfer from the address: that transfer is charged as usual, then the subscription is paused, as with [Toggle Subscription](/api-reference/smart-mode/toggle). The paid day is not refunded. Resuming keeps the option on: the subscription switches off again after the next transfer.
 </ParamField>
 
+### Headers
+
+<ParamField header="Idempotency-Key" type="string">
+  Optional, up to 64 characters. A retry with the same key and the same body returns the original
+  response instead of activating Smart Mode again. After a successful request, the same key with a different body returns
+  `422 IDEMPOTENCY_KEY_REUSED`. After a refusal, nothing was charged and the key is free again: retry with it.
+
+  While the first request with the key is still running, a retry gets
+  `409 IDEMPOTENT_REQUEST_IN_PROGRESS`: wait a few seconds and retry with the same key. If the key
+  cannot be checked, the request is refused with `503 IDEMPOTENCY_UNAVAILABLE` before anything is
+  done: retry with the same key. A key is kept for 24 hours; after that it counts as a new request.
+</ParamField>
+
 ### Response
 
 Returns `subscription_id` — the ID of the created subscription. Read the subscription itself with [List Subscriptions](/api-reference/smart-mode/list-subscriptions).

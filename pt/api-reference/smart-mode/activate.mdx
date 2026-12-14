@@ -30,6 +30,20 @@ Inicia a entrega automática de energia para o endereço especificado. A primeir
   Desativar a assinatura após a próxima transferência de USDT do endereço: essa transferência é cobrada normalmente e depois a assinatura é pausada, como em [Alternar Assinatura](/pt/api-reference/smart-mode/toggle). O dia pago não é reembolsado. Ao retomar, a opção continua ativa: a assinatura será desativada de novo após a próxima transferência.
 </ParamField>
 
+### Cabeçalhos
+
+<ParamField header="Idempotency-Key" type="string">
+  Opcional, até 64 caracteres. Uma repetição com a mesma chave e o mesmo corpo retorna a resposta
+  original em vez de ativar o Smart Mode de novo. Depois de uma requisição bem-sucedida, a mesma chave com outro corpo
+  retorna `422 IDEMPOTENCY_KEY_REUSED`. Depois de uma recusa, nada é cobrado e a chave fica livre de novo:
+  repita com ela.
+
+  Enquanto a primeira requisição com a chave ainda está em execução, uma repetição recebe
+  `409 IDEMPOTENT_REQUEST_IN_PROGRESS`: aguarde alguns segundos e repita com a mesma chave. Se a chave
+  não puder ser verificada, a requisição é recusada com `503 IDEMPOTENCY_UNAVAILABLE` antes de qualquer
+  ação: repita com a mesma chave. Uma chave é mantida por 24 horas; depois disso, conta como uma nova requisição.
+</ParamField>
+
 ### Resposta
 
 Retorna `subscription_id` — o ID da assinatura criada. A assinatura completa é obtida com [Listar Assinaturas](/pt/api-reference/smart-mode/list-subscriptions).

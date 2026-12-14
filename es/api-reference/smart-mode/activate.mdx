@@ -30,6 +30,20 @@ Inicia la entrega automatica de energia para la direccion especificada. La prime
   Desactivar la suscripcion tras la proxima transferencia de USDT desde la direccion: esa transferencia se cobra como siempre y luego la suscripcion queda en pausa, como con [Alternar suscripcion](/es/api-reference/smart-mode/toggle). El dia pagado no se reembolsa. Al reanudarla la opcion sigue activa: la suscripcion se desactivara de nuevo tras la siguiente transferencia.
 </ParamField>
 
+### Cabeceras
+
+<ParamField header="Idempotency-Key" type="string">
+  Opcional, hasta 64 caracteres. Un reintento con la misma clave y el mismo cuerpo devuelve la
+  respuesta original en lugar de activar Smart Mode de nuevo. Tras una solicitud exitosa, la misma clave con otro cuerpo
+  devuelve `422 IDEMPOTENCY_KEY_REUSED`. Tras un rechazo, no se cobra nada y la clave vuelve a quedar libre:
+  reintente con ella.
+
+  Mientras la primera solicitud con la clave sigue en curso, un reintento recibe
+  `409 IDEMPOTENT_REQUEST_IN_PROGRESS`: espere unos segundos y reintente con la misma clave. Si no se
+  puede comprobar la clave, la solicitud se rechaza con `503 IDEMPOTENCY_UNAVAILABLE` antes de hacer
+  nada: reintente con la misma clave. Una clave se conserva 24 horas; después cuenta como una solicitud nueva.
+</ParamField>
+
 ### Respuesta
 
 Devuelve `subscription_id`, el ID de la suscripcion creada. La suscripcion completa se obtiene con [Listar suscripciones](/es/api-reference/smart-mode/list-subscriptions).
