@@ -121,6 +121,7 @@ console.log((await resp.json()).node_url);
 | `403` | `FORBIDDEN` | API 密钥缺少 `broadcaster` 权限 |
 | `409` | `RELAYER_SLUG_LIMIT_REACHED` | 您持有的 broadcaster 已达上限（包括已暂停的）；数量见 `error.limit`。请删除一个不再使用的 |
 | `422` | — | `label` 超过 60 个字符或包含其他字符，`allowed_senders` 中有不是 TRON 地址的项，或列表超过 100 项 |
+| `429` | `RATE_LIMIT_EXCEEDED` | 此账户每分钟尝试超过 5 次（包括被拒绝的尝试）。请等待一分钟后重试 |
 
 ```json
 {

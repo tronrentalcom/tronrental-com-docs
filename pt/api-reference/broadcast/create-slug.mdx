@@ -127,6 +127,7 @@ console.log((await resp.json()).node_url);
 | `403` | `FORBIDDEN` | A chave de API não tem o escopo `broadcaster` |
 | `409` | `RELAYER_SLUG_LIMIT_REACHED` | Você já tem o número máximo de broadcasters, incluindo os pausados; o número está em `error.limit`. Exclua um que não use mais |
 | `422` | — | `label` passa de 60 caracteres ou tem outros caracteres, um item de `allowed_senders` não é um endereço TRON, ou a lista tem mais de 100 itens |
+| `429` | `RATE_LIMIT_EXCEEDED` | Mais de 5 tentativas por minuto nesta conta, incluindo as recusadas. Aguarde um minuto e tente de novo |
 
 ```json
 {

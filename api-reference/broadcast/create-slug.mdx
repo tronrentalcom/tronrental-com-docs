@@ -126,6 +126,7 @@ console.log((await resp.json()).node_url);
 | `403` | `FORBIDDEN` | The API key lacks the `broadcaster` scope |
 | `409` | `RELAYER_SLUG_LIMIT_REACHED` | You already hold the maximum number of broadcasters, paused ones included; the number is in `error.limit`. Delete one you no longer use |
 | `422` | — | `label` is longer than 60 characters or has other characters, an `allowed_senders` entry is not a TRON address, or the list has more than 100 entries |
+| `429` | `RATE_LIMIT_EXCEEDED` | More than 5 attempts a minute on this account, refused ones included. Wait a minute and retry |
 
 ```json
 {

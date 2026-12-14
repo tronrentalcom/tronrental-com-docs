@@ -127,6 +127,7 @@ console.log((await resp.json()).node_url);
 | `403` | `FORBIDDEN` | API anahtarında `broadcaster` kapsamı yok |
 | `409` | `RELAYER_SLUG_LIMIT_REACHED` | Duraklatılanlar dahil, zaten azami sayıda broadcaster'ınız var; sayı `error.limit` içinde. Artık kullanmadığınız birini silin |
 | `422` | — | `label` 60 karakterden uzun veya başka karakterler içeriyor, `allowed_senders` içindeki bir öğe TRON adresi değil ya da listede 100'den fazla öğe var |
+| `429` | `RATE_LIMIT_EXCEEDED` | Bu hesapta dakikada 5'ten fazla deneme, reddedilenler dahil. Bir dakika bekleyip tekrar deneyin |
 
 ```json
 {
