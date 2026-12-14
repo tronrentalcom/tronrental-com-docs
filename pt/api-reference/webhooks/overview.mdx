@@ -310,7 +310,7 @@ Enviado à conta dona da fatura quando o status dela muda. `data` é o objeto qu
   **Um status pode se repetir, e os eventos podem chegar fora de ordem** — um `delegated` pode chegar antes do `paid` que o precedeu. Quando o estado exato importar, confirme com [Consultar Fatura](/pt/api-reference/invoices/get-invoice).
 </Warning>
 
-Uma fatura pertence à sua conta quando você a criou com a sessão iniciada no site. Uma fatura criada sem login não tem dono e não envia eventos — e hoje isso inclui uma fatura criada com uma chave de API.
+Uma fatura pertence à sua conta quando você a criou com a sessão iniciada no site, ou com uma chave de API ou um [aplicativo conectado](/pt/agents/overview) que tenha o escopo `buy_energy`. Uma fatura criada sem login — ou com uma chave ou aplicativo sem `buy_energy` — não tem dono e não envia eventos.
 
 ### `subscription.transfer`
 

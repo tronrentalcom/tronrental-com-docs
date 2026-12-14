@@ -310,7 +310,7 @@ Se envía a la cuenta propietaria de la factura cuando cambia su estado. `data` 
   **Un estado puede repetirse y los eventos pueden llegar desordenados**: un `delegated` puede llegar antes que el `paid` que lo precedió. Cuando importe el estado exacto, confírmelo con [Obtener factura](/es/api-reference/invoices/get-invoice).
 </Warning>
 
-Una factura pertenece a su cuenta cuando la creó con la sesión iniciada en el sitio web. Una factura creada sin iniciar sesión no tiene propietario y no envía eventos; hoy eso incluye una factura creada con una clave API.
+Una factura pertenece a su cuenta cuando la creó con la sesión iniciada en el sitio web, o con una clave API o una [aplicación conectada](/es/agents/overview) que tenga el alcance `buy_energy`. Una factura creada sin iniciar sesión —o con una clave o aplicación sin `buy_energy`— no tiene propietario y no envía eventos.
 
 ### `subscription.transfer`
 

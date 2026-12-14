@@ -310,7 +310,7 @@ Sent to the account that owns the invoice when its status changes. `data` is the
   **A status can repeat, and events can arrive out of order** — a `delegated` can come before the `paid` that preceded it. When the exact state matters, confirm it with [Get Invoice](/api-reference/invoices/get-invoice).
 </Warning>
 
-An invoice belongs to your account when you created it while signed in on the website. An invoice created without signing in has no owner and sends no events — and today that includes an invoice created with an API key.
+An invoice belongs to your account when you created it while signed in on the website, or with an API key or a [connected app](/agents/overview) that holds the `buy_energy` scope. An invoice created without signing in — or with a key or app that lacks `buy_energy` — has no owner and sends no events.
 
 ### `subscription.transfer`
 

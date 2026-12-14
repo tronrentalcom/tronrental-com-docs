@@ -310,7 +310,7 @@ Faturanın durumu değiştiğinde faturanın sahibi olan hesaba gönderilir. `da
   **Bir durum tekrarlanabilir ve olaylar sırasız gelebilir** — bir `delegated`, kendisinden önceki `paid`'den önce gelebilir. Kesin durum önemli olduğunda [Fatura Al](/tr/api-reference/invoices/get-invoice) ile doğrulayın.
 </Warning>
 
-Bir fatura, web sitesinde oturum açmışken oluşturduysanız hesabınıza aittir. Oturum açmadan oluşturulan bir faturanın sahibi yoktur ve olay göndermez — bugün buna API anahtarıyla oluşturulan fatura da dahildir.
+Bir fatura, web sitesinde oturum açmışken ya da `buy_energy` kapsamına sahip bir API anahtarı veya [bağlı uygulama](/tr/agents/overview) ile oluşturduysanız hesabınıza aittir. Oturum açmadan — ya da `buy_energy` kapsamı olmayan bir anahtar veya uygulamayla — oluşturulan bir faturanın sahibi yoktur ve olay göndermez.
 
 ### `subscription.transfer`
 

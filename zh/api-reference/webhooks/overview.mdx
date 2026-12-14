@@ -310,7 +310,7 @@ description: "实时接收账户事件通知"
   **状态可能重复，事件也可能乱序到达**——`delegated` 可能比它之前的 `paid` 先到。需要确切状态时，请用[获取账单](/zh/api-reference/invoices/get-invoice)确认。
 </Warning>
 
-在网站登录状态下创建的账单属于您的账户。未登录创建的账单没有所属账户，不会发送事件——目前用 API 密钥创建的账单也属于这种情况。
+在网站登录状态下创建的账单，或使用带有 `buy_energy` 权限的 API 密钥或[已连接应用](/zh/agents/overview)创建的账单，属于您的账户。未登录创建的账单——或使用没有 `buy_energy` 权限的密钥或应用创建的账单——没有所属账户，不会发送事件。
 
 ### `subscription.transfer`
 
