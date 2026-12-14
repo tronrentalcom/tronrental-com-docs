@@ -18,15 +18,21 @@ description: "通过 ID 获取账单详情"
 
 返回完整的账单对象，包括 `status`、`payment_address`、`price_trx`、`price_usdt`、`tx_hash` 和时间戳。
 
+对于 `underpaid` 状态的账单，`paid_amount` 和 `paid_currency` 显示到账的不足额付款，`topup_until` 表示补足余款的截止时间——该笔付款之后两小时。其他状态下 `topup_until` 为 `null`。
+
 ### 账单状态
 
 | 状态 | 描述 |
 |--------|-------------|
 | `pending` | 等待付款 |
-| `paid` | 已收到付款，委托进行中 |
-| `delegated` | 能量委托成功 |
-| `expired` | 过期前未收到付款 |
-| `failed` | 委托失败（付款已退回） |
+| `paid` | 已全额付款，正在交付 |
+| `underpaid` | 到账金额低于价格。在 `topup_until` 之前将余款发送到同一个 `payment_address`，账单即变为 `paid`；在此之前不会交付任何内容 |
+| `delegated` | 资源已委托给 `target_address` |
+| `reclaiming` | 租期已结束，正在收回资源 |
+| `reclaimed` | 租期结束，资源已收回 |
+| `reclaim_failed` | 资源收回失败 |
+| `expired` | 在 `expires_at` 之前未收到付款 |
+| `failed` | 已收到付款，但无法交付——例如付款到账太晚；应向付款方退款，原因见 `error_message` |
 
 ### 示例
 
