@@ -1,0 +1,118 @@
+---
+title: Изменить broadcast URL
+api: PATCH /v1/broadcast/slugs/{slug_id}
+description: "Изменить настройки бродкастера, приостановить или возобновить его"
+---
+
+## Изменить broadcast URL
+
+Меняет настройки одного бродкастера. Передавайте только поля, которые хотите изменить; остальные остаются как есть. Нужен скоуп `broadcaster`. Что делает каждая настройка, описано в [Energy Broadcaster](/ru/resources/energy-broadcaster).
+
+### Параметры пути
+
+<ParamField path="slug_id" type="number" required>
+  ID бродкастера — `id` из создания или списка
+</ParamField>
+
+### Тело запроса
+
+<ParamField body="label" type="string">
+  Новое название, по тем же правилам, что при создании. `null` или пустая строка удаляет его
+</ParamField>
+
+<ParamField body="is_active" type="boolean">
+  `false` приостанавливает бродкастер: его URL совсем перестаёт отвечать кошельку, включая чтение баланса, пока вы не передадите `true`. Удалённый бродкастер возобновить нельзя
+</ParamField>
+
+<ParamField body="block_on_insufficient" type="boolean">
+  Когда баланса не хватает на энергию: `true` — транзакция отклоняется, и отправитель не сжигает TRX; `false` — она отправляется без делегирования, и отправитель платит комиссию сети
+</ParamField>
+
+<ParamField body="delegate_bandwidth" type="boolean">
+  Делегировать отправителю ещё и bandwidth, если ему не хватает
+</ParamField>
+
+<ParamField body="calls_enabled" type="boolean">
+  `false` — свопы, переводы других токенов и вызовы контрактов отправляются без энергии, и ничего не списывается. Переводы USDT, USDC, USDD, A7A5 и TRX это не затрагивает
+</ParamField>
+
+<ParamField body="revert_protection" type="boolean">
+  `true` — вызов контракта, симуляция которого дважды завершилась ошибкой, не отправляется: кошелёк получает ошибку, ничего не списывается. Изредка отклоняется вызов, который прошёл бы; подробности — в руководстве
+</ParamField>
+
+<ParamField body="allowed_senders" type="string[]">
+  Заменяет весь список, до 100 адресов. `[]` снова разрешает любой адрес; без поля или с `null` список не меняется
+</ParamField>
+
+### Ответ
+
+Изменённый бродкастер с полями из [Списка broadcast URL](/ru/api-reference/broadcast/list-slugs). Для API-ключа или подключённого приложения слаг скрыт.
+
+### Пример
+
+<CodeGroup>
+```bash cURL
+curl -X PATCH https://api.tronrental.com/v1/broadcast/slugs/17 \
+  -H "X-API-Key: your_api_key" \
+  -H "Content-Type: application/json" \
+  -d '{"is_active": false}'
+```
+
+```python Python
+import requests
+
+resp = requests.patch(
+    "https://api.tronrental.com/v1/broadcast/slugs/17",
+    headers={"X-API-Key": "your_api_key"},
+    json={"is_active": False},
+)
+print(resp.json())
+```
+
+```javascript JavaScript
+const resp = await fetch("https://api.tronrental.com/v1/broadcast/slugs/17", {
+  method: "PATCH",
+  headers: { "X-API-Key": "your_api_key", "Content-Type": "application/json" },
+  body: JSON.stringify({ is_active: false }),
+});
+console.log(await resp.json());
+```
+</CodeGroup>
+
+```json Response
+{
+  "id": 17,
+  "slug": "••••••••••••••",
+  "node_url": "https://••••••••••••••.tronrental.vip",
+  "label": "Payouts wallet",
+  "is_active": false,
+  "block_on_insufficient": true,
+  "delegate_bandwidth": true,
+  "calls_enabled": true,
+  "revert_protection": false,
+  "allowed_senders": ["TYourSenderAddress12345678901234ab"],
+  "total_delegations": 128,
+  "total_charged_trx": "236.480000",
+  "created_at": "2026-12-14T09:30:00Z",
+  "last_used_at": "2026-12-14T15:02:41Z"
+}
+```
+
+### Ошибки
+
+| Статус | Код | Когда |
+|--------|------|------|
+| `403` | `FORBIDDEN` | У API-ключа нет скоупа `broadcaster` |
+| `404` | `NOT_FOUND` | В вашем аккаунте нет бродкастера с таким ID, или он удалён |
+| `422` | — | У поля неверный тип, `label` нарушает правила, или элемент `allowed_senders` — не адрес TRON |
+
+```json
+{
+  "detail": {
+    "error": {
+      "code": "NOT_FOUND",
+      "message": "Broadcast slug not found"
+    }
+  }
+}
+```

@@ -1,0 +1,71 @@
+---
+title: Get Quota
+api: GET /v1/broadcast/slugs/quota
+description: "How many broadcast URLs you hold, and whether you can create another"
+---
+
+## Get Quota
+
+Returns how many broadcasters your account holds against its limit, and whether [Create Broadcast URL](/api-reference/broadcast/create-slug) would accept a new one right now. Any API key can call it — the `broadcaster` scope is not needed.
+
+### Response
+
+<ResponseField name="limit" type="number">
+  The most broadcasters the account can hold at a time
+</ResponseField>
+
+<ResponseField name="used" type="number">
+  How many it holds now. A paused broadcaster counts; a deleted one does not
+</ResponseField>
+
+<ResponseField name="can_create" type="boolean">
+  Whether a create request would pass now
+</ResponseField>
+
+<ResponseField name="reason" type="string | null">
+  Why not, as the error code the create request would return: `RELAYER_SLUG_LIMIT_REACHED` — you hold `limit` broadcasters, delete one first; `RELAYER_MIN_BALANCE` — the account has never created a broadcaster, and its balance is below `min_balance_trx`. `null` when `can_create` is `true`
+</ResponseField>
+
+<ResponseField name="min_balance_trx" type="string">
+  The balance, in TRX, needed to create the account's very first broadcaster. Once an account has created one, the balance is not checked again
+</ResponseField>
+
+<Note>
+  The answer can go stale between this call and the create request; the create request checks again and has the final word.
+</Note>
+
+### Example
+
+<CodeGroup>
+```bash cURL
+curl https://api.tronrental.com/v1/broadcast/slugs/quota \
+  -H "X-API-Key: your_api_key"
+```
+
+```python Python
+import requests
+
+resp = requests.get(
+    "https://api.tronrental.com/v1/broadcast/slugs/quota",
+    headers={"X-API-Key": "your_api_key"},
+)
+print(resp.json())
+```
+
+```javascript JavaScript
+const resp = await fetch("https://api.tronrental.com/v1/broadcast/slugs/quota", {
+  headers: { "X-API-Key": "your_api_key" },
+});
+console.log(await resp.json());
+```
+</CodeGroup>
+
+```json Response
+{
+  "limit": 3,
+  "used": 1,
+  "can_create": true,
+  "reason": null,
+  "min_balance_trx": "10"
+}
+```

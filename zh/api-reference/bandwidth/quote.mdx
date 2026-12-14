@@ -60,6 +60,10 @@ description: "指定数量和时长的带宽订单的准确价格，已包含固
   应用了您协商的费率时为 `true`，按公开价格报价时为 `false`。请检查该字段：否则遗漏 `X-API-Key` 请求头的响应看起来与正常响应无异，您会按公开价向客户报价，而实际按您自己的价格扣费。
 </ResponseField>
 
+<ResponseField name="activation_cost_trx" type="string | null">
+  仅在带 `target_address` 的 `/bandwidth/quote/me` 上返回：若该地址在链上尚不存在，激活它需在 `total_trx` 之外支付的费用。其他情况下为 `null`——见下方 `/quote/me` 一节。
+</ResponseField>
+
 ### 示例
 
 <CodeGroup>
@@ -101,7 +105,8 @@ console.log(quote.total_trx);
   "rental_trx": "0.380000",
   "fixed_fee_trx": "0.2",
   "total_trx": "0.580000",
-  "personal_price": false
+  "personal_price": false,
+  "activation_cost_trx": null
 }
 ```
 
@@ -123,12 +128,20 @@ curl "https://api.tronrental.com/v1/bandwidth/quote/me?volume=1000&duration=5m" 
   -H "X-Account-Id: 12345"
 ```
 
+`/quote/me` 还接受可选的查询参数 `target_address`——订单的接收地址。如果该地址在链上尚不存在，响应中的 `activation_cost_trx` 会给出[购买带宽](/zh/api-reference/bandwidth/buy-bandwidth)为激活它将收取的费用。激活费用在 `total_trx` 之外另行收取，也不会与 `max_price_trx` 进行比较：订单总花费为 `total_trx + activation_cost_trx`。当地址已激活、未传 `target_address` 或无法查询网络时，`activation_cost_trx` 为 `null`——因此 `null` 并不保证不会收取激活费用。无效的 `target_address` 返回 `400 INVALID_ADDRESS`。
+
+```bash cURL
+curl "https://api.tronrental.com/v1/bandwidth/quote/me?volume=1000&duration=5m&target_address=TRecipientAddress..." \
+  -H "X-API-Key: your_api_key"
+```
+
 ### 错误
 
 | 代码 | 含义 |
 |------|---------|
 | `400 INVALID_VOLUME` | 数量超出 1–100,000 范围 |
 | `400 INVALID_DURATION` | 时长不是 `1h`、`1d` 或 `5m` … `59m` |
+| `400 INVALID_ADDRESS` | 仅限 `/quote/me`：`target_address` 不是有效的 TRON 地址 |
 | `401 INVALID_TOKEN` | 仅限 `/quote/me`：API 密钥缺失、未知或已禁用 |
 | `403 FORBIDDEN` | 仅限 `/quote/me`：您的密钥对 `X-Account-Id` 中的账户没有有效的访问权限 |
 

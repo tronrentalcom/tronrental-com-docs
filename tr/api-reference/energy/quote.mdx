@@ -64,6 +64,10 @@ Belirtilen enerji miktarı için tam olarak tahsil edilecek tutarı döner — k
   Anlaşmalı tarifeniz uygulandıysa `true`, fiyat genel piyasa fiyatıysa `false`. Bu alanı kontrol edin: unutulmuş bir `X-API-Key` başlığı normal bir yanıt gibi görünür ve müşterilerinize genel fiyatı verirken sizden kendi fiyatınız tahsil edilir.
 </ResponseField>
 
+<ResponseField name="activation_cost_trx" type="string | null">
+  Yalnızca `target_address` ile çağrılan `/energy/quote/me` üzerinde: adres zincirde henüz yoksa onu etkinleştirmenin `total_trx` dışındaki maliyeti. Diğer durumlarda `null` — aşağıdaki `/quote/me` bölümüne bakın.
+</ResponseField>
+
 ### Örnek
 
 <CodeGroup>
@@ -106,7 +110,8 @@ console.log(quote.total_trx);
   "fixed_fee_trx": "0.2",
   "total_trx": "2.949690",
   "total_usd": "1.02",
-  "personal_price": true
+  "personal_price": true,
+  "activation_cost_trx": null
 }
 ```
 
@@ -119,11 +124,38 @@ console.log(quote.total_trx);
 
 Paket kataloğu yoktur — 1 ile 5.000.000 arasındaki her miktar geçerlidir ve sabit ücret her durumda sipariş başına bir kez alınır. Aynı alıcıya iki transfer, iki adet 65.000 yerine tek bir 131.000 siparişi olarak daha ucuza gelir: ücret iki kez yerine bir kez ödenir.
 
+### Başka bir hesap adına işlem: `GET /v1/energy/quote/me`
+
+`/energy/quote` fiyatı **API anahtarının sahibi** için hesaplar. Anahtarınız `X-Account-Id`
+başlığıyla başka bir hesap adına işlem yapıyorsa satın alma o hesabın tarifesi ve ücretiyle tahsil
+edilir — fiyat teklifi tahsil edilen tutardan farklı olabilir ve ondan alınan bir `max_price_trx`
+değeri `409 PRICE_CHANGED` ile reddedilebilir.
+
+Bu durumda `GET /v1/energy/quote/me` kullanın. Aynı sorgu parametrelerini alır ve aynı yanıtı
+döndürür, ancak kimlik doğrulama zorunludur ve hesap, `X-Account-Id` dahil, satın almadakiyle tamamen
+aynı şekilde belirlenir. `view` kapsamı gerektirir; bu kapsam her anahtarda her zaman vardır.
+
+`/quote/me` ayrıca isteğe bağlı `target_address` sorgu parametresini alır — siparişin gideceği
+adres. Bu adres zincirde henüz yoksa yanıttaki `activation_cost_trx`, [Enerji satın al](/tr/api-reference/energy/buy-energy) uç noktasının
+adresi etkinleştirmek için ne kadar tahsil edeceğini gösterir. Etkinleştirme `total_trx` dışında
+ayrıca tahsil edilir ve `max_price_trx` ile karşılaştırılmaz: sipariş `total_trx + activation_cost_trx`
+tutar. Adres zaten etkinse, `target_address` gönderilmemişse veya ağa sorulamadıysa
+`activation_cost_trx` `null` olur — yani `null`, etkinleştirme ücreti alınmayacağını garanti etmez.
+Geçersiz bir `target_address` `400 INVALID_ADDRESS` döndürür.
+
+```bash cURL
+curl "https://api.tronrental.com/v1/energy/quote/me?volume=131000&duration=1h&target_address=TRecipientAddress..." \
+  -H "X-API-Key: your_api_key"
+```
+
 ### Hatalar
 
 | Kod | Anlamı |
 |------|---------|
 | `400 INVALID_VOLUME` | Miktar 1–5.000.000 aralığının dışında |
 | `400 INVALID_DURATION` | `1h` dışında bir süre |
+| `400 INVALID_ADDRESS` | Yalnızca `/quote/me`: `target_address` geçerli bir TRON adresi değil |
+| `401 INVALID_TOKEN` | Yalnızca `/quote/me`: API anahtarı eksik, bilinmiyor veya devre dışı |
+| `403 FORBIDDEN` | Yalnızca `/quote/me`: anahtarınızın `X-Account-Id` içindeki hesaba etkin erişimi yok |
 
-Geçersiz veya iptal edilmiş `X-API-Key` burada hata **değildir**: fiyat genel piyasa fiyatıyla ve `personal_price: false` ile döner.
+`/energy/quote` üzerinde geçersiz veya iptal edilmiş `X-API-Key` hata **değildir**: fiyat genel piyasa fiyatıyla ve `personal_price: false` ile döner.

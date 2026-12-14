@@ -1,0 +1,126 @@
+---
+title: List Broadcast URLs
+api: GET /v1/broadcast/slugs
+description: "Your Energy Broadcaster URLs and their settings"
+---
+
+## List Broadcast URLs
+
+Returns your broadcasters, newest first. Paused ones are included; deleted ones are not. Requires the `broadcaster` scope.
+
+<Note>
+  For an API key or connected app, `slug` is masked as `••••••••••••••` and `node_url` as `https://••••••••••••••.tronrental.vip` — the full slug is shown only in the [create](/api-reference/broadcast/create-slug) response. Use `id` to change or delete a broadcaster.
+</Note>
+
+### Response
+
+An array of broadcasters:
+
+<ResponseField name="id" type="number">
+  Broadcaster ID — pass it to Update and Delete
+</ResponseField>
+
+<ResponseField name="slug" type="string">
+  The secret slug: `tr` and 12 characters. Masked as `••••••••••••••` for an API key or connected app
+</ResponseField>
+
+<ResponseField name="node_url" type="string">
+  `https://<slug>.tronrental.vip` — the URL to set as the node in the wallet. Masked like `slug`
+</ResponseField>
+
+<ResponseField name="label" type="string | null">
+  Your name for the broadcaster, or `null`
+</ResponseField>
+
+<ResponseField name="is_active" type="boolean">
+  `false` while the broadcaster is paused
+</ResponseField>
+
+<ResponseField name="block_on_insufficient" type="boolean">
+  When your balance cannot pay for the energy: `true` (default) rejects the transaction, so the sender burns no TRX; `false` broadcasts it without delegation, and the sender pays the network fee
+</ResponseField>
+
+<ResponseField name="delegate_bandwidth" type="boolean">
+  Bandwidth is delegated as well to a sender that lacks it (default `true`)
+</ResponseField>
+
+<ResponseField name="calls_enabled" type="boolean">
+  `true` (default) — swaps, transfers of other tokens and contract calls get energy too. `false` — they are broadcast without energy and nothing is charged; transfers of USDT, USDC, USDD, A7A5 and TRX are not affected
+</ResponseField>
+
+<ResponseField name="revert_protection" type="boolean">
+  `true` — a contract call whose simulation fails twice is not broadcast: the wallet gets an error and nothing is charged. Default `false`
+</ResponseField>
+
+<ResponseField name="allowed_senders" type="string[]">
+  Addresses allowed to use the broadcaster, in base58. Empty — any address
+</ResponseField>
+
+<ResponseField name="total_delegations" type="number">
+  How many delegations were made through this broadcaster
+</ResponseField>
+
+<ResponseField name="total_charged_trx" type="string">
+  How much was charged through it in total, in TRX
+</ResponseField>
+
+<ResponseField name="created_at" type="string">
+  When the broadcaster was created, ISO 8601
+</ResponseField>
+
+<ResponseField name="last_used_at" type="string | null">
+  When it was last used, ISO 8601, or `null`
+</ResponseField>
+
+### Example
+
+<CodeGroup>
+```bash cURL
+curl https://api.tronrental.com/v1/broadcast/slugs \
+  -H "X-API-Key: your_api_key"
+```
+
+```python Python
+import requests
+
+resp = requests.get(
+    "https://api.tronrental.com/v1/broadcast/slugs",
+    headers={"X-API-Key": "your_api_key"},
+)
+print(resp.json())
+```
+
+```javascript JavaScript
+const resp = await fetch("https://api.tronrental.com/v1/broadcast/slugs", {
+  headers: { "X-API-Key": "your_api_key" },
+});
+console.log(await resp.json());
+```
+</CodeGroup>
+
+```json Response
+[
+  {
+    "id": 17,
+    "slug": "••••••••••••••",
+    "node_url": "https://••••••••••••••.tronrental.vip",
+    "label": "Payouts wallet",
+    "is_active": true,
+    "block_on_insufficient": true,
+    "delegate_bandwidth": true,
+    "calls_enabled": true,
+    "revert_protection": false,
+    "allowed_senders": ["TYourSenderAddress12345678901234ab"],
+    "total_delegations": 128,
+    "total_charged_trx": "236.480000",
+    "created_at": "2026-12-14T09:30:00Z",
+    "last_used_at": "2026-12-14T15:02:41Z"
+  }
+]
+```
+
+### Errors
+
+| Status | Code | When |
+|--------|------|------|
+| `403` | `FORBIDDEN` | The API key lacks the `broadcaster` scope |

@@ -1,0 +1,40 @@
+---
+title: Energy Broadcaster Overview
+description: "Create and manage broadcast URLs over the API"
+---
+
+## Energy Broadcaster API
+
+These endpoints create and manage your [Energy Broadcaster](/resources/energy-broadcaster) URLs — the same broadcasters as on the [Broadcast](https://tronrental.com/dashboard/broadcast) page of the dashboard. What the broadcaster does, what it covers and what each setting means is explained in that guide.
+
+Each broadcaster has a secret slug, and its URL is `https://<slug>.tronrental.vip`. The URL works like a password: anyone who has it spends your balance.
+
+| Endpoint | What it does |
+|---|---|
+| [`POST /v1/broadcast/slugs`](/api-reference/broadcast/create-slug) | Create a broadcaster |
+| [`GET /v1/broadcast/slugs`](/api-reference/broadcast/list-slugs) | List your broadcasters |
+| [`GET /v1/broadcast/slugs/quota`](/api-reference/broadcast/get-quota) | How many you hold, and whether you can create another |
+| [`PATCH /v1/broadcast/slugs/{slug_id}`](/api-reference/broadcast/update-slug) | Change settings, pause or resume |
+| [`DELETE /v1/broadcast/slugs/{slug_id}`](/api-reference/broadcast/delete-slug) | Delete a broadcaster for good |
+
+### Access
+
+An API key or a [connected app](/agents/overview) needs the `broadcaster` scope to create, list, change or delete broadcasters; without it these endpoints return `403 FORBIDDEN`. New keys do not get this scope by default — turn it on for the key in [Dashboard → API](https://tronrental.com/dashboard/api). [Get Quota](/api-reference/broadcast/get-quota) needs no extra scope.
+
+These endpoints always work on your own account: the `X-Account-Id` header is ignored.
+
+### A key sees the slug once
+
+An API key or connected app sees the slug only in the response to its own create request — save `slug` or `node_url` then. In the responses of List and Update, `slug` comes masked as `••••••••••••••` and `node_url` as `https://••••••••••••••.tronrental.vip`. A retry of the create with the same `Idempotency-Key` from the same key returns the slug in full again. Signed in on the website, you see every slug.
+
+### Deleting the key deletes its broadcasters
+
+A broadcaster created with an API key lives as long as that key. **Deleting the key or regenerating its secret deletes every broadcaster it created**: their URLs stop working at once, and the wallets that use them lose their node. The same goes for a connected app — when it is disconnected, the broadcasters it created are deleted. Freezing a key does not touch its broadcasters, and broadcasters created on the website are not tied to any key.
+
+### Pause or delete
+
+[Update](/api-reference/broadcast/update-slug) with `"is_active": false` pauses a broadcaster: its URL stops answering until you set `"is_active": true` again. [Delete](/api-reference/broadcast/delete-slug) is final — a deleted broadcaster cannot be restored.
+
+### Limits
+
+An account holds a limited number of broadcasters at a time, paused ones included, and its very first broadcaster needs a minimum balance. [Get Quota](/api-reference/broadcast/get-quota) returns both numbers.

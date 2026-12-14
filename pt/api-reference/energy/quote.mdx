@@ -64,6 +64,10 @@ Retorna o valor exato que será cobrado por um volume de energia informado — a
   `true` quando sua tarifa negociada foi aplicada, `false` quando a cotação usa o preço público de mercado. Verifique este campo: um cabeçalho `X-API-Key` esquecido parece uma resposta normal, e você estaria cotando o preço público aos seus clientes enquanto é cobrado pelo seu.
 </ResponseField>
 
+<ResponseField name="activation_cost_trx" type="string | null">
+  Apenas em `/energy/quote/me` com `target_address`: quanto custa ativar esse endereço, à parte de `total_trx`, se ele ainda não existir on-chain. Nos demais casos, `null` — veja a seção sobre `/quote/me` abaixo.
+</ResponseField>
+
 ### Exemplo
 
 <CodeGroup>
@@ -106,7 +110,8 @@ console.log(quote.total_trx);
   "fixed_fee_trx": "0.2",
   "total_trx": "2.949690",
   "total_usd": "1.02",
-  "personal_price": true
+  "personal_price": true,
+  "activation_cost_trx": null
 }
 ```
 
@@ -119,11 +124,37 @@ console.log(quote.total_trx);
 
 Não há catálogo de pacotes — qualquer volume entre 1 e 5.000.000 é válido, e a taxa fixa é cobrada uma vez por pedido em qualquer caso. Duas transferências para o mesmo destinatário saem mais baratas como um pedido de 131.000 do que como dois de 65.000: a taxa é paga uma vez em vez de duas.
 
+### Agindo em nome de outra conta: `GET /v1/energy/quote/me`
+
+`/energy/quote` calcula o preço para o **dono da chave de API**. Se a sua chave age em nome de outra
+conta com o cabeçalho `X-Account-Id`, a compra é cobrada pela tarifa e pela taxa dessa conta — a cotação
+pode diferir da cobrança, e um `max_price_trx` tirado dela pode ser recusado com `409 PRICE_CHANGED`.
+
+Nesse caso, use `GET /v1/energy/quote/me`. Ele aceita os mesmos parâmetros de consulta e retorna a
+mesma resposta, mas exige autenticação, e a conta é determinada exatamente como na compra,
+`X-Account-Id` incluído. Ele exige o escopo `view`, que toda chave sempre tem.
+
+`/quote/me` também aceita um parâmetro de consulta opcional, `target_address` — o endereço para onde
+o pedido vai. Se esse endereço ainda não existir on-chain, `activation_cost_trx` na resposta informa
+quanto [Comprar Energia](/pt/api-reference/energy/buy-energy) cobrará para ativá-lo. A ativação é cobrada à parte de `total_trx` e não
+entra na verificação de `max_price_trx`: o pedido custa `total_trx + activation_cost_trx`.
+`activation_cost_trx` é `null` quando o endereço já está ativado, quando `target_address` não é
+enviado ou quando não foi possível consultar a rede — portanto `null` não garante que nenhuma
+ativação será cobrada. Um `target_address` inválido retorna `400 INVALID_ADDRESS`.
+
+```bash cURL
+curl "https://api.tronrental.com/v1/energy/quote/me?volume=131000&duration=1h&target_address=TRecipientAddress..." \
+  -H "X-API-Key: your_api_key"
+```
+
 ### Erros
 
 | Código | Significado |
 |------|---------|
 | `400 INVALID_VOLUME` | Volume fora de 1–5.000.000 |
 | `400 INVALID_DURATION` | Duração diferente de `1h` |
+| `400 INVALID_ADDRESS` | Apenas `/quote/me`: `target_address` não é um endereço TRON válido |
+| `401 INVALID_TOKEN` | Apenas `/quote/me`: chave de API ausente, desconhecida ou desativada |
+| `403 FORBIDDEN` | Apenas `/quote/me`: sua chave não tem acesso ativo à conta em `X-Account-Id` |
 
-Uma `X-API-Key` inválida ou revogada **não** é erro aqui: a cotação é retornada ao preço público de mercado com `personal_price: false`.
+Em `/energy/quote` uma `X-API-Key` inválida ou revogada **não** é erro: a cotação é retornada ao preço público de mercado com `personal_price: false`.

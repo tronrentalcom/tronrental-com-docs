@@ -1,0 +1,126 @@
+---
+title: 列出广播 URL
+api: GET /v1/broadcast/slugs
+description: "您的 Energy Broadcaster URL 及其设置"
+---
+
+## 列出广播 URL
+
+返回您的 broadcaster，最新的在前。包括已暂停的，不包括已删除的。需要 `broadcaster` 权限。
+
+<Note>
+  对 API 密钥或已连接应用，`slug` 隐藏为 `••••••••••••••`，`node_url` 隐藏为 `https://••••••••••••••.tronrental.vip`——完整 slug 只在[创建](/zh/api-reference/broadcast/create-slug)响应中显示。请使用 `id` 修改或删除 broadcaster。
+</Note>
+
+### 响应
+
+broadcaster 数组：
+
+<ResponseField name="id" type="number">
+  broadcaster ID——用于更新和删除
+</ResponseField>
+
+<ResponseField name="slug" type="string">
+  保密 slug：`tr` 加 12 个字符。对 API 密钥或已连接应用隐藏为 `••••••••••••••`
+</ResponseField>
+
+<ResponseField name="node_url" type="string">
+  `https://<slug>.tronrental.vip`——在钱包中设为节点的 URL。与 `slug` 一样会被隐藏
+</ResponseField>
+
+<ResponseField name="label" type="string | null">
+  broadcaster 的名称，或 `null`
+</ResponseField>
+
+<ResponseField name="is_active" type="boolean">
+  broadcaster 暂停期间为 `false`
+</ResponseField>
+
+<ResponseField name="block_on_insufficient" type="boolean">
+  余额不足以支付能量时：`true`（默认）拒绝交易，发送方不会燃烧 TRX；`false` 不代理直接广播，由发送方支付网络费用
+</ResponseField>
+
+<ResponseField name="delegate_bandwidth" type="boolean">
+  同时为缺少带宽的发送方代理带宽（默认 `true`）
+</ResponseField>
+
+<ResponseField name="calls_enabled" type="boolean">
+  `true`（默认）——兑换、其他代币转账和合约调用也会获得能量。`false`——它们不带能量直接广播，不扣费用；USDT、USDC、USDD、A7A5 和 TRX 转账不受影响
+</ResponseField>
+
+<ResponseField name="revert_protection" type="boolean">
+  `true`——模拟两次都失败的合约调用不会被广播：钱包收到错误，不扣费用。默认 `false`
+</ResponseField>
+
+<ResponseField name="allowed_senders" type="string[]">
+  允许使用该 broadcaster 的地址（base58）。为空表示任何地址
+</ResponseField>
+
+<ResponseField name="total_delegations" type="number">
+  通过该 broadcaster 进行的代理次数
+</ResponseField>
+
+<ResponseField name="total_charged_trx" type="string">
+  通过它累计扣除的金额（TRX）
+</ResponseField>
+
+<ResponseField name="created_at" type="string">
+  broadcaster 创建时间，ISO 8601
+</ResponseField>
+
+<ResponseField name="last_used_at" type="string | null">
+  最后一次使用时间，ISO 8601，或 `null`
+</ResponseField>
+
+### 示例
+
+<CodeGroup>
+```bash cURL
+curl https://api.tronrental.com/v1/broadcast/slugs \
+  -H "X-API-Key: your_api_key"
+```
+
+```python Python
+import requests
+
+resp = requests.get(
+    "https://api.tronrental.com/v1/broadcast/slugs",
+    headers={"X-API-Key": "your_api_key"},
+)
+print(resp.json())
+```
+
+```javascript JavaScript
+const resp = await fetch("https://api.tronrental.com/v1/broadcast/slugs", {
+  headers: { "X-API-Key": "your_api_key" },
+});
+console.log(await resp.json());
+```
+</CodeGroup>
+
+```json Response
+[
+  {
+    "id": 17,
+    "slug": "••••••••••••••",
+    "node_url": "https://••••••••••••••.tronrental.vip",
+    "label": "Payouts wallet",
+    "is_active": true,
+    "block_on_insufficient": true,
+    "delegate_bandwidth": true,
+    "calls_enabled": true,
+    "revert_protection": false,
+    "allowed_senders": ["TYourSenderAddress12345678901234ab"],
+    "total_delegations": 128,
+    "total_charged_trx": "236.480000",
+    "created_at": "2026-12-14T09:30:00Z",
+    "last_used_at": "2026-12-14T15:02:41Z"
+  }
+]
+```
+
+### 错误
+
+| 状态 | 代码 | 触发条件 |
+|--------|------|------|
+| `403` | `FORBIDDEN` | API 密钥缺少 `broadcaster` 权限 |

@@ -30,6 +30,20 @@ Belirtilen adres icin otomatik enerji teslimini baslatir. Ilk gunluk ucret hemen
   Adresten yapilan sonraki USDT transferinden sonra aboneligi kapatir: bu transfer her zamanki gibi ucretlendirilir, ardindan abonelik [Aboneligi Degistir](/tr/api-reference/smart-mode/toggle) ile oldugu gibi duraklatilir. Odenmis gun iade edilmez. Devam ettirildiginde secenek acik kalir: abonelik sonraki transferden sonra yine kapanir.
 </ParamField>
 
+### Başlıklar
+
+<ParamField header="Idempotency-Key" type="string">
+  İsteğe bağlı, en fazla 64 karakter. Aynı anahtar ve aynı gövdeyle yapılan tekrar, Smart Mode'u yeniden etkinleştirmek yerine ilk
+  yanıtı döndürür. Başarılı bir istekten sonra aynı anahtar farklı bir gövdeyle
+  `422 IDEMPOTENCY_KEY_REUSED` döndürür. Bir retten sonra hiçbir ücret alınmaz ve anahtar yeniden kullanılabilir
+  hâle gelir: aynı anahtarla tekrar deneyin.
+
+  Anahtarla yapılan ilk istek hâlâ işlenirken yapılan bir tekrar `409 IDEMPOTENT_REQUEST_IN_PROGRESS`
+  döndürür: birkaç saniye bekleyin ve aynı anahtarla tekrar deneyin. Anahtar kontrol edilemezse istek,
+  hiçbir işlem yapılmadan `503 IDEMPOTENCY_UNAVAILABLE` ile reddedilir: aynı anahtarla tekrar
+  deneyin. Anahtar 24 saat saklanır; bu sürenin ardından yeni bir istek sayılır.
+</ParamField>
+
 ### Yanit
 
 Olusturulan aboneligin kimligi olan `subscription_id` degerini dondurur. Aboneligin kendisini [Abonelikleri Listele](/tr/api-reference/smart-mode/list-subscriptions) ile alin.

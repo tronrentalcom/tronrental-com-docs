@@ -81,14 +81,6 @@
                 ]
               },
               {
-                "group": "Bandwidth Rentals",
-                "pages": [
-                  "api-reference/bandwidth-rentals/create-rental",
-                  "api-reference/bandwidth-rentals/list-rentals",
-                  "api-reference/bandwidth-rentals/cancel-rental"
-                ]
-              },
-              {
                 "group": "Auto Refill",
                 "pages": [
                   "api-reference/auto-refill/overview",
@@ -160,6 +152,17 @@
                   "api-reference/transfer-packages/pause",
                   "api-reference/transfer-packages/resume",
                   "api-reference/transfer-packages/move"
+                ]
+              },
+              {
+                "group": "Energy Broadcaster",
+                "pages": [
+                  "api-reference/broadcast/overview",
+                  "api-reference/broadcast/create-slug",
+                  "api-reference/broadcast/list-slugs",
+                  "api-reference/broadcast/get-quota",
+                  "api-reference/broadcast/update-slug",
+                  "api-reference/broadcast/delete-slug"
                 ]
               },
               {
@@ -293,14 +296,6 @@
                 ]
               },
               {
-                "group": "Аренды BW (автопродление)",
-                "pages": [
-                  "ru/api-reference/bandwidth-rentals/create-rental",
-                  "ru/api-reference/bandwidth-rentals/list-rentals",
-                  "ru/api-reference/bandwidth-rentals/cancel-rental"
-                ]
-              },
-              {
                 "group": "Автопополнение",
                 "pages": [
                   "ru/api-reference/auto-refill/overview",
@@ -372,6 +367,17 @@
                   "ru/api-reference/transfer-packages/pause",
                   "ru/api-reference/transfer-packages/resume",
                   "ru/api-reference/transfer-packages/move"
+                ]
+              },
+              {
+                "group": "Energy Broadcaster",
+                "pages": [
+                  "ru/api-reference/broadcast/overview",
+                  "ru/api-reference/broadcast/create-slug",
+                  "ru/api-reference/broadcast/list-slugs",
+                  "ru/api-reference/broadcast/get-quota",
+                  "ru/api-reference/broadcast/update-slug",
+                  "ru/api-reference/broadcast/delete-slug"
                 ]
               },
               {
@@ -504,14 +510,6 @@
                 ]
               },
               {
-                "group": "带宽租赁（自动续费）",
-                "pages": [
-                  "zh/api-reference/bandwidth-rentals/create-rental",
-                  "zh/api-reference/bandwidth-rentals/list-rentals",
-                  "zh/api-reference/bandwidth-rentals/cancel-rental"
-                ]
-              },
-              {
                 "group": "自动补充",
                 "pages": [
                   "zh/api-reference/auto-refill/overview",
@@ -583,6 +581,17 @@
                   "zh/api-reference/transfer-packages/pause",
                   "zh/api-reference/transfer-packages/resume",
                   "zh/api-reference/transfer-packages/move"
+                ]
+              },
+              {
+                "group": "Energy Broadcaster",
+                "pages": [
+                  "zh/api-reference/broadcast/overview",
+                  "zh/api-reference/broadcast/create-slug",
+                  "zh/api-reference/broadcast/list-slugs",
+                  "zh/api-reference/broadcast/get-quota",
+                  "zh/api-reference/broadcast/update-slug",
+                  "zh/api-reference/broadcast/delete-slug"
                 ]
               },
               {
@@ -715,14 +724,6 @@
                 ]
               },
               {
-                "group": "Alquileres de ancho de banda",
-                "pages": [
-                  "es/api-reference/bandwidth-rentals/create-rental",
-                  "es/api-reference/bandwidth-rentals/list-rentals",
-                  "es/api-reference/bandwidth-rentals/cancel-rental"
-                ]
-              },
-              {
                 "group": "Recarga automática",
                 "pages": [
                   "es/api-reference/auto-refill/overview",
@@ -794,6 +795,17 @@
                   "es/api-reference/transfer-packages/pause",
                   "es/api-reference/transfer-packages/resume",
                   "es/api-reference/transfer-packages/move"
+                ]
+              },
+              {
+                "group": "Energy Broadcaster",
+                "pages": [
+                  "es/api-reference/broadcast/overview",
+                  "es/api-reference/broadcast/create-slug",
+                  "es/api-reference/broadcast/list-slugs",
+                  "es/api-reference/broadcast/get-quota",
+                  "es/api-reference/broadcast/update-slug",
+                  "es/api-reference/broadcast/delete-slug"
                 ]
               },
               {
@@ -926,14 +938,6 @@
                 ]
               },
               {
-                "group": "Bant Genişliği Kiralamaları",
-                "pages": [
-                  "tr/api-reference/bandwidth-rentals/create-rental",
-                  "tr/api-reference/bandwidth-rentals/list-rentals",
-                  "tr/api-reference/bandwidth-rentals/cancel-rental"
-                ]
-              },
-              {
                 "group": "Otomatik Dolum",
                 "pages": [
                   "tr/api-reference/auto-refill/overview",
@@ -1005,6 +1009,17 @@
                   "tr/api-reference/transfer-packages/pause",
                   "tr/api-reference/transfer-packages/resume",
                   "tr/api-reference/transfer-packages/move"
+                ]
+              },
+              {
+                "group": "Energy Broadcaster",
+                "pages": [
+                  "tr/api-reference/broadcast/overview",
+                  "tr/api-reference/broadcast/create-slug",
+                  "tr/api-reference/broadcast/list-slugs",
+                  "tr/api-reference/broadcast/get-quota",
+                  "tr/api-reference/broadcast/update-slug",
+                  "tr/api-reference/broadcast/delete-slug"
                 ]
               },
               {
@@ -1137,14 +1152,6 @@
                 ]
               },
               {
-                "group": "Aluguéis de largura de banda",
-                "pages": [
-                  "pt/api-reference/bandwidth-rentals/create-rental",
-                  "pt/api-reference/bandwidth-rentals/list-rentals",
-                  "pt/api-reference/bandwidth-rentals/cancel-rental"
-                ]
-              },
-              {
                 "group": "Recarga automática",
                 "pages": [
                   "pt/api-reference/auto-refill/overview",
@@ -1216,6 +1223,17 @@
                   "pt/api-reference/transfer-packages/pause",
                   "pt/api-reference/transfer-packages/resume",
                   "pt/api-reference/transfer-packages/move"
+                ]
+              },
+              {
+                "group": "Energy Broadcaster",
+                "pages": [
+                  "pt/api-reference/broadcast/overview",
+                  "pt/api-reference/broadcast/create-slug",
+                  "pt/api-reference/broadcast/list-slugs",
+                  "pt/api-reference/broadcast/get-quota",
+                  "pt/api-reference/broadcast/update-slug",
+                  "pt/api-reference/broadcast/delete-slug"
                 ]
               },
               {
@@ -1348,14 +1366,6 @@
                 ]
               },
               {
-                "group": "बैंडविड्थ रेंटल (ऑटो-रिन्यू)",
-                "pages": [
-                  "hi/api-reference/bandwidth-rentals/create-rental",
-                  "hi/api-reference/bandwidth-rentals/list-rentals",
-                  "hi/api-reference/bandwidth-rentals/cancel-rental"
-                ]
-              },
-              {
                 "group": "ऑटो रिफिल",
                 "pages": [
                   "hi/api-reference/auto-refill/overview",
@@ -1427,6 +1437,17 @@
                   "hi/api-reference/transfer-packages/pause",
                   "hi/api-reference/transfer-packages/resume",
                   "hi/api-reference/transfer-packages/move"
+                ]
+              },
+              {
+                "group": "Energy Broadcaster",
+                "pages": [
+                  "hi/api-reference/broadcast/overview",
+                  "hi/api-reference/broadcast/create-slug",
+                  "hi/api-reference/broadcast/list-slugs",
+                  "hi/api-reference/broadcast/get-quota",
+                  "hi/api-reference/broadcast/update-slug",
+                  "hi/api-reference/broadcast/delete-slug"
                 ]
               },
               {
@@ -1591,6 +1612,90 @@
     {
       "source": "/zh/resources/oauth-for-agents",
       "destination": "/zh/agents/reference/oauth"
+    },
+    {
+      "source": "/api-reference/bandwidth-rentals/create-rental",
+      "destination": "/api-reference/bandwidth/buy-bandwidth"
+    },
+    {
+      "source": "/api-reference/bandwidth-rentals/list-rentals",
+      "destination": "/api-reference/bandwidth/buy-bandwidth"
+    },
+    {
+      "source": "/api-reference/bandwidth-rentals/cancel-rental",
+      "destination": "/api-reference/bandwidth/buy-bandwidth"
+    },
+    {
+      "source": "/es/api-reference/bandwidth-rentals/create-rental",
+      "destination": "/es/api-reference/bandwidth/buy-bandwidth"
+    },
+    {
+      "source": "/es/api-reference/bandwidth-rentals/list-rentals",
+      "destination": "/es/api-reference/bandwidth/buy-bandwidth"
+    },
+    {
+      "source": "/es/api-reference/bandwidth-rentals/cancel-rental",
+      "destination": "/es/api-reference/bandwidth/buy-bandwidth"
+    },
+    {
+      "source": "/hi/api-reference/bandwidth-rentals/create-rental",
+      "destination": "/hi/api-reference/bandwidth/buy-bandwidth"
+    },
+    {
+      "source": "/hi/api-reference/bandwidth-rentals/list-rentals",
+      "destination": "/hi/api-reference/bandwidth/buy-bandwidth"
+    },
+    {
+      "source": "/hi/api-reference/bandwidth-rentals/cancel-rental",
+      "destination": "/hi/api-reference/bandwidth/buy-bandwidth"
+    },
+    {
+      "source": "/pt/api-reference/bandwidth-rentals/create-rental",
+      "destination": "/pt/api-reference/bandwidth/buy-bandwidth"
+    },
+    {
+      "source": "/pt/api-reference/bandwidth-rentals/list-rentals",
+      "destination": "/pt/api-reference/bandwidth/buy-bandwidth"
+    },
+    {
+      "source": "/pt/api-reference/bandwidth-rentals/cancel-rental",
+      "destination": "/pt/api-reference/bandwidth/buy-bandwidth"
+    },
+    {
+      "source": "/ru/api-reference/bandwidth-rentals/create-rental",
+      "destination": "/ru/api-reference/bandwidth/buy-bandwidth"
+    },
+    {
+      "source": "/ru/api-reference/bandwidth-rentals/list-rentals",
+      "destination": "/ru/api-reference/bandwidth/buy-bandwidth"
+    },
+    {
+      "source": "/ru/api-reference/bandwidth-rentals/cancel-rental",
+      "destination": "/ru/api-reference/bandwidth/buy-bandwidth"
+    },
+    {
+      "source": "/tr/api-reference/bandwidth-rentals/create-rental",
+      "destination": "/tr/api-reference/bandwidth/buy-bandwidth"
+    },
+    {
+      "source": "/tr/api-reference/bandwidth-rentals/list-rentals",
+      "destination": "/tr/api-reference/bandwidth/buy-bandwidth"
+    },
+    {
+      "source": "/tr/api-reference/bandwidth-rentals/cancel-rental",
+      "destination": "/tr/api-reference/bandwidth/buy-bandwidth"
+    },
+    {
+      "source": "/zh/api-reference/bandwidth-rentals/create-rental",
+      "destination": "/zh/api-reference/bandwidth/buy-bandwidth"
+    },
+    {
+      "source": "/zh/api-reference/bandwidth-rentals/list-rentals",
+      "destination": "/zh/api-reference/bandwidth/buy-bandwidth"
+    },
+    {
+      "source": "/zh/api-reference/bandwidth-rentals/cancel-rental",
+      "destination": "/zh/api-reference/bandwidth/buy-bandwidth"
     }
   ],
   "footerSocials": {

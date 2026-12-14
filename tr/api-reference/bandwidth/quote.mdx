@@ -76,6 +76,10 @@ hesaplanır; bu yüzden fiyat değişmediği sürece satın alma tam olarak `tot
   fiyatı verirken sizden kendi fiyatınız tahsil edilir.
 </ResponseField>
 
+<ResponseField name="activation_cost_trx" type="string | null">
+  Yalnızca `target_address` ile çağrılan `/bandwidth/quote/me` üzerinde: adres zincirde henüz yoksa onu etkinleştirmenin `total_trx` dışındaki maliyeti. Diğer durumlarda `null` — aşağıdaki `/quote/me` bölümüne bakın.
+</ResponseField>
+
 ### Örnek
 
 <CodeGroup>
@@ -119,7 +123,8 @@ console.log(quote.total_trx);
   "rental_trx": "0.380000",
   "fixed_fee_trx": "0.2",
   "total_trx": "0.580000",
-  "personal_price": false
+  "personal_price": false,
+  "activation_cost_trx": null
 }
 ```
 
@@ -149,12 +154,26 @@ curl "https://api.tronrental.com/v1/bandwidth/quote/me?volume=1000&duration=5m" 
   -H "X-Account-Id: 12345"
 ```
 
+`/quote/me` ayrıca isteğe bağlı `target_address` sorgu parametresini alır — siparişin gideceği
+adres. Bu adres zincirde henüz yoksa yanıttaki `activation_cost_trx`, [Bandwidth satın al](/tr/api-reference/bandwidth/buy-bandwidth) uç noktasının
+adresi etkinleştirmek için ne kadar tahsil edeceğini gösterir. Etkinleştirme `total_trx` dışında
+ayrıca tahsil edilir ve `max_price_trx` ile karşılaştırılmaz: sipariş `total_trx + activation_cost_trx`
+tutar. Adres zaten etkinse, `target_address` gönderilmemişse veya ağa sorulamadıysa
+`activation_cost_trx` `null` olur — yani `null`, etkinleştirme ücreti alınmayacağını garanti etmez.
+Geçersiz bir `target_address` `400 INVALID_ADDRESS` döndürür.
+
+```bash cURL
+curl "https://api.tronrental.com/v1/bandwidth/quote/me?volume=1000&duration=5m&target_address=TRecipientAddress..." \
+  -H "X-API-Key: your_api_key"
+```
+
 ### Hatalar
 
 | Kod | Anlamı |
 |------|---------|
 | `400 INVALID_VOLUME` | Miktar 1–100.000 aralığının dışında |
 | `400 INVALID_DURATION` | `1h`, `1d` veya `5m` … `59m` dışında bir süre |
+| `400 INVALID_ADDRESS` | Yalnızca `/quote/me`: `target_address` geçerli bir TRON adresi değil |
 | `401 INVALID_TOKEN` | Yalnızca `/quote/me`: API anahtarı eksik, bilinmiyor veya devre dışı |
 | `403 FORBIDDEN` | Yalnızca `/quote/me`: anahtarınızın `X-Account-Id` içindeki hesaba etkin erişimi yok |
 

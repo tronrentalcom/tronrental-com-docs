@@ -1,0 +1,126 @@
+---
+title: Listar URLs de broadcast
+api: GET /v1/broadcast/slugs
+description: "As suas URLs do Energy Broadcaster e as configurações delas"
+---
+
+## Listar URLs de broadcast
+
+Retorna os seus broadcasters, os mais recentes primeiro. Os pausados estão incluídos; os excluídos, não. Exige o escopo `broadcaster`.
+
+<Note>
+  Para uma chave de API ou um aplicativo conectado, `slug` vem oculto como `••••••••••••••` e `node_url` como `https://••••••••••••••.tronrental.vip` — o slug completo só aparece na resposta da [criação](/pt/api-reference/broadcast/create-slug). Use `id` para alterar ou excluir um broadcaster.
+</Note>
+
+### Resposta
+
+Um array de broadcasters:
+
+<ResponseField name="id" type="number">
+  ID do broadcaster — passe-o para Atualizar e Excluir
+</ResponseField>
+
+<ResponseField name="slug" type="string">
+  O slug secreto: `tr` e 12 caracteres. Oculto como `••••••••••••••` para uma chave de API ou um aplicativo conectado
+</ResponseField>
+
+<ResponseField name="node_url" type="string">
+  `https://<slug>.tronrental.vip` — a URL a definir como nó na carteira. Oculta como `slug`
+</ResponseField>
+
+<ResponseField name="label" type="string | null">
+  O seu nome para o broadcaster, ou `null`
+</ResponseField>
+
+<ResponseField name="is_active" type="boolean">
+  `false` enquanto o broadcaster está pausado
+</ResponseField>
+
+<ResponseField name="block_on_insufficient" type="boolean">
+  Quando o seu saldo não cobre a energia: `true` (padrão) recusa a transação, e o remetente não queima TRX; `false` a transmite sem delegação, e o remetente paga a taxa da rede
+</ResponseField>
+
+<ResponseField name="delegate_bandwidth" type="boolean">
+  Bandwidth também é delegado a um remetente que não tenha o suficiente (padrão `true`)
+</ResponseField>
+
+<ResponseField name="calls_enabled" type="boolean">
+  `true` (padrão) — swaps, transferências de outros tokens e chamadas de contrato também recebem energia. `false` — são transmitidos sem energia e nada é cobrado; transferências de USDT, USDC, USDD, A7A5 e TRX não são afetadas
+</ResponseField>
+
+<ResponseField name="revert_protection" type="boolean">
+  `true` — uma chamada de contrato cuja simulação falha duas vezes não é transmitida: a carteira recebe um erro e nada é cobrado. Padrão `false`
+</ResponseField>
+
+<ResponseField name="allowed_senders" type="string[]">
+  Endereços autorizados a usar o broadcaster, em base58. Vazio — qualquer endereço
+</ResponseField>
+
+<ResponseField name="total_delegations" type="number">
+  Quantas delegações foram feitas por este broadcaster
+</ResponseField>
+
+<ResponseField name="total_charged_trx" type="string">
+  Quanto foi cobrado no total por ele, em TRX
+</ResponseField>
+
+<ResponseField name="created_at" type="string">
+  Quando o broadcaster foi criado, ISO 8601
+</ResponseField>
+
+<ResponseField name="last_used_at" type="string | null">
+  Quando foi usado pela última vez, ISO 8601, ou `null`
+</ResponseField>
+
+### Exemplo
+
+<CodeGroup>
+```bash cURL
+curl https://api.tronrental.com/v1/broadcast/slugs \
+  -H "X-API-Key: your_api_key"
+```
+
+```python Python
+import requests
+
+resp = requests.get(
+    "https://api.tronrental.com/v1/broadcast/slugs",
+    headers={"X-API-Key": "your_api_key"},
+)
+print(resp.json())
+```
+
+```javascript JavaScript
+const resp = await fetch("https://api.tronrental.com/v1/broadcast/slugs", {
+  headers: { "X-API-Key": "your_api_key" },
+});
+console.log(await resp.json());
+```
+</CodeGroup>
+
+```json Response
+[
+  {
+    "id": 17,
+    "slug": "••••••••••••••",
+    "node_url": "https://••••••••••••••.tronrental.vip",
+    "label": "Payouts wallet",
+    "is_active": true,
+    "block_on_insufficient": true,
+    "delegate_bandwidth": true,
+    "calls_enabled": true,
+    "revert_protection": false,
+    "allowed_senders": ["TYourSenderAddress12345678901234ab"],
+    "total_delegations": 128,
+    "total_charged_trx": "236.480000",
+    "created_at": "2026-12-14T09:30:00Z",
+    "last_used_at": "2026-12-14T15:02:41Z"
+  }
+]
+```
+
+### Erros
+
+| Status | Código | Quando |
+|--------|------|------|
+| `403` | `FORBIDDEN` | A chave de API não tem o escopo `broadcaster` |

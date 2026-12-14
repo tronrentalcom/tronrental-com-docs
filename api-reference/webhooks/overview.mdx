@@ -28,7 +28,7 @@ Thirteen events exist today.
 | `package.moved` | A Transfer Package was moved to a new address |
 
 <Note>
-  Since November 3, 2026, `order.updated` covers **every order of the account**; before that it was sent only for orders created with an API key. Tell the channels apart by its `source` field. [Bandwidth rentals](/api-reference/bandwidth-rentals/create-rental) send no events.
+  Since November 3, 2026, `order.updated` covers **every order of the account**; before that it was sent only for orders created with an API key. Tell the channels apart by its `source` field.
 </Note>
 
 ### Envelope
@@ -115,6 +115,10 @@ Headers:
   What went back to your balance, in TRX, as a decimal string: the full `price_trx` for `failed`, the price of the undelivered part for `partial`; `null` when nothing was refunded.
 </ResponseField>
 
+<ResponseField name="activation_cost_trx" type="string | null">
+  What this order paid to activate `target_address` on-chain, in TRX, as a decimal string — charged beside `price_trx`, not inside it. `null` when the order paid no activation: the address already existed, or another transaction created it.
+</ResponseField>
+
 ```json Response
 {
   "id": "5b0f8c1e-7d2a-4c3b-9e6f-1a2b3c4d5e6f",
@@ -133,7 +137,8 @@ Headers:
     "undelegate_txid": null,
     "reclaim_at": "2026-09-15T07:44:56+00:00",
     "fail_reason": null,
-    "refunded_trx": null
+    "refunded_trx": null,
+    "activation_cost_trx": null
   },
   "timestamp": "2026-09-14T14:51:16.986341+00:00"
 }
@@ -305,7 +310,7 @@ Sent to the account that owns the invoice when its status changes. `data` is the
   **A status can repeat, and events can arrive out of order** — a `delegated` can come before the `paid` that preceded it. When the exact state matters, confirm it with [Get Invoice](/api-reference/invoices/get-invoice).
 </Warning>
 
-An invoice belongs to your account when you created it while signed in on the website. An invoice created without signing in has no owner and sends no events — and today that includes an invoice created with an API key.
+An invoice belongs to your account when you created it while signed in on the website, or with an API key or a [connected app](/agents/overview) that holds the `buy_energy` scope. An invoice created without signing in — or with a key or app that lacks `buy_energy` — has no owner and sends no events.
 
 ### `subscription.transfer`
 

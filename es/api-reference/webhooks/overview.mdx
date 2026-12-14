@@ -28,7 +28,7 @@ Hoy existen trece eventos.
 | `package.moved` | Un Transfer Package se movió a una nueva dirección |
 
 <Note>
-  Desde el 3 de noviembre de 2026, `order.updated` cubre **todos los pedidos de la cuenta**; antes solo se enviaba para pedidos creados con una clave API. Distinga los canales por el campo `source`. Los [alquileres de ancho de banda](/es/api-reference/bandwidth-rentals/create-rental) no envían eventos.
+  Desde el 3 de noviembre de 2026, `order.updated` cubre **todos los pedidos de la cuenta**; antes solo se enviaba para pedidos creados con una clave API. Distinga los canales por el campo `source`.
 </Note>
 
 ### Sobre del mensaje
@@ -115,6 +115,10 @@ Cabeceras:
   Lo que volvió a tu saldo, en TRX, como cadena decimal: todo el `price_trx` en `failed`, el precio de la parte no entregada en `partial`; `null` si no hubo reembolso.
 </ResponseField>
 
+<ResponseField name="activation_cost_trx" type="string | null">
+  Lo que este pedido pagó por activar `target_address` on-chain, en TRX, como cadena decimal; se cobra aparte de `price_trx`, no dentro de él. `null` si el pedido no pagó activación: la dirección ya existía o la creó otra transacción.
+</ResponseField>
+
 ```json Response
 {
   "id": "5b0f8c1e-7d2a-4c3b-9e6f-1a2b3c4d5e6f",
@@ -133,7 +137,8 @@ Cabeceras:
     "undelegate_txid": null,
     "reclaim_at": "2026-09-15T07:44:56+00:00",
     "fail_reason": null,
-    "refunded_trx": null
+    "refunded_trx": null,
+    "activation_cost_trx": null
   },
   "timestamp": "2026-09-14T14:51:16.986341+00:00"
 }
@@ -305,7 +310,7 @@ Se envía a la cuenta propietaria de la factura cuando cambia su estado. `data` 
   **Un estado puede repetirse y los eventos pueden llegar desordenados**: un `delegated` puede llegar antes que el `paid` que lo precedió. Cuando importe el estado exacto, confírmelo con [Obtener factura](/es/api-reference/invoices/get-invoice).
 </Warning>
 
-Una factura pertenece a su cuenta cuando la creó con la sesión iniciada en el sitio web. Una factura creada sin iniciar sesión no tiene propietario y no envía eventos; hoy eso incluye una factura creada con una clave API.
+Una factura pertenece a su cuenta cuando la creó con la sesión iniciada en el sitio web, o con una clave API o una [aplicación conectada](/es/agents/overview) que tenga el alcance `buy_energy`. Una factura creada sin iniciar sesión —o con una clave o aplicación sin `buy_energy`— no tiene propietario y no envía eventos.
 
 ### `subscription.transfer`
 

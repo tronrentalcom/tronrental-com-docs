@@ -1,0 +1,142 @@
+---
+title: Criar URL de broadcast
+api: POST /v1/broadcast/slugs
+description: "Crie uma URL do Energy Broadcaster para uma carteira"
+---
+
+## Criar URL de broadcast
+
+Cria um broadcaster e retorna a URL secreta dele em `node_url`. Defina-a como nó na carteira ou no backend que envia as transações — veja [Energy Broadcaster](/pt/resources/energy-broadcaster). Criar não custa nada; as transações que passam por ele são cobradas do seu saldo.
+
+Exige o escopo `broadcaster`. [Obter cota](/pt/api-reference/broadcast/get-quota) informa de antemão se você pode criar outro.
+
+<Warning>
+  Esta resposta é o único lugar onde uma chave de API ou um aplicativo conectado vê o slug completo — salve `slug` ou `node_url` imediatamente. [Listar](/pt/api-reference/broadcast/list-slugs) e [Atualizar](/pt/api-reference/broadcast/update-slug) o retornam oculto. Excluir a chave que criou o broadcaster, regenerar o segredo dela ou desconectar o aplicativo também exclui o broadcaster.
+</Warning>
+
+### Corpo da requisição
+
+<ParamField body="label" type="string">
+  O seu nome para o broadcaster, até 60 caracteres: letras, dígitos, espaços e `- _ . # ( )`. Opcional.
+</ParamField>
+
+<ParamField body="delegate_bandwidth" type="boolean" default="true">
+  Delegar também bandwidth a um remetente que não tenha o suficiente. `false` — o remetente paga o bandwidth por conta própria, em TRX se não tiver bandwidth gratuito.
+</ParamField>
+
+<ParamField body="allowed_senders" type="string[]">
+  Endereços autorizados a usar o broadcaster, até 100. Vazio — qualquer endereço pode usá-lo. Com endereços na lista, uma transação de qualquer outro endereço é recusada e nada é cobrado. Endereço TRON em base58 (`T…`) ou hex; é guardado em base58, e duplicados são mesclados.
+</ParamField>
+
+### Cabeçalhos
+
+<ParamField header="Idempotency-Key" type="string">
+  Opcional, até 64 caracteres. Uma repetição com a mesma chave e o mesmo corpo retorna a resposta
+  original em vez de criar um segundo broadcaster. Depois de uma requisição bem-sucedida, a mesma chave com outro corpo
+  retorna `422 IDEMPOTENCY_KEY_REUSED`. Depois de uma recusa, nada é criado e a chave fica livre de novo:
+  repita com ela.
+
+  Enquanto a primeira requisição com a chave ainda está em execução, uma repetição recebe
+  `409 IDEMPOTENT_REQUEST_IN_PROGRESS`: aguarde alguns segundos e repita com a mesma chave. Se a chave
+  não puder ser verificada, a requisição é recusada com `503 IDEMPOTENCY_UNAVAILABLE` antes de qualquer
+  ação: repita com a mesma chave. Uma chave é mantida por 24 horas; depois disso, conta como uma nova requisição.
+
+  A chave pertence à conta: uma repetição a partir de outra chave de API ou outro aplicativo conectado retorna o mesmo broadcaster com o slug oculto.
+</ParamField>
+
+### Resposta
+
+O novo broadcaster, com o slug completo. Os campos estão descritos em [Listar URLs de broadcast](/pt/api-reference/broadcast/list-slugs).
+
+### Exemplo
+
+<CodeGroup>
+```bash cURL
+curl -X POST https://api.tronrental.com/v1/broadcast/slugs \
+  -H "X-API-Key: your_api_key" \
+  -H "Idempotency-Key: 7d3f6a2e-5b1c-4e8a-9f0d-2c4b6e8a1f3d" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "label": "Payouts wallet",
+    "delegate_bandwidth": true,
+    "allowed_senders": ["TYourSenderAddress12345678901234ab"]
+  }'
+```
+
+```python Python
+import requests
+
+resp = requests.post(
+    "https://api.tronrental.com/v1/broadcast/slugs",
+    headers={
+        "X-API-Key": "your_api_key",
+        "Idempotency-Key": "7d3f6a2e-5b1c-4e8a-9f0d-2c4b6e8a1f3d",
+    },
+    json={
+        "label": "Payouts wallet",
+        "delegate_bandwidth": True,
+        "allowed_senders": ["TYourSenderAddress12345678901234ab"],
+    },
+)
+print(resp.json()["node_url"])
+```
+
+```javascript JavaScript
+const resp = await fetch("https://api.tronrental.com/v1/broadcast/slugs", {
+  method: "POST",
+  headers: {
+    "X-API-Key": "your_api_key",
+    "Idempotency-Key": "7d3f6a2e-5b1c-4e8a-9f0d-2c4b6e8a1f3d",
+    "Content-Type": "application/json",
+  },
+  body: JSON.stringify({
+    label: "Payouts wallet",
+    delegate_bandwidth: true,
+    allowed_senders: ["TYourSenderAddress12345678901234ab"],
+  }),
+});
+console.log((await resp.json()).node_url);
+```
+</CodeGroup>
+
+```json Response
+{
+  "id": 17,
+  "slug": "trk7q2mxv4bnz3",
+  "node_url": "https://trk7q2mxv4bnz3.tronrental.vip",
+  "label": "Payouts wallet",
+  "is_active": true,
+  "block_on_insufficient": true,
+  "delegate_bandwidth": true,
+  "calls_enabled": true,
+  "revert_protection": false,
+  "allowed_senders": ["TYourSenderAddress12345678901234ab"],
+  "total_delegations": 0,
+  "total_charged_trx": "0",
+  "created_at": "2026-12-14T09:30:00Z",
+  "last_used_at": null
+}
+```
+
+### Erros
+
+| Status | Código | Quando |
+|--------|------|------|
+| `400` | `RELAYER_MIN_BALANCE` | A sua conta nunca criou um broadcaster, e o saldo dela está abaixo de `min_balance_trx` de [Obter cota](/pt/api-reference/broadcast/get-quota) |
+| `401` | `INVALID_TOKEN` | A chave de API é desconhecida ou está desativada, ou foi excluída ou regenerada enquanto a requisição era processada |
+| `403` | `FORBIDDEN` | A chave de API não tem o escopo `broadcaster` |
+| `409` | `RELAYER_SLUG_LIMIT_REACHED` | Você já tem o número máximo de broadcasters, incluindo os pausados; o número está em `error.limit`. Exclua um que não use mais |
+| `422` | — | `label` passa de 60 caracteres ou tem outros caracteres, um item de `allowed_senders` não é um endereço TRON, ou a lista tem mais de 100 itens |
+| `429` | `RATE_LIMIT_EXCEEDED` | Mais de 5 tentativas por minuto nesta conta, incluindo as recusadas. Aguarde um minuto e tente de novo |
+
+```json
+{
+  "detail": {
+    "error": {
+      "code": "RELAYER_SLUG_LIMIT_REACHED",
+      "message": "You already hold the maximum of 3 relayer nodes. Deactivate one you no longer use to create another.",
+      "limit": 3
+    }
+  }
+}
+```

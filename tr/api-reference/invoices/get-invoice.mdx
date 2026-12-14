@@ -18,15 +18,23 @@ Bir faturanin detaylarini ve guncel durumunu dondurur.
 
 `status`, `payment_address`, `price_trx`, `price_usdt`, `tx_hash` ve zaman damgalarini iceren tam fatura nesnesini dondurur.
 
+`underpaid` durumundaki bir faturada `paid_amount` ve `paid_currency` gelen eksik ödemeyi, `topup_until`
+ise kalanın ne zamana kadar gönderilebileceğini gösterir — bu ödemeden iki saat sonrası. Diğer tüm
+durumlarda `topup_until` `null` olur.
+
 ### Fatura durumlari
 
 | Durum | Aciklama |
 |--------|-------------|
-| `pending` | Odeme bekleniyor |
-| `paid` | Odeme alindi, devretme islemi devam ediyor |
-| `delegated` | Enerji basariyla devredildi |
-| `expired` | Son kullanma tarihinden once odeme alinmadi |
-| `failed` | Devretme basarisiz oldu (odeme iade edildi) |
+| `pending` | Ödeme bekleniyor |
+| `paid` | Tam ödendi; teslimat sürüyor |
+| `underpaid` | Fiyattan az tutar geldi. Kalanı `topup_until` zamanından önce aynı `payment_address` adresine gönderin, fatura `paid` olur; o zamana kadar hiçbir şey teslim edilmez |
+| `delegated` | Kaynak `target_address` adresine devredildi |
+| `reclaiming` | Kiralama bitti, kaynak geri alınıyor |
+| `reclaimed` | Kiralama bitti ve kaynak geri alındı |
+| `reclaim_failed` | Kaynak geri alınamadı |
+| `expired` | `expires_at` zamanından önce ödeme gelmedi |
+| `failed` | Ödeme geldi ama hiçbir şey teslim edilemedi — örneğin ödeme çok geç geldi; gönderene iade borçlanılır, nedeni `error_message` gösterir |
 
 ### Ornek
 

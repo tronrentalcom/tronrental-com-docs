@@ -1,0 +1,126 @@
+---
+title: Список broadcast URL
+api: GET /v1/broadcast/slugs
+description: "Ваши URL Energy Broadcaster и их настройки"
+---
+
+## Список broadcast URL
+
+Возвращает ваши бродкастеры, сначала новые. Приостановленные включены, удалённые — нет. Нужен скоуп `broadcaster`.
+
+<Note>
+  Для API-ключа или подключённого приложения `slug` скрыт как `••••••••••••••`, а `node_url` — как `https://••••••••••••••.tronrental.vip`: слаг целиком показывается только в ответе на [создание](/ru/api-reference/broadcast/create-slug). Чтобы изменить или удалить бродкастер, используйте `id`.
+</Note>
+
+### Ответ
+
+Массив бродкастеров:
+
+<ResponseField name="id" type="number">
+  ID бродкастера — его передают в изменение и удаление
+</ResponseField>
+
+<ResponseField name="slug" type="string">
+  Секретный слаг: `tr` и 12 символов. Для API-ключа или подключённого приложения скрыт как `••••••••••••••`
+</ResponseField>
+
+<ResponseField name="node_url" type="string">
+  `https://<slug>.tronrental.vip` — URL, который указывают как узел в кошельке. Скрыт так же, как `slug`
+</ResponseField>
+
+<ResponseField name="label" type="string | null">
+  Ваше название бродкастера или `null`
+</ResponseField>
+
+<ResponseField name="is_active" type="boolean">
+  `false`, пока бродкастер приостановлен
+</ResponseField>
+
+<ResponseField name="block_on_insufficient" type="boolean">
+  Когда баланса не хватает на энергию: `true` (по умолчанию) — транзакция отклоняется, и отправитель не сжигает TRX; `false` — она отправляется без делегирования, и отправитель платит комиссию сети
+</ResponseField>
+
+<ResponseField name="delegate_bandwidth" type="boolean">
+  Отправителю, которому не хватает bandwidth, делегируется и он (по умолчанию `true`)
+</ResponseField>
+
+<ResponseField name="calls_enabled" type="boolean">
+  `true` (по умолчанию) — свопы, переводы других токенов и вызовы контрактов тоже получают энергию. `false` — они отправляются без энергии, и ничего не списывается; переводы USDT, USDC, USDD, A7A5 и TRX это не затрагивает
+</ResponseField>
+
+<ResponseField name="revert_protection" type="boolean">
+  `true` — вызов контракта, симуляция которого дважды завершилась ошибкой, не отправляется: кошелёк получает ошибку, ничего не списывается. По умолчанию `false`
+</ResponseField>
+
+<ResponseField name="allowed_senders" type="string[]">
+  Адреса, которым разрешено пользоваться бродкастером, в base58. Пусто — любой адрес
+</ResponseField>
+
+<ResponseField name="total_delegations" type="number">
+  Сколько делегирований сделано через этот бродкастер
+</ResponseField>
+
+<ResponseField name="total_charged_trx" type="string">
+  Сколько всего списано через него, в TRX
+</ResponseField>
+
+<ResponseField name="created_at" type="string">
+  Когда бродкастер создан, ISO 8601
+</ResponseField>
+
+<ResponseField name="last_used_at" type="string | null">
+  Когда им пользовались в последний раз, ISO 8601, или `null`
+</ResponseField>
+
+### Пример
+
+<CodeGroup>
+```bash cURL
+curl https://api.tronrental.com/v1/broadcast/slugs \
+  -H "X-API-Key: your_api_key"
+```
+
+```python Python
+import requests
+
+resp = requests.get(
+    "https://api.tronrental.com/v1/broadcast/slugs",
+    headers={"X-API-Key": "your_api_key"},
+)
+print(resp.json())
+```
+
+```javascript JavaScript
+const resp = await fetch("https://api.tronrental.com/v1/broadcast/slugs", {
+  headers: { "X-API-Key": "your_api_key" },
+});
+console.log(await resp.json());
+```
+</CodeGroup>
+
+```json Response
+[
+  {
+    "id": 17,
+    "slug": "••••••••••••••",
+    "node_url": "https://••••••••••••••.tronrental.vip",
+    "label": "Payouts wallet",
+    "is_active": true,
+    "block_on_insufficient": true,
+    "delegate_bandwidth": true,
+    "calls_enabled": true,
+    "revert_protection": false,
+    "allowed_senders": ["TYourSenderAddress12345678901234ab"],
+    "total_delegations": 128,
+    "total_charged_trx": "236.480000",
+    "created_at": "2026-12-14T09:30:00Z",
+    "last_used_at": "2026-12-14T15:02:41Z"
+  }
+]
+```
+
+### Ошибки
+
+| Статус | Код | Когда |
+|--------|------|------|
+| `403` | `FORBIDDEN` | У API-ключа нет скоупа `broadcaster` |

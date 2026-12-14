@@ -36,6 +36,20 @@ A largura de banda disponível conta **tudo** com que o endereço pode pagar uma
   Um nome próprio para a regra, até 100 caracteres. Opcional.
 </ParamField>
 
+### Cabeçalhos
+
+<ParamField header="Idempotency-Key" type="string">
+  Opcional, até 64 caracteres. Uma repetição com a mesma chave e o mesmo corpo retorna a resposta
+  original em vez de criar uma segunda regra. Depois de uma requisição bem-sucedida, a mesma chave com outro corpo
+  retorna `422 IDEMPOTENCY_KEY_REUSED`. Depois de uma recusa, nada é criado e a chave fica livre de novo:
+  repita com ela.
+
+  Enquanto a primeira requisição com a chave ainda está em execução, uma repetição recebe
+  `409 IDEMPOTENT_REQUEST_IN_PROGRESS`: aguarde alguns segundos e repita com a mesma chave. Se a chave
+  não puder ser verificada, a requisição é recusada com `503 IDEMPOTENCY_UNAVAILABLE` antes de qualquer
+  ação: repita com a mesma chave. Uma chave é mantida por 24 horas; depois disso, conta como uma nova requisição.
+</ParamField>
+
 ### Resposta
 
 A nova regra — com os mesmos campos de [Listar regras de largura de banda](/pt/api-reference/auto-refill/list-bandwidth-rules) — mais dois campos sobre o estado atual do endereço:
@@ -174,5 +188,5 @@ Um erro de validação vem no formato do framework, com `detail` como array:
 ```
 
 <Tip>
-Repetir uma criação após um timeout é seguro. Se a primeira requisição foi processada, a repetição retorna `409 AUTOREFILL_ADDRESS_TAKEN` em vez de criar uma segunda regra; [liste as suas regras](/pt/api-reference/auto-refill/list-bandwidth-rules) para obter o `id` dela.
+Repetir uma criação após um timeout é seguro. Se a primeira requisição foi processada, a repetição retorna `409 AUTOREFILL_ADDRESS_TAKEN` em vez de criar uma segunda regra; [liste as suas regras](/pt/api-reference/auto-refill/list-bandwidth-rules) para obter o `id` dela. Com a mesma `Idempotency-Key`, a repetição retorna a resposta original em vez do `409`.
 </Tip>

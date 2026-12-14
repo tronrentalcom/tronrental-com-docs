@@ -75,6 +75,10 @@ tarifa e a sua taxa fixa; sem ela você obtém o preço público.
   cotando o preço público aos seus clientes enquanto é cobrado pelo seu.
 </ResponseField>
 
+<ResponseField name="activation_cost_trx" type="string | null">
+  Apenas em `/bandwidth/quote/me` com `target_address`: quanto custa ativar esse endereço, à parte de `total_trx`, se ele ainda não existir on-chain. Nos demais casos, `null` — veja a seção sobre `/quote/me` abaixo.
+</ResponseField>
+
 ### Exemplo
 
 <CodeGroup>
@@ -117,7 +121,8 @@ console.log(quote.total_trx);
   "rental_trx": "0.380000",
   "fixed_fee_trx": "0.2",
   "total_trx": "0.580000",
-  "personal_price": false
+  "personal_price": false,
+  "activation_cost_trx": null
 }
 ```
 
@@ -146,12 +151,26 @@ curl "https://api.tronrental.com/v1/bandwidth/quote/me?volume=1000&duration=5m" 
   -H "X-Account-Id: 12345"
 ```
 
+`/quote/me` também aceita um parâmetro de consulta opcional, `target_address` — o endereço para onde
+o pedido vai. Se esse endereço ainda não existir on-chain, `activation_cost_trx` na resposta informa
+quanto [Comprar bandwidth](/pt/api-reference/bandwidth/buy-bandwidth) cobrará para ativá-lo. A ativação é cobrada à parte de `total_trx` e não
+entra na verificação de `max_price_trx`: o pedido custa `total_trx + activation_cost_trx`.
+`activation_cost_trx` é `null` quando o endereço já está ativado, quando `target_address` não é
+enviado ou quando não foi possível consultar a rede — portanto `null` não garante que nenhuma
+ativação será cobrada. Um `target_address` inválido retorna `400 INVALID_ADDRESS`.
+
+```bash cURL
+curl "https://api.tronrental.com/v1/bandwidth/quote/me?volume=1000&duration=5m&target_address=TRecipientAddress..." \
+  -H "X-API-Key: your_api_key"
+```
+
 ### Erros
 
 | Código | Significado |
 |------|---------|
 | `400 INVALID_VOLUME` | Volume fora de 1–100.000 |
 | `400 INVALID_DURATION` | Duração diferente de `1h`, `1d` ou `5m` … `59m` |
+| `400 INVALID_ADDRESS` | Apenas `/quote/me`: `target_address` não é um endereço TRON válido |
 | `401 INVALID_TOKEN` | Apenas `/quote/me`: chave de API ausente, desconhecida ou desativada |
 | `403 FORBIDDEN` | Apenas `/quote/me`: sua chave não tem acesso ativo à conta em `X-Account-Id` |
 

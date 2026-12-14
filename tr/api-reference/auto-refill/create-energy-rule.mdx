@@ -32,6 +32,20 @@ Bir adres için bir Otomatik Dolum kuralı oluşturur. Bir sonraki kontrolden it
   Kurala kendi verdiğiniz ad, en fazla 100 karakter. İsteğe bağlı.
 </ParamField>
 
+### Başlıklar
+
+<ParamField header="Idempotency-Key" type="string">
+  İsteğe bağlı, en fazla 64 karakter. Aynı anahtar ve aynı gövdeyle yapılan tekrar, ikinci bir kural oluşturmak yerine ilk
+  yanıtı döndürür. Başarılı bir istekten sonra aynı anahtar farklı bir gövdeyle
+  `422 IDEMPOTENCY_KEY_REUSED` döndürür. Bir retten sonra hiçbir şey oluşturulmaz ve anahtar yeniden kullanılabilir
+  hâle gelir: aynı anahtarla tekrar deneyin.
+
+  Anahtarla yapılan ilk istek hâlâ işlenirken yapılan bir tekrar `409 IDEMPOTENT_REQUEST_IN_PROGRESS`
+  döndürür: birkaç saniye bekleyin ve aynı anahtarla tekrar deneyin. Anahtar kontrol edilemezse istek,
+  hiçbir işlem yapılmadan `503 IDEMPOTENCY_UNAVAILABLE` ile reddedilir: aynı anahtarla tekrar
+  deneyin. Anahtar 24 saat saklanır; bu sürenin ardından yeni bir istek sayılır.
+</ParamField>
+
 ### Yanıt
 
 Yeni kural — [Enerji Kurallarını Listele](/tr/api-reference/auto-refill/list-energy-rules) ile aynı alanlar — ve adresin şu anki durumuna dair iki alan:
@@ -170,5 +184,5 @@ Doğrulama hatası, çerçevenin kendi biçiminde ve `detail` bir dizi olarak ge
 ```
 
 <Tip>
-Zaman aşımından sonra oluşturma isteğini yeniden denemek güvenlidir. İlk istek başarılı olduysa yeniden deneme ikinci bir kural oluşturmaz, `409 AUTOREFILL_ADDRESS_TAKEN` döndürür; kuralın `id` değerini almak için [kurallarınızı listeleyin](/tr/api-reference/auto-refill/list-energy-rules).
+Zaman aşımından sonra oluşturma isteğini yeniden denemek güvenlidir. İlk istek başarılı olduysa yeniden deneme ikinci bir kural oluşturmaz, `409 AUTOREFILL_ADDRESS_TAKEN` döndürür; kuralın `id` değerini almak için [kurallarınızı listeleyin](/tr/api-reference/auto-refill/list-energy-rules). Aynı `Idempotency-Key` ile yeniden deneme, `409` yerine ilk yanıtı döndürür.
 </Tip>

@@ -28,7 +28,7 @@ Hoje existem treze eventos.
 | `package.moved` | Um Transfer Package foi movido para um novo endereço |
 
 <Note>
-  Desde 3 de novembro de 2026, `order.updated` cobre **todos os pedidos da conta**; antes, era enviado só para pedidos criados com uma chave de API. Distinga os canais pelo campo `source`. Os [aluguéis de largura de banda](/pt/api-reference/bandwidth-rentals/create-rental) não enviam eventos.
+  Desde 3 de novembro de 2026, `order.updated` cobre **todos os pedidos da conta**; antes, era enviado só para pedidos criados com uma chave de API. Distinga os canais pelo campo `source`.
 </Note>
 
 ### Envelope
@@ -115,6 +115,10 @@ Cabeçalhos:
   O que voltou ao seu saldo, em TRX, como string decimal: o `price_trx` inteiro em `failed`, o preço da parte não entregue em `partial`; `null` quando não houve reembolso.
 </ResponseField>
 
+<ResponseField name="activation_cost_trx" type="string | null">
+  O que este pedido pagou para ativar `target_address` on-chain, em TRX, como string decimal — cobrado à parte de `price_trx`, não dentro dele. `null` quando o pedido não pagou ativação: o endereço já existia ou outra transação o criou.
+</ResponseField>
+
 ```json Response
 {
   "id": "5b0f8c1e-7d2a-4c3b-9e6f-1a2b3c4d5e6f",
@@ -133,7 +137,8 @@ Cabeçalhos:
     "undelegate_txid": null,
     "reclaim_at": "2026-09-15T07:44:56+00:00",
     "fail_reason": null,
-    "refunded_trx": null
+    "refunded_trx": null,
+    "activation_cost_trx": null
   },
   "timestamp": "2026-09-14T14:51:16.986341+00:00"
 }
@@ -305,7 +310,7 @@ Enviado à conta dona da fatura quando o status dela muda. `data` é o objeto qu
   **Um status pode se repetir, e os eventos podem chegar fora de ordem** — um `delegated` pode chegar antes do `paid` que o precedeu. Quando o estado exato importar, confirme com [Consultar Fatura](/pt/api-reference/invoices/get-invoice).
 </Warning>
 
-Uma fatura pertence à sua conta quando você a criou com a sessão iniciada no site. Uma fatura criada sem login não tem dono e não envia eventos — e hoje isso inclui uma fatura criada com uma chave de API.
+Uma fatura pertence à sua conta quando você a criou com a sessão iniciada no site, ou com uma chave de API ou um [aplicativo conectado](/pt/agents/overview) que tenha o escopo `buy_energy`. Uma fatura criada sem login — ou com uma chave ou aplicativo sem `buy_energy` — não tem dono e não envia eventos.
 
 ### `subscription.transfer`
 

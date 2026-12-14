@@ -1,0 +1,118 @@
+---
+title: ब्रॉडकास्ट URL अपडेट करें
+api: PATCH /v1/broadcast/slugs/{slug_id}
+description: "broadcaster की सेटिंग्स बदलें, उसे रोकें या फिर शुरू करें"
+---
+
+## ब्रॉडकास्ट URL अपडेट करें
+
+एक broadcaster की सेटिंग्स बदलता है। केवल वे फ़ील्ड भेजें जिन्हें बदलना है; बाकी जैसे हैं वैसे रहते हैं। `broadcaster` स्कोप आवश्यक है। हर सेटिंग क्या करती है, यह [Energy Broadcaster](/hi/resources/energy-broadcaster) में बताया गया है।
+
+### पाथ पैरामीटर
+
+<ParamField path="slug_id" type="number" required>
+  broadcaster ID — बनाने या सूची से मिला `id`
+</ParamField>
+
+### अनुरोध बॉडी
+
+<ParamField body="label" type="string">
+  नया नाम, बनाने जैसे ही नियमों के साथ। `null` या खाली स्ट्रिंग नाम हटा देती है
+</ParamField>
+
+<ParamField body="is_active" type="boolean">
+  `false` broadcaster को रोकता है: उसका URL वॉलेट को बिल्कुल जवाब नहीं देता, बैलेंस पढ़ना भी नहीं, जब तक आप `true` नहीं भेजते। हटाया गया broadcaster फिर शुरू नहीं किया जा सकता
+</ParamField>
+
+<ParamField body="block_on_insufficient" type="boolean">
+  जब आपका बैलेंस एनर्जी के लिए काफ़ी नहीं है: `true` ट्रांज़ैक्शन अस्वीकार करता है, ताकि भेजने वाला TRX न जलाए; `false` उसे बिना डेलिगेशन ब्रॉडकास्ट करता है, और भेजने वाला नेटवर्क शुल्क देता है
+</ParamField>
+
+<ParamField body="delegate_bandwidth" type="boolean">
+  जिस भेजने वाले के पास बैंडविड्थ कम है, उसे बैंडविड्थ भी डेलिगेट करें
+</ParamField>
+
+<ParamField body="calls_enabled" type="boolean">
+  `false` — स्वैप, दूसरे टोकन के ट्रांसफर और कॉन्ट्रैक्ट कॉल बिना एनर्जी ब्रॉडकास्ट होते हैं और कुछ भी चार्ज नहीं होता। USDT, USDC, USDD, A7A5 और TRX के ट्रांसफर प्रभावित नहीं होते
+</ParamField>
+
+<ParamField body="revert_protection" type="boolean">
+  `true` — जिस कॉन्ट्रैक्ट कॉल का सिमुलेशन दो बार विफल होता है, वह ब्रॉडकास्ट नहीं होता: वॉलेट को त्रुटि मिलती है और कुछ भी चार्ज नहीं होता। कभी-कभार ऐसी कॉल भी अस्वीकार हो जाती है जो सफल हो सकती थी; गाइड देखें
+</ParamField>
+
+<ParamField body="allowed_senders" type="string[]">
+  पूरी सूची बदल देता है, अधिकतम 100 पते। `[]` फिर से किसी भी पते की अनुमति देता है; फ़ील्ड न भेजने या `null` भेजने पर सूची वैसी ही रहती है
+</ParamField>
+
+### रिस्पॉन्स
+
+अपडेट किया गया broadcaster, [ब्रॉडकास्ट URL की सूची](/hi/api-reference/broadcast/list-slugs) वाले फ़ील्ड के साथ। API कुंजी या कनेक्टेड ऐप के लिए slug छिपा होता है।
+
+### उदाहरण
+
+<CodeGroup>
+```bash cURL
+curl -X PATCH https://api.tronrental.com/v1/broadcast/slugs/17 \
+  -H "X-API-Key: your_api_key" \
+  -H "Content-Type: application/json" \
+  -d '{"is_active": false}'
+```
+
+```python Python
+import requests
+
+resp = requests.patch(
+    "https://api.tronrental.com/v1/broadcast/slugs/17",
+    headers={"X-API-Key": "your_api_key"},
+    json={"is_active": False},
+)
+print(resp.json())
+```
+
+```javascript JavaScript
+const resp = await fetch("https://api.tronrental.com/v1/broadcast/slugs/17", {
+  method: "PATCH",
+  headers: { "X-API-Key": "your_api_key", "Content-Type": "application/json" },
+  body: JSON.stringify({ is_active: false }),
+});
+console.log(await resp.json());
+```
+</CodeGroup>
+
+```json Response
+{
+  "id": 17,
+  "slug": "••••••••••••••",
+  "node_url": "https://••••••••••••••.tronrental.vip",
+  "label": "Payouts wallet",
+  "is_active": false,
+  "block_on_insufficient": true,
+  "delegate_bandwidth": true,
+  "calls_enabled": true,
+  "revert_protection": false,
+  "allowed_senders": ["TYourSenderAddress12345678901234ab"],
+  "total_delegations": 128,
+  "total_charged_trx": "236.480000",
+  "created_at": "2026-12-14T09:30:00Z",
+  "last_used_at": "2026-12-14T15:02:41Z"
+}
+```
+
+### त्रुटियाँ
+
+| स्थिति | कोड | कब |
+|--------|------|------|
+| `403` | `FORBIDDEN` | API कुंजी के पास `broadcaster` स्कोप नहीं है |
+| `404` | `NOT_FOUND` | आपके खाते में इस ID का कोई broadcaster नहीं है, या वह हटाया जा चुका है |
+| `422` | — | किसी फ़ील्ड का प्रकार गलत है, `label` नियम तोड़ता है, या `allowed_senders` की कोई प्रविष्टि TRON पता नहीं है |
+
+```json
+{
+  "detail": {
+    "error": {
+      "code": "NOT_FOUND",
+      "message": "Broadcast slug not found"
+    }
+  }
+}
+```

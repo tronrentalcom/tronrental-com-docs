@@ -18,15 +18,23 @@ Devuelve los detalles y el estado actual de una factura.
 
 Devuelve el objeto completo de la factura incluyendo `status`, `payment_address`, `price_trx`, `price_usdt`, `tx_hash` y marcas de tiempo.
 
+En una factura `underpaid`, `paid_amount` y `paid_currency` muestran el pago insuficiente que llegó, y
+`topup_until` indica hasta cuándo se puede enviar el resto: dos horas después de ese pago. Con
+cualquier otro estado, `topup_until` es `null`.
+
 ### Estados de la factura
 
 | Estado | Descripcion |
 |--------|-------------|
-| `pending` | Esperando pago |
-| `paid` | Pago recibido, delegacion en progreso |
-| `delegated` | Energia delegada exitosamente |
-| `expired` | No se recibio pago antes de la expiracion |
-| `failed` | La delegacion fallo (pago reembolsado) |
+| `pending` | Esperando el pago |
+| `paid` | Pagada por completo; entrega en curso |
+| `underpaid` | Llegó menos que el precio. Envíe el resto a la misma `payment_address` antes de `topup_until` y la factura pasa a `paid`; hasta entonces no se entrega nada |
+| `delegated` | El recurso se delegó a `target_address` |
+| `reclaiming` | El alquiler terminó y el recurso se está retirando |
+| `reclaimed` | El alquiler terminó y el recurso se retiró |
+| `reclaim_failed` | No se pudo retirar el recurso |
+| `expired` | No llegó ningún pago antes de `expires_at` |
+| `failed` | Llegó un pago, pero no se pudo entregar nada —por ejemplo, llegó demasiado tarde—; se debe un reembolso al remitente, y `error_message` indica el motivo |
 
 ### Ejemplo
 
