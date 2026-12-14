@@ -1612,6 +1612,90 @@
     {
       "source": "/zh/resources/oauth-for-agents",
       "destination": "/zh/agents/reference/oauth"
+    },
+    {
+      "source": "/api-reference/bandwidth-rentals/create-rental",
+      "destination": "/api-reference/bandwidth/buy-bandwidth"
+    },
+    {
+      "source": "/api-reference/bandwidth-rentals/list-rentals",
+      "destination": "/api-reference/bandwidth/buy-bandwidth"
+    },
+    {
+      "source": "/api-reference/bandwidth-rentals/cancel-rental",
+      "destination": "/api-reference/bandwidth/buy-bandwidth"
+    },
+    {
+      "source": "/es/api-reference/bandwidth-rentals/create-rental",
+      "destination": "/es/api-reference/bandwidth/buy-bandwidth"
+    },
+    {
+      "source": "/es/api-reference/bandwidth-rentals/list-rentals",
+      "destination": "/es/api-reference/bandwidth/buy-bandwidth"
+    },
+    {
+      "source": "/es/api-reference/bandwidth-rentals/cancel-rental",
+      "destination": "/es/api-reference/bandwidth/buy-bandwidth"
+    },
+    {
+      "source": "/hi/api-reference/bandwidth-rentals/create-rental",
+      "destination": "/hi/api-reference/bandwidth/buy-bandwidth"
+    },
+    {
+      "source": "/hi/api-reference/bandwidth-rentals/list-rentals",
+      "destination": "/hi/api-reference/bandwidth/buy-bandwidth"
+    },
+    {
+      "source": "/hi/api-reference/bandwidth-rentals/cancel-rental",
+      "destination": "/hi/api-reference/bandwidth/buy-bandwidth"
+    },
+    {
+      "source": "/pt/api-reference/bandwidth-rentals/create-rental",
+      "destination": "/pt/api-reference/bandwidth/buy-bandwidth"
+    },
+    {
+      "source": "/pt/api-reference/bandwidth-rentals/list-rentals",
+      "destination": "/pt/api-reference/bandwidth/buy-bandwidth"
+    },
+    {
+      "source": "/pt/api-reference/bandwidth-rentals/cancel-rental",
+      "destination": "/pt/api-reference/bandwidth/buy-bandwidth"
+    },
+    {
+      "source": "/ru/api-reference/bandwidth-rentals/create-rental",
+      "destination": "/ru/api-reference/bandwidth/buy-bandwidth"
+    },
+    {
+      "source": "/ru/api-reference/bandwidth-rentals/list-rentals",
+      "destination": "/ru/api-reference/bandwidth/buy-bandwidth"
+    },
+    {
+      "source": "/ru/api-reference/bandwidth-rentals/cancel-rental",
+      "destination": "/ru/api-reference/bandwidth/buy-bandwidth"
+    },
+    {
+      "source": "/tr/api-reference/bandwidth-rentals/create-rental",
+      "destination": "/tr/api-reference/bandwidth/buy-bandwidth"
+    },
+    {
+      "source": "/tr/api-reference/bandwidth-rentals/list-rentals",
+      "destination": "/tr/api-reference/bandwidth/buy-bandwidth"
+    },
+    {
+      "source": "/tr/api-reference/bandwidth-rentals/cancel-rental",
+      "destination": "/tr/api-reference/bandwidth/buy-bandwidth"
+    },
+    {
+      "source": "/zh/api-reference/bandwidth-rentals/create-rental",
+      "destination": "/zh/api-reference/bandwidth/buy-bandwidth"
+    },
+    {
+      "source": "/zh/api-reference/bandwidth-rentals/list-rentals",
+      "destination": "/zh/api-reference/bandwidth/buy-bandwidth"
+    },
+    {
+      "source": "/zh/api-reference/bandwidth-rentals/cancel-rental",
+      "destination": "/zh/api-reference/bandwidth/buy-bandwidth"
     }
   ],
   "footerSocials": {
