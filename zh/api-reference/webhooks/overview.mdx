@@ -115,6 +115,10 @@ description: "实时接收账户事件通知"
   退回到余额的金额（TRX，十进制字符串）：`failed` 为全部 `price_trx`，`partial` 为未交付部分的价格；没有退款时为 `null`。
 </ResponseField>
 
+<ResponseField name="activation_cost_trx" type="string | null">
+  该订单为在链上激活 `target_address` 支付的费用（TRX，十进制字符串）——与 `price_trx` 分开扣除，不包含在其中。订单未支付激活费用时为 `null`：地址此前已存在，或由其他交易创建。
+</ResponseField>
+
 ```json Response
 {
   "id": "5b0f8c1e-7d2a-4c3b-9e6f-1a2b3c4d5e6f",
@@ -133,7 +137,8 @@ description: "实时接收账户事件通知"
     "undelegate_txid": null,
     "reclaim_at": "2026-09-15T07:44:56+00:00",
     "fail_reason": null,
-    "refunded_trx": null
+    "refunded_trx": null,
+    "activation_cost_trx": null
   },
   "timestamp": "2026-09-14T14:51:16.986341+00:00"
 }

@@ -76,6 +76,10 @@ quoted your own price; without it you get the public market price.
   while being charged your own.
 </ResponseField>
 
+<ResponseField name="activation_cost_trx" type="string | null">
+  Only on `/energy/quote/me` with `target_address`: what activating that address costs on top of `total_trx`, if it does not exist on-chain yet. `null` otherwise — see the `/quote/me` section below.
+</ResponseField>
+
 ### Example
 
 <CodeGroup>
@@ -118,7 +122,8 @@ console.log(quote.total_trx);
   "fixed_fee_trx": "0.2",
   "total_trx": "2.949690",
   "total_usd": "1.02",
-  "personal_price": true
+  "personal_price": true,
+  "activation_cost_trx": null
 }
 ```
 
@@ -134,12 +139,38 @@ valid, and the fixed fee is charged once per order either way. Two transfers to
 the same recipient are cheaper as one 131,000 order than as two 65,000 orders,
 because the fee is paid once instead of twice.
 
+### Acting on another account: `GET /v1/energy/quote/me`
+
+`/energy/quote` prices for the **owner of the API key**. If your key acts on another account with
+the `X-Account-Id` header, the purchase is charged at that account's rate and fee — the quote may
+differ from the charge, and a `max_price_trx` taken from it may be refused with `409 PRICE_CHANGED`.
+
+Use `GET /v1/energy/quote/me` in that case. It takes the same query parameters and returns the
+same response, but authentication is required, and the account is resolved exactly as for the
+purchase, `X-Account-Id` included. It needs the `view` scope, which every key always has.
+
+`/quote/me` also takes an optional `target_address` query parameter — the address the order will
+go to. If that address does not exist on-chain yet, `activation_cost_trx` in the response states
+what [Buy Energy](/api-reference/energy/buy-energy) will charge to activate it. The activation is charged on top of `total_trx` and
+is not checked against `max_price_trx`: the order costs `total_trx + activation_cost_trx`.
+`activation_cost_trx` is `null` when the address is already activated, when no `target_address` is
+given, or when the network could not be checked — so `null` does not guarantee that no activation
+will be charged. An invalid `target_address` returns `400 INVALID_ADDRESS`.
+
+```bash cURL
+curl "https://api.tronrental.com/v1/energy/quote/me?volume=131000&duration=1h&target_address=TRecipientAddress..." \
+  -H "X-API-Key: your_api_key"
+```
+
 ### Errors
 
 | Code | Meaning |
 |------|---------|
 | `400 INVALID_VOLUME` | Volume outside 1–5,000,000 |
 | `400 INVALID_DURATION` | Duration other than `1h` |
+| `400 INVALID_ADDRESS` | `/quote/me` only: `target_address` is not a valid TRON address |
+| `401 INVALID_TOKEN` | `/quote/me` only: API key missing, unknown or disabled |
+| `403 FORBIDDEN` | `/quote/me` only: your key has no active access to the account in `X-Account-Id` |
 
-An invalid or revoked `X-API-Key` is **not** an error here: the quote is returned
+On `/energy/quote` an invalid or revoked `X-API-Key` is **not** an error: the quote is returned
 at the public market price with `personal_price: false`.

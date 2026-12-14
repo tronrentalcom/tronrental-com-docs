@@ -115,6 +115,10 @@ Headers:
   What went back to your balance, in TRX, as a decimal string: the full `price_trx` for `failed`, the price of the undelivered part for `partial`; `null` when nothing was refunded.
 </ResponseField>
 
+<ResponseField name="activation_cost_trx" type="string | null">
+  What this order paid to activate `target_address` on-chain, in TRX, as a decimal string — charged beside `price_trx`, not inside it. `null` when the order paid no activation: the address already existed, or another transaction created it.
+</ResponseField>
+
 ```json Response
 {
   "id": "5b0f8c1e-7d2a-4c3b-9e6f-1a2b3c4d5e6f",
@@ -133,7 +137,8 @@ Headers:
     "undelegate_txid": null,
     "reclaim_at": "2026-09-15T07:44:56+00:00",
     "fail_reason": null,
-    "refunded_trx": null
+    "refunded_trx": null,
+    "activation_cost_trx": null
   },
   "timestamp": "2026-09-14T14:51:16.986341+00:00"
 }

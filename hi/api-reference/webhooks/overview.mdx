@@ -115,6 +115,10 @@ description: "अपने खाते की घटनाओं की सू�
   आपके बैलेंस में कितना वापस आया, TRX में, दशमलव स्ट्रिंग के रूप में: `failed` के लिए पूरा `price_trx`, `partial` के लिए न पहुँचे हिस्से की कीमत; रिफंड न होने पर `null`।
 </ResponseField>
 
+<ResponseField name="activation_cost_trx" type="string | null">
+  इस ऑर्डर ने `target_address` को on-chain सक्रिय करने के लिए कितना चुकाया, TRX में, दशमलव स्ट्रिंग के रूप में — यह `price_trx` के अंदर नहीं, उसके अलावा कटता है। अगर ऑर्डर ने सक्रियण के लिए भुगतान नहीं किया तो `null`: पता पहले से मौजूद था या किसी दूसरे ट्रांज़ैक्शन ने उसे बनाया।
+</ResponseField>
+
 ```json Response
 {
   "id": "5b0f8c1e-7d2a-4c3b-9e6f-1a2b3c4d5e6f",
@@ -133,7 +137,8 @@ description: "अपने खाते की घटनाओं की सू�
     "undelegate_txid": null,
     "reclaim_at": "2026-09-15T07:44:56+00:00",
     "fail_reason": null,
-    "refunded_trx": null
+    "refunded_trx": null,
+    "activation_cost_trx": null
   },
   "timestamp": "2026-09-14T14:51:16.986341+00:00"
 }

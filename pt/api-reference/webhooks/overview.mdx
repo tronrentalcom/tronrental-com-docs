@@ -115,6 +115,10 @@ Cabeçalhos:
   O que voltou ao seu saldo, em TRX, como string decimal: o `price_trx` inteiro em `failed`, o preço da parte não entregue em `partial`; `null` quando não houve reembolso.
 </ResponseField>
 
+<ResponseField name="activation_cost_trx" type="string | null">
+  O que este pedido pagou para ativar `target_address` on-chain, em TRX, como string decimal — cobrado à parte de `price_trx`, não dentro dele. `null` quando o pedido não pagou ativação: o endereço já existia ou outra transação o criou.
+</ResponseField>
+
 ```json Response
 {
   "id": "5b0f8c1e-7d2a-4c3b-9e6f-1a2b3c4d5e6f",
@@ -133,7 +137,8 @@ Cabeçalhos:
     "undelegate_txid": null,
     "reclaim_at": "2026-09-15T07:44:56+00:00",
     "fail_reason": null,
-    "refunded_trx": null
+    "refunded_trx": null,
+    "activation_cost_trx": null
   },
   "timestamp": "2026-09-14T14:51:16.986341+00:00"
 }

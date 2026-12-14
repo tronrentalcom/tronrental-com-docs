@@ -115,6 +115,10 @@ Başlıklar:
   Bakiyenize geri dönen tutar, TRX cinsinden ondalık dize olarak: `failed` için `price_trx`'in tamamı, `partial` için teslim edilmeyen kısmın fiyatı; iade yoksa `null`.
 </ResponseField>
 
+<ResponseField name="activation_cost_trx" type="string | null">
+  Bu siparişin `target_address` adresini zincirde etkinleştirmek için ödediği tutar, TRX cinsinden ondalık dize olarak — `price_trx`'in içinde değil, yanında ayrıca tahsil edilir. Sipariş etkinleştirme ödemediyse `null`: adres zaten vardı ya da başka bir işlem onu oluşturdu.
+</ResponseField>
+
 ```json Response
 {
   "id": "5b0f8c1e-7d2a-4c3b-9e6f-1a2b3c4d5e6f",
@@ -133,7 +137,8 @@ Başlıklar:
     "undelegate_txid": null,
     "reclaim_at": "2026-09-15T07:44:56+00:00",
     "fail_reason": null,
-    "refunded_trx": null
+    "refunded_trx": null,
+    "activation_cost_trx": null
   },
   "timestamp": "2026-09-14T14:51:16.986341+00:00"
 }

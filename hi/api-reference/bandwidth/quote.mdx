@@ -73,6 +73,10 @@ description: "किसी मात्रा और अवधि के bandwid
   आपकी अपनी दर से होगी।
 </ResponseField>
 
+<ResponseField name="activation_cost_trx" type="string | null">
+  केवल `target_address` के साथ `/bandwidth/quote/me` पर: यदि पता अभी on-chain मौजूद नहीं है, तो उसे सक्रिय करने की लागत, `total_trx` के ऊपर से। बाकी मामलों में `null` — नीचे `/quote/me` वाला अनुभाग देखें।
+</ResponseField>
+
 ### उदाहरण
 
 <CodeGroup>
@@ -115,7 +119,8 @@ console.log(quote.total_trx);
   "rental_trx": "0.380000",
   "fixed_fee_trx": "0.2",
   "total_trx": "0.580000",
-  "personal_price": false
+  "personal_price": false,
+  "activation_cost_trx": null
 }
 ```
 
@@ -144,12 +149,25 @@ curl "https://api.tronrental.com/v1/bandwidth/quote/me?volume=1000&duration=5m" 
   -H "X-Account-Id: 12345"
 ```
 
+`/quote/me` एक वैकल्पिक क्वेरी पैरामीटर `target_address` भी लेता है — वह पता जिस पर ऑर्डर जाएगा। यदि यह पता
+अभी on-chain मौजूद नहीं है, तो प्रतिक्रिया में `activation_cost_trx` बताता है कि [Bandwidth खरीदें](/hi/api-reference/bandwidth/buy-bandwidth) उसे सक्रिय करने
+के लिए कितना लेगा। सक्रियण `total_trx` के ऊपर से लिया जाता है और `max_price_trx` से नहीं जाँचा जाता: ऑर्डर की
+कुल लागत `total_trx + activation_cost_trx` होती है। यदि पता पहले से सक्रिय है, `target_address` नहीं भेजा गया,
+या नेटवर्क से पूछा नहीं जा सका, तो `activation_cost_trx` `null` होता है — इसलिए `null` इस बात की गारंटी नहीं है
+कि सक्रियण का शुल्क नहीं लगेगा। गलत `target_address` पर `400 INVALID_ADDRESS` लौटता है।
+
+```bash cURL
+curl "https://api.tronrental.com/v1/bandwidth/quote/me?volume=1000&duration=5m&target_address=TRecipientAddress..." \
+  -H "X-API-Key: your_api_key"
+```
+
 ### त्रुटियाँ
 
 | कोड | अर्थ |
 |------|---------|
 | `400 INVALID_VOLUME` | मात्रा 1–100,000 से बाहर |
 | `400 INVALID_DURATION` | `1h`, `1d` या `5m` … `59m` के अलावा कोई अवधि |
+| `400 INVALID_ADDRESS` | केवल `/quote/me`: `target_address` मान्य TRON पता नहीं है |
 | `401 INVALID_TOKEN` | केवल `/quote/me`: API कुंजी गायब, अज्ञात या अक्षम |
 | `403 FORBIDDEN` | केवल `/quote/me`: आपकी कुंजी के पास `X-Account-Id` वाले खाते तक कोई सक्रिय पहुँच नहीं है |
 

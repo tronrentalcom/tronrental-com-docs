@@ -64,6 +64,10 @@ description: "किसी निर्दिष्ट एनर्जी मा
   आपकी तय दर लागू होने पर `true`, सार्वजनिक बाज़ार कीमत पर `false`। इसे जाँचें: `X-API-Key` हेडर भूल जाना सामान्य प्रतिक्रिया जैसा दिखता है, और आप ग्राहकों को सार्वजनिक कीमत बताते रहेंगे जबकि कटौती आपकी दर से होगी।
 </ResponseField>
 
+<ResponseField name="activation_cost_trx" type="string | null">
+  केवल `target_address` के साथ `/energy/quote/me` पर: यदि पता अभी on-chain मौजूद नहीं है, तो उसे सक्रिय करने की लागत, `total_trx` के ऊपर से। बाकी मामलों में `null` — नीचे `/quote/me` वाला अनुभाग देखें।
+</ResponseField>
+
 ### उदाहरण
 
 <CodeGroup>
@@ -106,7 +110,8 @@ console.log(quote.total_trx);
   "fixed_fee_trx": "0.2",
   "total_trx": "2.949690",
   "total_usd": "1.02",
-  "personal_price": true
+  "personal_price": true,
+  "activation_cost_trx": null
 }
 ```
 
@@ -119,11 +124,36 @@ console.log(quote.total_trx);
 
 पैकेज की कोई सूची नहीं है — 1 से 5,000,000 तक कोई भी मात्रा मान्य है, और फिक्स्ड शुल्क हर हाल में प्रति ऑर्डर एक बार लगता है। एक ही प्राप्तकर्ता को दो ट्रांसफर के लिए 131,000 का एक ऑर्डर 65,000 के दो ऑर्डर से सस्ता पड़ता है: शुल्क दो बार के बजाय एक बार लगता है।
 
+### दूसरे खाते की ओर से काम करना: `GET /v1/energy/quote/me`
+
+`/energy/quote` **API कुंजी के मालिक** के लिए कीमत निकालता है। यदि आपकी कुंजी `X-Account-Id` हेडर के साथ
+किसी दूसरे खाते की ओर से काम करती है, तो खरीद का शुल्क उस खाते की दर और शुल्क पर लगता है — अनुमान वास्तविक
+कटौती से अलग हो सकता है, और उससे लिया गया `max_price_trx` `409 PRICE_CHANGED` के साथ अस्वीकार हो सकता है।
+
+ऐसे में `GET /v1/energy/quote/me` का उपयोग करें। यह वही क्वेरी पैरामीटर लेता है और वही प्रतिक्रिया लौटाता
+है, लेकिन इसमें प्रमाणीकरण आवश्यक है, और खाता ठीक खरीद की तरह ही तय होता है, `X-Account-Id` सहित। इसके लिए
+`view` स्कोप आवश्यक है, जो हर कुंजी के पास हमेशा होता है।
+
+`/quote/me` एक वैकल्पिक क्वेरी पैरामीटर `target_address` भी लेता है — वह पता जिस पर ऑर्डर जाएगा। यदि यह पता
+अभी on-chain मौजूद नहीं है, तो प्रतिक्रिया में `activation_cost_trx` बताता है कि [एनर्जी खरीदें](/hi/api-reference/energy/buy-energy) उसे सक्रिय करने
+के लिए कितना लेगा। सक्रियण `total_trx` के ऊपर से लिया जाता है और `max_price_trx` से नहीं जाँचा जाता: ऑर्डर की
+कुल लागत `total_trx + activation_cost_trx` होती है। यदि पता पहले से सक्रिय है, `target_address` नहीं भेजा गया,
+या नेटवर्क से पूछा नहीं जा सका, तो `activation_cost_trx` `null` होता है — इसलिए `null` इस बात की गारंटी नहीं है
+कि सक्रियण का शुल्क नहीं लगेगा। गलत `target_address` पर `400 INVALID_ADDRESS` लौटता है।
+
+```bash cURL
+curl "https://api.tronrental.com/v1/energy/quote/me?volume=131000&duration=1h&target_address=TRecipientAddress..." \
+  -H "X-API-Key: your_api_key"
+```
+
 ### त्रुटियाँ
 
 | कोड | अर्थ |
 |------|---------|
 | `400 INVALID_VOLUME` | मात्रा 1–5,000,000 से बाहर |
 | `400 INVALID_DURATION` | `1h` के अलावा कोई अवधि |
+| `400 INVALID_ADDRESS` | केवल `/quote/me`: `target_address` मान्य TRON पता नहीं है |
+| `401 INVALID_TOKEN` | केवल `/quote/me`: API कुंजी गायब, अज्ञात या अक्षम |
+| `403 FORBIDDEN` | केवल `/quote/me`: आपकी कुंजी के पास `X-Account-Id` वाले खाते तक कोई सक्रिय पहुँच नहीं है |
 
-गलत या रद्द `X-API-Key` यहाँ त्रुटि **नहीं** है: अनुमान सार्वजनिक बाज़ार कीमत पर `personal_price: false` के साथ लौटता है।
+`/energy/quote` पर गलत या रद्द `X-API-Key` त्रुटि **नहीं** है: अनुमान सार्वजनिक बाज़ार कीमत पर `personal_price: false` के साथ लौटता है।
