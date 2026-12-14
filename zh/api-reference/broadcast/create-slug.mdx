@@ -1,0 +1,135 @@
+---
+title: 创建广播 URL
+api: POST /v1/broadcast/slugs
+description: "为钱包创建 Energy Broadcaster URL"
+---
+
+## 创建广播 URL
+
+创建一个 broadcaster，并在 `node_url` 中返回其保密 URL。请在发送交易的钱包或后端中将其设为节点——参见 [Energy Broadcaster](/zh/resources/energy-broadcaster)。创建本身不收费；经过它的交易从您的余额扣费。
+
+需要 `broadcaster` 权限。可以先用[获取配额](/zh/api-reference/broadcast/get-quota)确认能否再创建一个。
+
+<Warning>
+  这个响应是 API 密钥或已连接应用唯一能看到完整 slug 的地方——请立即保存 `slug` 或 `node_url`。[列表](/zh/api-reference/broadcast/list-slugs)和[更新](/zh/api-reference/broadcast/update-slug)返回的是隐藏后的值。删除创建该 broadcaster 的密钥、重新生成其密钥值或断开该应用，也会删除这个 broadcaster。
+</Warning>
+
+### 请求体
+
+<ParamField body="label" type="string">
+  broadcaster 的名称，最多 60 个字符：字母、数字、空格以及 `- _ . # ( )`。可选。
+</ParamField>
+
+<ParamField body="delegate_bandwidth" type="boolean" default="true">
+  同时为缺少带宽的发送方代理带宽。`false`——发送方自行支付带宽；若没有免费带宽，则以 TRX 支付。
+</ParamField>
+
+<ParamField body="allowed_senders" type="string[]">
+  允许使用该 broadcaster 的地址，最多 100 个。为空时任何地址都可使用。列出地址后，来自其他地址的交易会被拒绝，且不扣任何费用。TRON 地址可为 base58（`T…`）或 hex 格式；以 base58 保存，重复项会被合并。
+</ParamField>
+
+### 请求头
+
+<ParamField header="Idempotency-Key" type="string">
+  可选，最多 64 个字符。使用同一个键和相同的请求体重试时，会返回原来的响应，而不会创建第二个 broadcaster。请求成功后，同一个键配合不同的请求体会返回 `422 IDEMPOTENCY_KEY_REUSED`。若请求被拒绝，不会创建任何内容，该键可再次使用：用它重试即可。
+
+  第一个带此键的请求仍在处理时，重试会收到 `409 IDEMPOTENT_REQUEST_IN_PROGRESS`：请等待几秒，并使用同一个键重试。如果无法检查该键，请求会在执行任何操作之前以 `503 IDEMPOTENCY_UNAVAILABLE` 被拒绝：请使用同一个键重试。键保留 24 小时；超过后，带此键的请求将被视为新请求。
+
+  该键属于账户：从其他 API 密钥或已连接应用重试时，会返回同一个 broadcaster，但 slug 被隐藏。
+</ParamField>
+
+### 响应
+
+新建的 broadcaster，包含完整 slug。字段说明见[列出广播 URL](/zh/api-reference/broadcast/list-slugs)。
+
+### 示例
+
+<CodeGroup>
+```bash cURL
+curl -X POST https://api.tronrental.com/v1/broadcast/slugs \
+  -H "X-API-Key: your_api_key" \
+  -H "Idempotency-Key: 7d3f6a2e-5b1c-4e8a-9f0d-2c4b6e8a1f3d" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "label": "Payouts wallet",
+    "delegate_bandwidth": true,
+    "allowed_senders": ["TYourSenderAddress12345678901234ab"]
+  }'
+```
+
+```python Python
+import requests
+
+resp = requests.post(
+    "https://api.tronrental.com/v1/broadcast/slugs",
+    headers={
+        "X-API-Key": "your_api_key",
+        "Idempotency-Key": "7d3f6a2e-5b1c-4e8a-9f0d-2c4b6e8a1f3d",
+    },
+    json={
+        "label": "Payouts wallet",
+        "delegate_bandwidth": True,
+        "allowed_senders": ["TYourSenderAddress12345678901234ab"],
+    },
+)
+print(resp.json()["node_url"])
+```
+
+```javascript JavaScript
+const resp = await fetch("https://api.tronrental.com/v1/broadcast/slugs", {
+  method: "POST",
+  headers: {
+    "X-API-Key": "your_api_key",
+    "Idempotency-Key": "7d3f6a2e-5b1c-4e8a-9f0d-2c4b6e8a1f3d",
+    "Content-Type": "application/json",
+  },
+  body: JSON.stringify({
+    label: "Payouts wallet",
+    delegate_bandwidth: true,
+    allowed_senders: ["TYourSenderAddress12345678901234ab"],
+  }),
+});
+console.log((await resp.json()).node_url);
+```
+</CodeGroup>
+
+```json Response
+{
+  "id": 17,
+  "slug": "trk7q2mxv4bnz3",
+  "node_url": "https://trk7q2mxv4bnz3.tronrental.vip",
+  "label": "Payouts wallet",
+  "is_active": true,
+  "block_on_insufficient": true,
+  "delegate_bandwidth": true,
+  "calls_enabled": true,
+  "revert_protection": false,
+  "allowed_senders": ["TYourSenderAddress12345678901234ab"],
+  "total_delegations": 0,
+  "total_charged_trx": "0",
+  "created_at": "2026-12-14T09:30:00Z",
+  "last_used_at": null
+}
+```
+
+### 错误
+
+| 状态 | 代码 | 触发条件 |
+|--------|------|------|
+| `400` | `RELAYER_MIN_BALANCE` | 您的账户从未创建过 broadcaster，且余额低于[获取配额](/zh/api-reference/broadcast/get-quota)中的 `min_balance_trx` |
+| `401` | `INVALID_TOKEN` | API 密钥未知或已禁用，或在请求处理期间被删除或重新生成 |
+| `403` | `FORBIDDEN` | API 密钥缺少 `broadcaster` 权限 |
+| `409` | `RELAYER_SLUG_LIMIT_REACHED` | 您持有的 broadcaster 已达上限（包括已暂停的）；数量见 `error.limit`。请删除一个不再使用的 |
+| `422` | — | `label` 超过 60 个字符或包含其他字符，`allowed_senders` 中有不是 TRON 地址的项，或列表超过 100 项 |
+
+```json
+{
+  "detail": {
+    "error": {
+      "code": "RELAYER_SLUG_LIMIT_REACHED",
+      "message": "You already hold the maximum of 3 relayer nodes. Deactivate one you no longer use to create another.",
+      "limit": 3
+    }
+  }
+}
+```

@@ -1,0 +1,126 @@
+---
+title: ब्रॉडकास्ट URL की सूची
+api: GET /v1/broadcast/slugs
+description: "आपके Energy Broadcaster URL और उनकी सेटिंग्स"
+---
+
+## ब्रॉडकास्ट URL की सूची
+
+आपके broadcaster लौटाता है, नए पहले। रुके हुए शामिल हैं; हटाए गए नहीं। `broadcaster` स्कोप आवश्यक है।
+
+<Note>
+  API कुंजी या कनेक्टेड ऐप के लिए `slug` `••••••••••••••` के रूप में और `node_url` `https://••••••••••••••.tronrental.vip` के रूप में छिपा होता है — पूरा slug केवल [बनाने](/hi/api-reference/broadcast/create-slug) की प्रतिक्रिया में दिखता है। broadcaster बदलने या हटाने के लिए `id` का उपयोग करें।
+</Note>
+
+### रिस्पॉन्स
+
+broadcaster की ऐरे:
+
+<ResponseField name="id" type="number">
+  broadcaster ID — इसे अपडेट और हटाने में भेजें
+</ResponseField>
+
+<ResponseField name="slug" type="string">
+  गुप्त slug: `tr` और 12 अक्षर। API कुंजी या कनेक्टेड ऐप के लिए `••••••••••••••` के रूप में छिपा
+</ResponseField>
+
+<ResponseField name="node_url" type="string">
+  `https://<slug>.tronrental.vip` — वॉलेट में नोड के रूप में सेट किया जाने वाला URL। `slug` की तरह छिपा
+</ResponseField>
+
+<ResponseField name="label" type="string | null">
+  broadcaster के लिए आपका नाम, या `null`
+</ResponseField>
+
+<ResponseField name="is_active" type="boolean">
+  जब तक broadcaster रुका है, `false`
+</ResponseField>
+
+<ResponseField name="block_on_insufficient" type="boolean">
+  जब आपका बैलेंस एनर्जी के लिए काफ़ी नहीं है: `true` (डिफ़ॉल्ट) ट्रांज़ैक्शन अस्वीकार करता है, ताकि भेजने वाला TRX न जलाए; `false` उसे बिना डेलिगेशन ब्रॉडकास्ट करता है, और भेजने वाला नेटवर्क शुल्क देता है
+</ResponseField>
+
+<ResponseField name="delegate_bandwidth" type="boolean">
+  जिस भेजने वाले के पास बैंडविड्थ कम है, उसे बैंडविड्थ भी डेलिगेट होती है (डिफ़ॉल्ट `true`)
+</ResponseField>
+
+<ResponseField name="calls_enabled" type="boolean">
+  `true` (डिफ़ॉल्ट) — स्वैप, दूसरे टोकन के ट्रांसफर और कॉन्ट्रैक्ट कॉल को भी एनर्जी मिलती है। `false` — वे बिना एनर्जी ब्रॉडकास्ट होते हैं और कुछ भी चार्ज नहीं होता; USDT, USDC, USDD, A7A5 और TRX के ट्रांसफर प्रभावित नहीं होते
+</ResponseField>
+
+<ResponseField name="revert_protection" type="boolean">
+  `true` — जिस कॉन्ट्रैक्ट कॉल का सिमुलेशन दो बार विफल होता है, वह ब्रॉडकास्ट नहीं होता: वॉलेट को त्रुटि मिलती है और कुछ भी चार्ज नहीं होता। डिफ़ॉल्ट `false`
+</ResponseField>
+
+<ResponseField name="allowed_senders" type="string[]">
+  वे पते जिन्हें broadcaster इस्तेमाल करने की अनुमति है, base58 में। खाली — कोई भी पता
+</ResponseField>
+
+<ResponseField name="total_delegations" type="number">
+  इस broadcaster से कितने डेलिगेशन हुए
+</ResponseField>
+
+<ResponseField name="total_charged_trx" type="string">
+  इसके ज़रिए कुल कितना चार्ज हुआ, TRX में
+</ResponseField>
+
+<ResponseField name="created_at" type="string">
+  broadcaster कब बनाया गया, ISO 8601
+</ResponseField>
+
+<ResponseField name="last_used_at" type="string | null">
+  आख़िरी बार कब इस्तेमाल हुआ, ISO 8601, या `null`
+</ResponseField>
+
+### उदाहरण
+
+<CodeGroup>
+```bash cURL
+curl https://api.tronrental.com/v1/broadcast/slugs \
+  -H "X-API-Key: your_api_key"
+```
+
+```python Python
+import requests
+
+resp = requests.get(
+    "https://api.tronrental.com/v1/broadcast/slugs",
+    headers={"X-API-Key": "your_api_key"},
+)
+print(resp.json())
+```
+
+```javascript JavaScript
+const resp = await fetch("https://api.tronrental.com/v1/broadcast/slugs", {
+  headers: { "X-API-Key": "your_api_key" },
+});
+console.log(await resp.json());
+```
+</CodeGroup>
+
+```json Response
+[
+  {
+    "id": 17,
+    "slug": "••••••••••••••",
+    "node_url": "https://••••••••••••••.tronrental.vip",
+    "label": "Payouts wallet",
+    "is_active": true,
+    "block_on_insufficient": true,
+    "delegate_bandwidth": true,
+    "calls_enabled": true,
+    "revert_protection": false,
+    "allowed_senders": ["TYourSenderAddress12345678901234ab"],
+    "total_delegations": 128,
+    "total_charged_trx": "236.480000",
+    "created_at": "2026-12-14T09:30:00Z",
+    "last_used_at": "2026-12-14T15:02:41Z"
+  }
+]
+```
+
+### त्रुटियाँ
+
+| स्थिति | कोड | कब |
+|--------|------|------|
+| `403` | `FORBIDDEN` | API कुंजी के पास `broadcaster` स्कोप नहीं है |

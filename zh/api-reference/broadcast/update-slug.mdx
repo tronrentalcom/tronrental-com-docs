@@ -1,0 +1,118 @@
+---
+title: 更新广播 URL
+api: PATCH /v1/broadcast/slugs/{slug_id}
+description: "修改 broadcaster 的设置，暂停或恢复它"
+---
+
+## 更新广播 URL
+
+修改单个 broadcaster 的设置。只需发送要修改的字段，其余保持不变。需要 `broadcaster` 权限。每项设置的作用见 [Energy Broadcaster](/zh/resources/energy-broadcaster)。
+
+### 路径参数
+
+<ParamField path="slug_id" type="number" required>
+  broadcaster ID——创建或列表返回的 `id`
+</ParamField>
+
+### 请求体
+
+<ParamField body="label" type="string">
+  新名称，规则与创建时相同。`null` 或空字符串会清除名称
+</ParamField>
+
+<ParamField body="is_active" type="boolean">
+  `false` 暂停 broadcaster：其 URL 完全停止响应钱包（包括余额查询），直到您发送 `true`。已删除的 broadcaster 无法恢复
+</ParamField>
+
+<ParamField body="block_on_insufficient" type="boolean">
+  余额不足以支付能量时：`true` 拒绝交易，发送方不会燃烧 TRX；`false` 不代理直接广播，由发送方支付网络费用
+</ParamField>
+
+<ParamField body="delegate_bandwidth" type="boolean">
+  同时为缺少带宽的发送方代理带宽
+</ParamField>
+
+<ParamField body="calls_enabled" type="boolean">
+  `false`——兑换、其他代币转账和合约调用不带能量直接广播，不扣费用。USDT、USDC、USDD、A7A5 和 TRX 转账不受影响
+</ParamField>
+
+<ParamField body="revert_protection" type="boolean">
+  `true`——模拟两次都失败的合约调用不会被广播：钱包收到错误，不扣费用。偶尔会拒绝本可以成功的调用；详见指南
+</ParamField>
+
+<ParamField body="allowed_senders" type="string[]">
+  替换整个列表，最多 100 个地址。`[]` 重新允许任何地址；省略该字段或发送 `null` 则保持列表不变
+</ParamField>
+
+### 响应
+
+更新后的 broadcaster，字段同[列出广播 URL](/zh/api-reference/broadcast/list-slugs)。对 API 密钥或已连接应用，slug 被隐藏。
+
+### 示例
+
+<CodeGroup>
+```bash cURL
+curl -X PATCH https://api.tronrental.com/v1/broadcast/slugs/17 \
+  -H "X-API-Key: your_api_key" \
+  -H "Content-Type: application/json" \
+  -d '{"is_active": false}'
+```
+
+```python Python
+import requests
+
+resp = requests.patch(
+    "https://api.tronrental.com/v1/broadcast/slugs/17",
+    headers={"X-API-Key": "your_api_key"},
+    json={"is_active": False},
+)
+print(resp.json())
+```
+
+```javascript JavaScript
+const resp = await fetch("https://api.tronrental.com/v1/broadcast/slugs/17", {
+  method: "PATCH",
+  headers: { "X-API-Key": "your_api_key", "Content-Type": "application/json" },
+  body: JSON.stringify({ is_active: false }),
+});
+console.log(await resp.json());
+```
+</CodeGroup>
+
+```json Response
+{
+  "id": 17,
+  "slug": "••••••••••••••",
+  "node_url": "https://••••••••••••••.tronrental.vip",
+  "label": "Payouts wallet",
+  "is_active": false,
+  "block_on_insufficient": true,
+  "delegate_bandwidth": true,
+  "calls_enabled": true,
+  "revert_protection": false,
+  "allowed_senders": ["TYourSenderAddress12345678901234ab"],
+  "total_delegations": 128,
+  "total_charged_trx": "236.480000",
+  "created_at": "2026-12-14T09:30:00Z",
+  "last_used_at": "2026-12-14T15:02:41Z"
+}
+```
+
+### 错误
+
+| 状态 | 代码 | 触发条件 |
+|--------|------|------|
+| `403` | `FORBIDDEN` | API 密钥缺少 `broadcaster` 权限 |
+| `404` | `NOT_FOUND` | 您的账户中没有该 ID 的 broadcaster，或它已被删除 |
+| `422` | — | 字段类型错误、`label` 不符合规则，或 `allowed_senders` 中有不是 TRON 地址的项 |
+
+```json
+{
+  "detail": {
+    "error": {
+      "code": "NOT_FOUND",
+      "message": "Broadcast slug not found"
+    }
+  }
+}
+```

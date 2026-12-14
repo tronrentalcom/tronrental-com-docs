@@ -1,0 +1,71 @@
+---
+title: Квота
+api: GET /v1/broadcast/slugs/quota
+description: "Сколько у вас broadcast URL и можно ли создать ещё один"
+---
+
+## Квота
+
+Возвращает, сколько бродкастеров у аккаунта относительно лимита и примет ли [Создать broadcast URL](/ru/api-reference/broadcast/create-slug) новый прямо сейчас. Вызвать может любой API-ключ — скоуп `broadcaster` не нужен.
+
+### Ответ
+
+<ResponseField name="limit" type="number">
+  Сколько бродкастеров аккаунт может держать одновременно
+</ResponseField>
+
+<ResponseField name="used" type="number">
+  Сколько их сейчас. Приостановленный считается, удалённый — нет
+</ResponseField>
+
+<ResponseField name="can_create" type="boolean">
+  Пройдёт ли сейчас запрос создания
+</ResponseField>
+
+<ResponseField name="reason" type="string | null">
+  Почему нет — кодом ошибки, которую вернул бы запрос создания: `RELAYER_SLUG_LIMIT_REACHED` — у вас `limit` бродкастеров, сначала удалите один; `RELAYER_MIN_BALANCE` — аккаунт ещё ни разу не создавал бродкастер, а его баланс ниже `min_balance_trx`. `null`, если `can_create` равен `true`
+</ResponseField>
+
+<ResponseField name="min_balance_trx" type="string">
+  Баланс в TRX, нужный для создания самого первого бродкастера аккаунта. Когда аккаунт создал хотя бы один, баланс больше не проверяется
+</ResponseField>
+
+<Note>
+  Ответ может устареть между этим вызовом и запросом создания; запрос создания проверяет всё заново, и последнее слово за ним.
+</Note>
+
+### Пример
+
+<CodeGroup>
+```bash cURL
+curl https://api.tronrental.com/v1/broadcast/slugs/quota \
+  -H "X-API-Key: your_api_key"
+```
+
+```python Python
+import requests
+
+resp = requests.get(
+    "https://api.tronrental.com/v1/broadcast/slugs/quota",
+    headers={"X-API-Key": "your_api_key"},
+)
+print(resp.json())
+```
+
+```javascript JavaScript
+const resp = await fetch("https://api.tronrental.com/v1/broadcast/slugs/quota", {
+  headers: { "X-API-Key": "your_api_key" },
+});
+console.log(await resp.json());
+```
+</CodeGroup>
+
+```json Response
+{
+  "limit": 3,
+  "used": 1,
+  "can_create": true,
+  "reason": null,
+  "min_balance_trx": "10"
+}
+```

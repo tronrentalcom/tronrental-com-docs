@@ -1,0 +1,138 @@
+---
+title: Создать broadcast URL
+api: POST /v1/broadcast/slugs
+description: "Создать URL Energy Broadcaster для кошелька"
+---
+
+## Создать broadcast URL
+
+Создаёт бродкастер и возвращает его секретный URL в `node_url`. Укажите его как узел в кошельке или бэкенде, который отправляет транзакции, — см. [Energy Broadcaster](/ru/resources/energy-broadcaster). Создание ничего не стоит; транзакции, которые проходят через бродкастер, списываются с вашего баланса.
+
+Нужен скоуп `broadcaster`. Можно ли создать ещё один, заранее покажет [Квота](/ru/api-reference/broadcast/get-quota).
+
+<Warning>
+  Этот ответ — единственное место, где API-ключ или подключённое приложение видит слаг целиком: сохраните `slug` или `node_url` сразу. [Список](/ru/api-reference/broadcast/list-slugs) и [изменение](/ru/api-reference/broadcast/update-slug) возвращают его скрытым. Удаление ключа, создавшего бродкастер, перевыпуск его секрета или отключение приложения удаляет и бродкастер.
+</Warning>
+
+### Тело запроса
+
+<ParamField body="label" type="string">
+  Ваше название бродкастера, до 60 символов: буквы, цифры, пробелы и `- _ . # ( )`. Необязательно.
+</ParamField>
+
+<ParamField body="delegate_bandwidth" type="boolean" default="true">
+  Делегировать отправителю ещё и bandwidth, если ему не хватает. `false` — отправитель платит за bandwidth сам, в TRX, если у него нет бесплатного bandwidth.
+</ParamField>
+
+<ParamField body="allowed_senders" type="string[]">
+  Адреса, которым разрешено пользоваться бродкастером, до 100. Пусто — любой адрес. Если адреса перечислены, транзакция с любого другого адреса отклоняется, и ничего не списывается. Адрес TRON в base58 (`T…`) или hex; хранится в base58, дубликаты объединяются.
+</ParamField>
+
+### Заголовки
+
+<ParamField header="Idempotency-Key" type="string">
+  Необязательный, до 64 символов. Повтор с тем же ключом и тем же телом запроса возвращает исходный ответ, а не создаёт второй бродкастер. После успешного запроса тот же ключ с другим телом возвращает `422 IDEMPOTENCY_KEY_REUSED`. После отказа ничего не создано, и ключ снова свободен: повторите запрос с ним.
+
+  Пока первый запрос с этим ключом ещё выполняется, повтор получает
+  `409 IDEMPOTENT_REQUEST_IN_PROGRESS`: подождите несколько секунд и повторите запрос с тем же ключом. Если ключ
+  не удалось проверить, запрос отклоняется с `503 IDEMPOTENCY_UNAVAILABLE` до каких-либо действий:
+  повторите запрос с тем же ключом. Ключ хранится 24 часа; после этого запрос с ним считается новым.
+
+  Ключ принадлежит аккаунту: повтор с другого API-ключа или подключённого приложения вернёт тот же бродкастер, но со скрытым слагом.
+</ParamField>
+
+### Ответ
+
+Новый бродкастер со слагом целиком. Поля описаны в [Списке broadcast URL](/ru/api-reference/broadcast/list-slugs).
+
+### Пример
+
+<CodeGroup>
+```bash cURL
+curl -X POST https://api.tronrental.com/v1/broadcast/slugs \
+  -H "X-API-Key: your_api_key" \
+  -H "Idempotency-Key: 7d3f6a2e-5b1c-4e8a-9f0d-2c4b6e8a1f3d" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "label": "Payouts wallet",
+    "delegate_bandwidth": true,
+    "allowed_senders": ["TYourSenderAddress12345678901234ab"]
+  }'
+```
+
+```python Python
+import requests
+
+resp = requests.post(
+    "https://api.tronrental.com/v1/broadcast/slugs",
+    headers={
+        "X-API-Key": "your_api_key",
+        "Idempotency-Key": "7d3f6a2e-5b1c-4e8a-9f0d-2c4b6e8a1f3d",
+    },
+    json={
+        "label": "Payouts wallet",
+        "delegate_bandwidth": True,
+        "allowed_senders": ["TYourSenderAddress12345678901234ab"],
+    },
+)
+print(resp.json()["node_url"])
+```
+
+```javascript JavaScript
+const resp = await fetch("https://api.tronrental.com/v1/broadcast/slugs", {
+  method: "POST",
+  headers: {
+    "X-API-Key": "your_api_key",
+    "Idempotency-Key": "7d3f6a2e-5b1c-4e8a-9f0d-2c4b6e8a1f3d",
+    "Content-Type": "application/json",
+  },
+  body: JSON.stringify({
+    label: "Payouts wallet",
+    delegate_bandwidth: true,
+    allowed_senders: ["TYourSenderAddress12345678901234ab"],
+  }),
+});
+console.log((await resp.json()).node_url);
+```
+</CodeGroup>
+
+```json Response
+{
+  "id": 17,
+  "slug": "trk7q2mxv4bnz3",
+  "node_url": "https://trk7q2mxv4bnz3.tronrental.vip",
+  "label": "Payouts wallet",
+  "is_active": true,
+  "block_on_insufficient": true,
+  "delegate_bandwidth": true,
+  "calls_enabled": true,
+  "revert_protection": false,
+  "allowed_senders": ["TYourSenderAddress12345678901234ab"],
+  "total_delegations": 0,
+  "total_charged_trx": "0",
+  "created_at": "2026-12-14T09:30:00Z",
+  "last_used_at": null
+}
+```
+
+### Ошибки
+
+| Статус | Код | Когда |
+|--------|------|------|
+| `400` | `RELAYER_MIN_BALANCE` | Ваш аккаунт ещё ни разу не создавал бродкастер, а его баланс ниже `min_balance_trx` из [Квоты](/ru/api-reference/broadcast/get-quota) |
+| `401` | `INVALID_TOKEN` | API-ключ неизвестен или отключён либо был удалён или перевыпущен, пока выполнялся запрос |
+| `403` | `FORBIDDEN` | У API-ключа нет скоупа `broadcaster` |
+| `409` | `RELAYER_SLUG_LIMIT_REACHED` | У вас уже максимальное число бродкастеров, включая приостановленные; число — в `error.limit`. Удалите тот, которым больше не пользуетесь |
+| `422` | — | `label` длиннее 60 символов или содержит другие символы, элемент `allowed_senders` — не адрес TRON, или в списке больше 100 адресов |
+
+```json
+{
+  "detail": {
+    "error": {
+      "code": "RELAYER_SLUG_LIMIT_REACHED",
+      "message": "You already hold the maximum of 3 relayer nodes. Deactivate one you no longer use to create another.",
+      "limit": 3
+    }
+  }
+}
+```

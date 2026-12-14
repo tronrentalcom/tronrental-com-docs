@@ -1,0 +1,141 @@
+---
+title: Broadcast URL'si Oluştur
+api: POST /v1/broadcast/slugs
+description: "Bir cüzdan için Energy Broadcaster URL'si oluşturun"
+---
+
+## Broadcast URL'si Oluştur
+
+Bir broadcaster oluşturur ve gizli URL'sini `node_url` içinde döndürür. Bu URL'yi işlemleri gönderen cüzdanda veya backend'de düğüm olarak ayarlayın — bkz. [Energy Broadcaster](/tr/resources/energy-broadcaster). Oluşturmak ücretsizdir; ondan geçen işlemler bakiyenizden düşülür.
+
+`broadcaster` kapsamı gerekir. Bir tane daha oluşturup oluşturamayacağınızı önceden [Kotayı al](/tr/api-reference/broadcast/get-quota) gösterir.
+
+<Warning>
+  Bu yanıt, bir API anahtarının veya bağlı uygulamanın slug'ı tam olarak gördüğü tek yerdir — `slug` ya da `node_url` değerini hemen kaydedin. [Listeleme](/tr/api-reference/broadcast/list-slugs) ve [güncelleme](/tr/api-reference/broadcast/update-slug) onu gizlenmiş olarak döndürür. Broadcaster'ı oluşturan anahtarı silmek, gizli değerini yeniden oluşturmak veya uygulamanın bağlantısını kesmek broadcaster'ı da siler.
+</Warning>
+
+### İstek gövdesi
+
+<ParamField body="label" type="string">
+  Broadcaster için verdiğiniz ad, en fazla 60 karakter: harfler, rakamlar, boşluklar ve `- _ . # ( )`. İsteğe bağlı.
+</ParamField>
+
+<ParamField body="delegate_bandwidth" type="boolean" default="true">
+  Bandwidth'i yetmeyen gönderene bandwidth da devredilsin. `false` — gönderen bandwidth'i kendisi öder; ücretsiz bandwidth'i yoksa TRX ile.
+</ParamField>
+
+<ParamField body="allowed_senders" type="string[]">
+  Broadcaster'ı kullanmasına izin verilen adresler, en fazla 100. Boş — her adres kullanabilir. Adresler listelendiğinde başka bir adresten gelen işlem reddedilir ve hiçbir ücret alınmaz. base58 (`T…`) veya hex biçiminde TRON adresi; base58 olarak saklanır, yinelenenler birleştirilir.
+</ParamField>
+
+### Başlıklar
+
+<ParamField header="Idempotency-Key" type="string">
+  İsteğe bağlı, en fazla 64 karakter. Aynı anahtar ve aynı gövdeyle yapılan tekrar, ikinci bir broadcaster oluşturmak yerine ilk
+  yanıtı döndürür. Başarılı bir istekten sonra aynı anahtar farklı bir gövdeyle
+  `422 IDEMPOTENCY_KEY_REUSED` döndürür. Bir retten sonra hiçbir şey oluşturulmaz ve anahtar yeniden kullanılabilir
+  hâle gelir: aynı anahtarla tekrar deneyin.
+
+  Anahtarla yapılan ilk istek hâlâ işlenirken yapılan bir tekrar `409 IDEMPOTENT_REQUEST_IN_PROGRESS`
+  döndürür: birkaç saniye bekleyin ve aynı anahtarla tekrar deneyin. Anahtar kontrol edilemezse istek,
+  hiçbir işlem yapılmadan `503 IDEMPOTENCY_UNAVAILABLE` ile reddedilir: aynı anahtarla tekrar
+  deneyin. Anahtar 24 saat saklanır; bu sürenin ardından yeni bir istek sayılır.
+
+  Anahtar hesaba aittir: başka bir API anahtarından veya bağlı uygulamadan yapılan tekrar, aynı broadcaster'ı slug gizlenmiş olarak döndürür.
+</ParamField>
+
+### Yanıt
+
+Slug'ı tam olan yeni broadcaster. Alanlar [Broadcast URL'lerini Listele](/tr/api-reference/broadcast/list-slugs) sayfasında açıklanır.
+
+### Örnek
+
+<CodeGroup>
+```bash cURL
+curl -X POST https://api.tronrental.com/v1/broadcast/slugs \
+  -H "X-API-Key: your_api_key" \
+  -H "Idempotency-Key: 7d3f6a2e-5b1c-4e8a-9f0d-2c4b6e8a1f3d" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "label": "Payouts wallet",
+    "delegate_bandwidth": true,
+    "allowed_senders": ["TYourSenderAddress12345678901234ab"]
+  }'
+```
+
+```python Python
+import requests
+
+resp = requests.post(
+    "https://api.tronrental.com/v1/broadcast/slugs",
+    headers={
+        "X-API-Key": "your_api_key",
+        "Idempotency-Key": "7d3f6a2e-5b1c-4e8a-9f0d-2c4b6e8a1f3d",
+    },
+    json={
+        "label": "Payouts wallet",
+        "delegate_bandwidth": True,
+        "allowed_senders": ["TYourSenderAddress12345678901234ab"],
+    },
+)
+print(resp.json()["node_url"])
+```
+
+```javascript JavaScript
+const resp = await fetch("https://api.tronrental.com/v1/broadcast/slugs", {
+  method: "POST",
+  headers: {
+    "X-API-Key": "your_api_key",
+    "Idempotency-Key": "7d3f6a2e-5b1c-4e8a-9f0d-2c4b6e8a1f3d",
+    "Content-Type": "application/json",
+  },
+  body: JSON.stringify({
+    label: "Payouts wallet",
+    delegate_bandwidth: true,
+    allowed_senders: ["TYourSenderAddress12345678901234ab"],
+  }),
+});
+console.log((await resp.json()).node_url);
+```
+</CodeGroup>
+
+```json Response
+{
+  "id": 17,
+  "slug": "trk7q2mxv4bnz3",
+  "node_url": "https://trk7q2mxv4bnz3.tronrental.vip",
+  "label": "Payouts wallet",
+  "is_active": true,
+  "block_on_insufficient": true,
+  "delegate_bandwidth": true,
+  "calls_enabled": true,
+  "revert_protection": false,
+  "allowed_senders": ["TYourSenderAddress12345678901234ab"],
+  "total_delegations": 0,
+  "total_charged_trx": "0",
+  "created_at": "2026-12-14T09:30:00Z",
+  "last_used_at": null
+}
+```
+
+### Hatalar
+
+| Durum | Kod | Ne zaman |
+|--------|------|------|
+| `400` | `RELAYER_MIN_BALANCE` | Hesabınız hiç broadcaster oluşturmadı ve bakiyesi [Kotayı al](/tr/api-reference/broadcast/get-quota) yanıtındaki `min_balance_trx` değerinin altında |
+| `401` | `INVALID_TOKEN` | API anahtarı bilinmiyor veya devre dışı ya da istek işlenirken silindi veya yeniden oluşturuldu |
+| `403` | `FORBIDDEN` | API anahtarında `broadcaster` kapsamı yok |
+| `409` | `RELAYER_SLUG_LIMIT_REACHED` | Duraklatılanlar dahil, zaten azami sayıda broadcaster'ınız var; sayı `error.limit` içinde. Artık kullanmadığınız birini silin |
+| `422` | — | `label` 60 karakterden uzun veya başka karakterler içeriyor, `allowed_senders` içindeki bir öğe TRON adresi değil ya da listede 100'den fazla öğe var |
+
+```json
+{
+  "detail": {
+    "error": {
+      "code": "RELAYER_SLUG_LIMIT_REACHED",
+      "message": "You already hold the maximum of 3 relayer nodes. Deactivate one you no longer use to create another.",
+      "limit": 3
+    }
+  }
+}
+```

@@ -163,6 +163,17 @@
                 ]
               },
               {
+                "group": "Energy Broadcaster",
+                "pages": [
+                  "api-reference/broadcast/overview",
+                  "api-reference/broadcast/create-slug",
+                  "api-reference/broadcast/list-slugs",
+                  "api-reference/broadcast/get-quota",
+                  "api-reference/broadcast/update-slug",
+                  "api-reference/broadcast/delete-slug"
+                ]
+              },
+              {
                 "group": "Account",
                 "pages": [
                   "api-reference/account/get-balance",
@@ -372,6 +383,17 @@
                   "ru/api-reference/transfer-packages/pause",
                   "ru/api-reference/transfer-packages/resume",
                   "ru/api-reference/transfer-packages/move"
+                ]
+              },
+              {
+                "group": "Energy Broadcaster",
+                "pages": [
+                  "ru/api-reference/broadcast/overview",
+                  "ru/api-reference/broadcast/create-slug",
+                  "ru/api-reference/broadcast/list-slugs",
+                  "ru/api-reference/broadcast/get-quota",
+                  "ru/api-reference/broadcast/update-slug",
+                  "ru/api-reference/broadcast/delete-slug"
                 ]
               },
               {
@@ -586,6 +608,17 @@
                 ]
               },
               {
+                "group": "Energy Broadcaster",
+                "pages": [
+                  "zh/api-reference/broadcast/overview",
+                  "zh/api-reference/broadcast/create-slug",
+                  "zh/api-reference/broadcast/list-slugs",
+                  "zh/api-reference/broadcast/get-quota",
+                  "zh/api-reference/broadcast/update-slug",
+                  "zh/api-reference/broadcast/delete-slug"
+                ]
+              },
+              {
                 "group": "账户",
                 "pages": [
                   "zh/api-reference/account/get-balance",
@@ -794,6 +827,17 @@
                   "es/api-reference/transfer-packages/pause",
                   "es/api-reference/transfer-packages/resume",
                   "es/api-reference/transfer-packages/move"
+                ]
+              },
+              {
+                "group": "Energy Broadcaster",
+                "pages": [
+                  "es/api-reference/broadcast/overview",
+                  "es/api-reference/broadcast/create-slug",
+                  "es/api-reference/broadcast/list-slugs",
+                  "es/api-reference/broadcast/get-quota",
+                  "es/api-reference/broadcast/update-slug",
+                  "es/api-reference/broadcast/delete-slug"
                 ]
               },
               {
@@ -1008,6 +1052,17 @@
                 ]
               },
               {
+                "group": "Energy Broadcaster",
+                "pages": [
+                  "tr/api-reference/broadcast/overview",
+                  "tr/api-reference/broadcast/create-slug",
+                  "tr/api-reference/broadcast/list-slugs",
+                  "tr/api-reference/broadcast/get-quota",
+                  "tr/api-reference/broadcast/update-slug",
+                  "tr/api-reference/broadcast/delete-slug"
+                ]
+              },
+              {
                 "group": "Hesap",
                 "pages": [
                   "tr/api-reference/account/get-balance",
@@ -1219,6 +1274,17 @@
                 ]
               },
               {
+                "group": "Energy Broadcaster",
+                "pages": [
+                  "pt/api-reference/broadcast/overview",
+                  "pt/api-reference/broadcast/create-slug",
+                  "pt/api-reference/broadcast/list-slugs",
+                  "pt/api-reference/broadcast/get-quota",
+                  "pt/api-reference/broadcast/update-slug",
+                  "pt/api-reference/broadcast/delete-slug"
+                ]
+              },
+              {
                 "group": "Conta",
                 "pages": [
                   "pt/api-reference/account/get-balance",
@@ -1427,6 +1493,17 @@
                   "hi/api-reference/transfer-packages/pause",
                   "hi/api-reference/transfer-packages/resume",
                   "hi/api-reference/transfer-packages/move"
+                ]
+              },
+              {
+                "group": "Energy Broadcaster",
+                "pages": [
+                  "hi/api-reference/broadcast/overview",
+                  "hi/api-reference/broadcast/create-slug",
+                  "hi/api-reference/broadcast/list-slugs",
+                  "hi/api-reference/broadcast/get-quota",
+                  "hi/api-reference/broadcast/update-slug",
+                  "hi/api-reference/broadcast/delete-slug"
                 ]
               },
               {

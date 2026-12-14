@@ -1,0 +1,63 @@
+---
+title: ब्रॉडकास्ट URL हटाएँ
+api: DELETE /v1/broadcast/slugs/{slug_id}
+description: "Energy Broadcaster URL को स्थायी रूप से हटाएँ"
+---
+
+## ब्रॉडकास्ट URL हटाएँ
+
+broadcaster को स्थायी रूप से हटाता है। उसका URL तुरंत काम करना बंद कर देता है — उसे इस्तेमाल करने वाले वॉलेट अपना नोड खो देते हैं — और वह सूची में नहीं दिखता, न ही आपकी सीमा में गिना जाता है। हटाया गया broadcaster वापस नहीं लाया जा सकता: broadcaster फिर से इस्तेमाल करने के लिए नए URL के साथ नया बनाएँ। `broadcaster` स्कोप आवश्यक है।
+
+अगर URL लीक हो गया है, तो broadcaster हटाएँ और नया बनाएँ। उसे कुछ समय के लिए रोकना हो, तो हटाने के बजाय [ब्रॉडकास्ट URL अपडेट करें](/hi/api-reference/broadcast/update-slug) में `"is_active": false` भेजें।
+
+### पाथ पैरामीटर
+
+<ParamField path="slug_id" type="number" required>
+  broadcaster ID — बनाने या सूची से मिला `id`
+</ParamField>
+
+### रिस्पॉन्स
+
+<ResponseField name="status" type="string">
+  `deactivated`
+</ResponseField>
+
+### उदाहरण
+
+<CodeGroup>
+```bash cURL
+curl -X DELETE https://api.tronrental.com/v1/broadcast/slugs/17 \
+  -H "X-API-Key: your_api_key"
+```
+
+```python Python
+import requests
+
+resp = requests.delete(
+    "https://api.tronrental.com/v1/broadcast/slugs/17",
+    headers={"X-API-Key": "your_api_key"},
+)
+print(resp.json())
+```
+
+```javascript JavaScript
+const resp = await fetch("https://api.tronrental.com/v1/broadcast/slugs/17", {
+  method: "DELETE",
+  headers: { "X-API-Key": "your_api_key" },
+});
+console.log(await resp.json());
+```
+</CodeGroup>
+
+```json Response
+{
+  "status": "deactivated"
+}
+```
+
+### त्रुटियाँ
+
+| स्थिति | कोड | कब |
+|--------|------|------|
+| `403` | `FORBIDDEN` | API कुंजी के पास `broadcaster` स्कोप नहीं है |
+| `404` | `NOT_FOUND` | आपके खाते में इस ID का कोई broadcaster नहीं है, या वह पहले ही हटाया जा चुका है |

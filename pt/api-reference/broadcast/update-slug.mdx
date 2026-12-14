@@ -1,0 +1,118 @@
+---
+title: Atualizar URL de broadcast
+api: PATCH /v1/broadcast/slugs/{slug_id}
+description: "Altere as configurações de um broadcaster, pause ou retome"
+---
+
+## Atualizar URL de broadcast
+
+Altera as configurações de um broadcaster. Envie só os campos que quer alterar; os demais ficam como estão. Exige o escopo `broadcaster`. O que cada configuração faz está explicado em [Energy Broadcaster](/pt/resources/energy-broadcaster).
+
+### Parâmetros de caminho
+
+<ParamField path="slug_id" type="number" required>
+  ID do broadcaster — o `id` de Criar ou Listar
+</ParamField>
+
+### Corpo da requisição
+
+<ParamField body="label" type="string">
+  Novo nome, com as mesmas regras da criação. `null` ou uma string vazia o removem
+</ParamField>
+
+<ParamField body="is_active" type="boolean">
+  `false` pausa o broadcaster: a URL dele para de responder à carteira por completo, inclusive a leitura do saldo, até você enviar `true`. Um broadcaster excluído não pode ser retomado
+</ParamField>
+
+<ParamField body="block_on_insufficient" type="boolean">
+  Quando o seu saldo não cobre a energia: `true` recusa a transação, e o remetente não queima TRX; `false` a transmite sem delegação, e o remetente paga a taxa da rede
+</ParamField>
+
+<ParamField body="delegate_bandwidth" type="boolean">
+  Delegar também bandwidth a um remetente que não tenha o suficiente
+</ParamField>
+
+<ParamField body="calls_enabled" type="boolean">
+  `false` — swaps, transferências de outros tokens e chamadas de contrato são transmitidos sem energia e nada é cobrado. Transferências de USDT, USDC, USDD, A7A5 e TRX não são afetadas
+</ParamField>
+
+<ParamField body="revert_protection" type="boolean">
+  `true` — uma chamada de contrato cuja simulação falha duas vezes não é transmitida: a carteira recebe um erro e nada é cobrado. Raramente uma chamada que teria passado é recusada; veja o guia
+</ParamField>
+
+<ParamField body="allowed_senders" type="string[]">
+  Substitui a lista inteira, até 100 endereços. `[]` volta a permitir qualquer endereço; omitir o campo ou enviar `null` mantém a lista
+</ParamField>
+
+### Resposta
+
+O broadcaster atualizado, com os campos de [Listar URLs de broadcast](/pt/api-reference/broadcast/list-slugs). Para uma chave de API ou um aplicativo conectado, o slug vem oculto.
+
+### Exemplo
+
+<CodeGroup>
+```bash cURL
+curl -X PATCH https://api.tronrental.com/v1/broadcast/slugs/17 \
+  -H "X-API-Key: your_api_key" \
+  -H "Content-Type: application/json" \
+  -d '{"is_active": false}'
+```
+
+```python Python
+import requests
+
+resp = requests.patch(
+    "https://api.tronrental.com/v1/broadcast/slugs/17",
+    headers={"X-API-Key": "your_api_key"},
+    json={"is_active": False},
+)
+print(resp.json())
+```
+
+```javascript JavaScript
+const resp = await fetch("https://api.tronrental.com/v1/broadcast/slugs/17", {
+  method: "PATCH",
+  headers: { "X-API-Key": "your_api_key", "Content-Type": "application/json" },
+  body: JSON.stringify({ is_active: false }),
+});
+console.log(await resp.json());
+```
+</CodeGroup>
+
+```json Response
+{
+  "id": 17,
+  "slug": "••••••••••••••",
+  "node_url": "https://••••••••••••••.tronrental.vip",
+  "label": "Payouts wallet",
+  "is_active": false,
+  "block_on_insufficient": true,
+  "delegate_bandwidth": true,
+  "calls_enabled": true,
+  "revert_protection": false,
+  "allowed_senders": ["TYourSenderAddress12345678901234ab"],
+  "total_delegations": 128,
+  "total_charged_trx": "236.480000",
+  "created_at": "2026-12-14T09:30:00Z",
+  "last_used_at": "2026-12-14T15:02:41Z"
+}
+```
+
+### Erros
+
+| Status | Código | Quando |
+|--------|------|------|
+| `403` | `FORBIDDEN` | A chave de API não tem o escopo `broadcaster` |
+| `404` | `NOT_FOUND` | Não existe broadcaster com este ID na sua conta, ou ele foi excluído |
+| `422` | — | Um campo tem o tipo errado, `label` não segue as regras, ou um item de `allowed_senders` não é um endereço TRON |
+
+```json
+{
+  "detail": {
+    "error": {
+      "code": "NOT_FOUND",
+      "message": "Broadcast slug not found"
+    }
+  }
+}
+```

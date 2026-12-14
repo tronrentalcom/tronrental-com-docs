@@ -1,0 +1,118 @@
+---
+title: Actualizar URL de broadcast
+api: PATCH /v1/broadcast/slugs/{slug_id}
+description: "Cambia los ajustes de un broadcaster, pausa o reanuda"
+---
+
+## Actualizar URL de broadcast
+
+Cambia los ajustes de un broadcaster. Envía solo los campos que quieras cambiar; los demás se quedan como están. Requiere el alcance `broadcaster`. Qué hace cada ajuste se explica en [Energy Broadcaster](/es/resources/energy-broadcaster).
+
+### Parámetros de ruta
+
+<ParamField path="slug_id" type="number" required>
+  ID del broadcaster: el `id` de Crear o Listar
+</ParamField>
+
+### Cuerpo de la solicitud
+
+<ParamField body="label" type="string">
+  Nuevo nombre, con las mismas reglas que al crear. `null` o una cadena vacía lo eliminan
+</ParamField>
+
+<ParamField body="is_active" type="boolean">
+  `false` pausa el broadcaster: su URL deja de responder por completo a la wallet, incluida la lectura del saldo, hasta que envíes `true`. Un broadcaster eliminado no se puede reanudar
+</ParamField>
+
+<ParamField body="block_on_insufficient" type="boolean">
+  Cuando tu saldo no alcanza para la energía: `true` rechaza la transacción, así el remitente no quema TRX; `false` la difunde sin delegación y el remitente paga la comisión de la red
+</ParamField>
+
+<ParamField body="delegate_bandwidth" type="boolean">
+  Delegar también bandwidth a un remitente que no tenga suficiente
+</ParamField>
+
+<ParamField body="calls_enabled" type="boolean">
+  `false`: los swaps, las transferencias de otros tokens y las llamadas a contratos se difunden sin energía y no se cobra nada. Las transferencias de USDT, USDC, USDD, A7A5 y TRX no se ven afectadas
+</ParamField>
+
+<ParamField body="revert_protection" type="boolean">
+  `true`: una llamada a contrato cuya simulación falla dos veces no se difunde; la wallet recibe un error y no se cobra nada. En raras ocasiones se rechaza una llamada que habría funcionado; consulta la guía
+</ParamField>
+
+<ParamField body="allowed_senders" type="string[]">
+  Reemplaza toda la lista, hasta 100 direcciones. `[]` vuelve a permitir cualquier dirección; omitir el campo o enviar `null` mantiene la lista
+</ParamField>
+
+### Respuesta
+
+El broadcaster actualizado, con los campos de [Listar URLs de broadcast](/es/api-reference/broadcast/list-slugs). Para una clave API o una aplicación conectada, el slug aparece oculto.
+
+### Ejemplo
+
+<CodeGroup>
+```bash cURL
+curl -X PATCH https://api.tronrental.com/v1/broadcast/slugs/17 \
+  -H "X-API-Key: your_api_key" \
+  -H "Content-Type: application/json" \
+  -d '{"is_active": false}'
+```
+
+```python Python
+import requests
+
+resp = requests.patch(
+    "https://api.tronrental.com/v1/broadcast/slugs/17",
+    headers={"X-API-Key": "your_api_key"},
+    json={"is_active": False},
+)
+print(resp.json())
+```
+
+```javascript JavaScript
+const resp = await fetch("https://api.tronrental.com/v1/broadcast/slugs/17", {
+  method: "PATCH",
+  headers: { "X-API-Key": "your_api_key", "Content-Type": "application/json" },
+  body: JSON.stringify({ is_active: false }),
+});
+console.log(await resp.json());
+```
+</CodeGroup>
+
+```json Response
+{
+  "id": 17,
+  "slug": "••••••••••••••",
+  "node_url": "https://••••••••••••••.tronrental.vip",
+  "label": "Payouts wallet",
+  "is_active": false,
+  "block_on_insufficient": true,
+  "delegate_bandwidth": true,
+  "calls_enabled": true,
+  "revert_protection": false,
+  "allowed_senders": ["TYourSenderAddress12345678901234ab"],
+  "total_delegations": 128,
+  "total_charged_trx": "236.480000",
+  "created_at": "2026-12-14T09:30:00Z",
+  "last_used_at": "2026-12-14T15:02:41Z"
+}
+```
+
+### Errores
+
+| Estado | Código | Cuándo |
+|--------|--------|--------|
+| `403` | `FORBIDDEN` | La clave API carece del alcance `broadcaster` |
+| `404` | `NOT_FOUND` | No hay ningún broadcaster con este ID en tu cuenta, o fue eliminado |
+| `422` | — | Un campo tiene un tipo incorrecto, `label` no cumple sus reglas o una entrada de `allowed_senders` no es una dirección TRON |
+
+```json
+{
+  "detail": {
+    "error": {
+      "code": "NOT_FOUND",
+      "message": "Broadcast slug not found"
+    }
+  }
+}
+```

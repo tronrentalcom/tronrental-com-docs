@@ -1,0 +1,140 @@
+---
+title: Create Broadcast URL
+api: POST /v1/broadcast/slugs
+description: "Create an Energy Broadcaster URL for a wallet"
+---
+
+## Create Broadcast URL
+
+Creates a broadcaster and returns its secret URL in `node_url`. Set it as the node in the wallet or backend that sends the transactions — see [Energy Broadcaster](/resources/energy-broadcaster). Creating it charges nothing; the transactions that go through it are charged to your balance.
+
+Requires the `broadcaster` scope. [Get Quota](/api-reference/broadcast/get-quota) tells you beforehand whether you can create another one.
+
+<Warning>
+  This response is the only place where an API key or connected app sees the slug in full — save `slug` or `node_url` right away. [List](/api-reference/broadcast/list-slugs) and [Update](/api-reference/broadcast/update-slug) return it masked. Deleting the key that created the broadcaster, regenerating its secret, or disconnecting the app deletes the broadcaster as well.
+</Warning>
+
+### Request body
+
+<ParamField body="label" type="string">
+  Your name for the broadcaster, up to 60 characters: letters, digits, spaces and `- _ . # ( )`. Optional.
+</ParamField>
+
+<ParamField body="delegate_bandwidth" type="boolean" default="true">
+  Also delegate bandwidth to a sender that lacks it. `false` — the sender pays for bandwidth itself, in TRX if it has no free bandwidth.
+</ParamField>
+
+<ParamField body="allowed_senders" type="string[]">
+  Addresses allowed to use the broadcaster, up to 100. Empty — any address can use it. With addresses listed, a transaction from any other address is rejected and nothing is charged. A TRON address in base58 (`T…`) or hex; it is stored in base58, and duplicates are merged.
+</ParamField>
+
+### Headers
+
+<ParamField header="Idempotency-Key" type="string">
+  Optional, up to 64 characters. A retry with the same key and the same body returns the original
+  response instead of creating a second broadcaster. After a successful request, the same key with a different body returns
+  `422 IDEMPOTENCY_KEY_REUSED`. After a refusal, nothing was created and the key is free again: retry with it.
+
+  While the first request with the key is still running, a retry gets
+  `409 IDEMPOTENT_REQUEST_IN_PROGRESS`: wait a few seconds and retry with the same key. If the key
+  cannot be checked, the request is refused with `503 IDEMPOTENCY_UNAVAILABLE` before anything is
+  done: retry with the same key. A key is kept for 24 hours; after that it counts as a new request.
+
+  The key belongs to the account: a retry from another API key or connected app returns the same broadcaster with the slug masked.
+</ParamField>
+
+### Response
+
+The new broadcaster, with the slug in full. The fields are described in [List Broadcast URLs](/api-reference/broadcast/list-slugs).
+
+### Example
+
+<CodeGroup>
+```bash cURL
+curl -X POST https://api.tronrental.com/v1/broadcast/slugs \
+  -H "X-API-Key: your_api_key" \
+  -H "Idempotency-Key: 7d3f6a2e-5b1c-4e8a-9f0d-2c4b6e8a1f3d" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "label": "Payouts wallet",
+    "delegate_bandwidth": true,
+    "allowed_senders": ["TYourSenderAddress12345678901234ab"]
+  }'
+```
+
+```python Python
+import requests
+
+resp = requests.post(
+    "https://api.tronrental.com/v1/broadcast/slugs",
+    headers={
+        "X-API-Key": "your_api_key",
+        "Idempotency-Key": "7d3f6a2e-5b1c-4e8a-9f0d-2c4b6e8a1f3d",
+    },
+    json={
+        "label": "Payouts wallet",
+        "delegate_bandwidth": True,
+        "allowed_senders": ["TYourSenderAddress12345678901234ab"],
+    },
+)
+print(resp.json()["node_url"])
+```
+
+```javascript JavaScript
+const resp = await fetch("https://api.tronrental.com/v1/broadcast/slugs", {
+  method: "POST",
+  headers: {
+    "X-API-Key": "your_api_key",
+    "Idempotency-Key": "7d3f6a2e-5b1c-4e8a-9f0d-2c4b6e8a1f3d",
+    "Content-Type": "application/json",
+  },
+  body: JSON.stringify({
+    label: "Payouts wallet",
+    delegate_bandwidth: true,
+    allowed_senders: ["TYourSenderAddress12345678901234ab"],
+  }),
+});
+console.log((await resp.json()).node_url);
+```
+</CodeGroup>
+
+```json Response
+{
+  "id": 17,
+  "slug": "trk7q2mxv4bnz3",
+  "node_url": "https://trk7q2mxv4bnz3.tronrental.vip",
+  "label": "Payouts wallet",
+  "is_active": true,
+  "block_on_insufficient": true,
+  "delegate_bandwidth": true,
+  "calls_enabled": true,
+  "revert_protection": false,
+  "allowed_senders": ["TYourSenderAddress12345678901234ab"],
+  "total_delegations": 0,
+  "total_charged_trx": "0",
+  "created_at": "2026-12-14T09:30:00Z",
+  "last_used_at": null
+}
+```
+
+### Errors
+
+| Status | Code | When |
+|--------|------|------|
+| `400` | `RELAYER_MIN_BALANCE` | Your account has never created a broadcaster, and its balance is below `min_balance_trx` from [Get Quota](/api-reference/broadcast/get-quota) |
+| `401` | `INVALID_TOKEN` | The API key is unknown or disabled, or it was deleted or regenerated while the request was running |
+| `403` | `FORBIDDEN` | The API key lacks the `broadcaster` scope |
+| `409` | `RELAYER_SLUG_LIMIT_REACHED` | You already hold the maximum number of broadcasters, paused ones included; the number is in `error.limit`. Delete one you no longer use |
+| `422` | — | `label` is longer than 60 characters or has other characters, an `allowed_senders` entry is not a TRON address, or the list has more than 100 entries |
+
+```json
+{
+  "detail": {
+    "error": {
+      "code": "RELAYER_SLUG_LIMIT_REACHED",
+      "message": "You already hold the maximum of 3 relayer nodes. Deactivate one you no longer use to create another.",
+      "limit": 3
+    }
+  }
+}
+```

@@ -1,0 +1,40 @@
+---
+title: Energy Broadcaster Genel Bakış
+description: "Broadcast URL'lerini API üzerinden oluşturun ve yönetin"
+---
+
+## Energy Broadcaster API
+
+Bu uç noktalar [Energy Broadcaster](/tr/resources/energy-broadcaster) URL'lerinizi oluşturur ve yönetir — paneldeki [Broadcast](https://tronrental.com/dashboard/broadcast) sayfasındakilerle aynı broadcaster'lar. Broadcaster'ın ne yaptığı, neleri kapsadığı ve her ayarın ne anlama geldiği o kılavuzda açıklanır.
+
+Her broadcaster'ın gizli bir slug'ı vardır ve URL'si `https://<slug>.tronrental.vip` şeklindedir. URL bir parola gibidir: ona sahip olan herkes bakiyenizi harcar.
+
+| Uç nokta | Ne yapar |
+|---|---|
+| [`POST /v1/broadcast/slugs`](/tr/api-reference/broadcast/create-slug) | Broadcaster oluşturur |
+| [`GET /v1/broadcast/slugs`](/tr/api-reference/broadcast/list-slugs) | Broadcaster'larınızı listeler |
+| [`GET /v1/broadcast/slugs/quota`](/tr/api-reference/broadcast/get-quota) | Kaç tane olduğunu ve bir tane daha oluşturup oluşturamayacağınızı gösterir |
+| [`PATCH /v1/broadcast/slugs/{slug_id}`](/tr/api-reference/broadcast/update-slug) | Ayarları değiştirir, duraklatır veya devam ettirir |
+| [`DELETE /v1/broadcast/slugs/{slug_id}`](/tr/api-reference/broadcast/delete-slug) | Broadcaster'ı kalıcı olarak siler |
+
+### Erişim
+
+Broadcaster oluşturmak, listelemek, değiştirmek veya silmek için bir API anahtarının ya da [bağlı uygulamanın](/tr/agents/overview) `broadcaster` kapsamına sahip olması gerekir; bu kapsam yoksa bu uç noktalar `403 FORBIDDEN` döndürür. Yeni anahtarlar bu kapsamı varsayılan olarak almaz — anahtar için [Dashboard → API](https://tronrental.com/dashboard/api) bölümünden açın. [Kotayı al](/tr/api-reference/broadcast/get-quota) için ek kapsam gerekmez.
+
+Bu uç noktalar her zaman kendi hesabınız üzerinde çalışır: `X-Account-Id` başlığı yok sayılır.
+
+### Anahtar slug'ı bir kez görür
+
+Bir API anahtarı veya bağlı uygulama slug'ı yalnızca kendi oluşturma isteğinin yanıtında görür — `slug` ya da `node_url` değerini o anda kaydedin. Listeleme ve güncelleme yanıtlarında `slug` `••••••••••••••`, `node_url` ise `https://••••••••••••••.tronrental.vip` olarak gizlenmiş gelir. Oluşturma isteğini aynı anahtardan aynı `Idempotency-Key` ile tekrarlamak slug'ı yeniden tam olarak döndürür. Web sitesinde oturum açtığınızda tüm slug'ları görürsünüz.
+
+### Anahtarı silmek broadcaster'larını da siler
+
+Bir API anahtarıyla oluşturulan broadcaster, o anahtar var olduğu sürece yaşar. **Anahtarı silmek veya gizli değerini yeniden oluşturmak, onun oluşturduğu tüm broadcaster'ları siler**: URL'leri anında çalışmayı bırakır ve onları kullanan cüzdanlar düğümlerini kaybeder. Bağlı uygulamalar için de aynısı geçerlidir — uygulamanın bağlantısı kesildiğinde oluşturduğu broadcaster'lar silinir. Bir anahtarı dondurmak broadcaster'larına dokunmaz; web sitesinde oluşturulan broadcaster'lar hiçbir anahtara bağlı değildir.
+
+### Duraklatma veya silme
+
+`"is_active": false` ile [güncelleme](/tr/api-reference/broadcast/update-slug) bir broadcaster'ı duraklatır: URL'si siz yeniden `"is_active": true` gönderene kadar yanıt vermez. [Silme](/tr/api-reference/broadcast/delete-slug) kalıcıdır — silinen bir broadcaster geri yüklenemez.
+
+### Limitler
+
+Bir hesap aynı anda sınırlı sayıda broadcaster tutabilir (duraklatılanlar dahil) ve hesabın ilk broadcaster'ı için asgari bir bakiye gerekir. [Kotayı al](/tr/api-reference/broadcast/get-quota) her iki sayıyı da döndürür.

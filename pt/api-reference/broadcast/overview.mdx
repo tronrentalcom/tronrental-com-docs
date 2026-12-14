@@ -1,0 +1,40 @@
+---
+title: Visão Geral do Energy Broadcaster
+description: "Crie e gerencie URLs de broadcast pela API"
+---
+
+## API do Energy Broadcaster
+
+Estes endpoints criam e gerenciam as suas URLs do [Energy Broadcaster](/pt/resources/energy-broadcaster) — os mesmos broadcasters da página [Broadcast](https://tronrental.com/dashboard/broadcast) do painel. O que o broadcaster faz, o que ele cobre e o que significa cada configuração estão explicados nesse guia.
+
+Cada broadcaster tem um slug secreto, e a URL dele é `https://<slug>.tronrental.vip`. A URL funciona como uma senha: quem a tiver gasta o seu saldo.
+
+| Endpoint | O que faz |
+|---|---|
+| [`POST /v1/broadcast/slugs`](/pt/api-reference/broadcast/create-slug) | Criar um broadcaster |
+| [`GET /v1/broadcast/slugs`](/pt/api-reference/broadcast/list-slugs) | Listar os seus broadcasters |
+| [`GET /v1/broadcast/slugs/quota`](/pt/api-reference/broadcast/get-quota) | Quantos você tem e se pode criar outro |
+| [`PATCH /v1/broadcast/slugs/{slug_id}`](/pt/api-reference/broadcast/update-slug) | Alterar configurações, pausar ou retomar |
+| [`DELETE /v1/broadcast/slugs/{slug_id}`](/pt/api-reference/broadcast/delete-slug) | Excluir um broadcaster definitivamente |
+
+### Acesso
+
+Uma chave de API ou um [aplicativo conectado](/pt/agents/overview) precisa do escopo `broadcaster` para criar, listar, alterar ou excluir broadcasters; sem ele, estes endpoints retornam `403 FORBIDDEN`. Chaves novas não recebem esse escopo por padrão — ative-o para a chave em [Dashboard → API](https://tronrental.com/dashboard/api). [Obter cota](/pt/api-reference/broadcast/get-quota) não precisa de escopo adicional.
+
+Estes endpoints sempre atuam na sua própria conta: o cabeçalho `X-Account-Id` é ignorado.
+
+### Uma chave vê o slug uma única vez
+
+Uma chave de API ou um aplicativo conectado só vê o slug na resposta à sua própria requisição de criação — salve `slug` ou `node_url` nesse momento. Nas respostas de listar e atualizar, `slug` vem oculto como `••••••••••••••` e `node_url` como `https://••••••••••••••.tronrental.vip`. Repetir a criação com a mesma `Idempotency-Key` a partir da mesma chave retorna o slug completo de novo. Com a sessão iniciada no site, você vê todos os slugs.
+
+### Excluir a chave exclui os broadcasters dela
+
+Um broadcaster criado com uma chave de API existe enquanto essa chave existir. **Excluir a chave ou regenerar o segredo dela exclui todos os broadcasters que ela criou**: as URLs deles param de funcionar na hora, e as carteiras que as usam perdem o nó. O mesmo vale para um aplicativo conectado — quando ele é desconectado, os broadcasters que criou são excluídos. Congelar uma chave não afeta os broadcasters dela, e broadcasters criados no site não estão ligados a nenhuma chave.
+
+### Pausar ou excluir
+
+[Atualizar](/pt/api-reference/broadcast/update-slug) com `"is_active": false` pausa um broadcaster: a URL dele para de responder até você enviar `"is_active": true` de novo. [Excluir](/pt/api-reference/broadcast/delete-slug) é definitivo — um broadcaster excluído não pode ser restaurado.
+
+### Limites
+
+Uma conta pode ter um número limitado de broadcasters ao mesmo tempo, incluindo os pausados, e o primeiro broadcaster dela exige um saldo mínimo. [Obter cota](/pt/api-reference/broadcast/get-quota) retorna os dois números.

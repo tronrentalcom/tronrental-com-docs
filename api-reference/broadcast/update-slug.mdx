@@ -1,0 +1,118 @@
+---
+title: Update Broadcast URL
+api: PATCH /v1/broadcast/slugs/{slug_id}
+description: "Change a broadcaster's settings, pause or resume it"
+---
+
+## Update Broadcast URL
+
+Changes the settings of one broadcaster. Send only the fields you want to change; the others stay as they are. Requires the `broadcaster` scope. What each setting does is explained in [Energy Broadcaster](/resources/energy-broadcaster).
+
+### Path parameters
+
+<ParamField path="slug_id" type="number" required>
+  Broadcaster ID — the `id` from Create or List
+</ParamField>
+
+### Request body
+
+<ParamField body="label" type="string">
+  New name, with the same rules as on create. `null` or an empty string removes it
+</ParamField>
+
+<ParamField body="is_active" type="boolean">
+  `false` pauses the broadcaster: its URL stops answering the wallet entirely, balance reads included, until you send `true`. A deleted broadcaster cannot be resumed
+</ParamField>
+
+<ParamField body="block_on_insufficient" type="boolean">
+  When your balance cannot pay for the energy: `true` rejects the transaction, so the sender burns no TRX; `false` broadcasts it without delegation, and the sender pays the network fee
+</ParamField>
+
+<ParamField body="delegate_bandwidth" type="boolean">
+  Also delegate bandwidth to a sender that lacks it
+</ParamField>
+
+<ParamField body="calls_enabled" type="boolean">
+  `false` — swaps, transfers of other tokens and contract calls are broadcast without energy and nothing is charged. Transfers of USDT, USDC, USDD, A7A5 and TRX are not affected
+</ParamField>
+
+<ParamField body="revert_protection" type="boolean">
+  `true` — a contract call whose simulation fails twice is not broadcast: the wallet gets an error and nothing is charged. Rarely, a call that would have gone through is refused; see the guide
+</ParamField>
+
+<ParamField body="allowed_senders" type="string[]">
+  Replaces the whole list, up to 100 addresses. `[]` lets any address use the broadcaster again; leaving the field out or sending `null` keeps the list
+</ParamField>
+
+### Response
+
+The updated broadcaster, with the fields of [List Broadcast URLs](/api-reference/broadcast/list-slugs). For an API key or connected app the slug is masked.
+
+### Example
+
+<CodeGroup>
+```bash cURL
+curl -X PATCH https://api.tronrental.com/v1/broadcast/slugs/17 \
+  -H "X-API-Key: your_api_key" \
+  -H "Content-Type: application/json" \
+  -d '{"is_active": false}'
+```
+
+```python Python
+import requests
+
+resp = requests.patch(
+    "https://api.tronrental.com/v1/broadcast/slugs/17",
+    headers={"X-API-Key": "your_api_key"},
+    json={"is_active": False},
+)
+print(resp.json())
+```
+
+```javascript JavaScript
+const resp = await fetch("https://api.tronrental.com/v1/broadcast/slugs/17", {
+  method: "PATCH",
+  headers: { "X-API-Key": "your_api_key", "Content-Type": "application/json" },
+  body: JSON.stringify({ is_active: false }),
+});
+console.log(await resp.json());
+```
+</CodeGroup>
+
+```json Response
+{
+  "id": 17,
+  "slug": "••••••••••••••",
+  "node_url": "https://••••••••••••••.tronrental.vip",
+  "label": "Payouts wallet",
+  "is_active": false,
+  "block_on_insufficient": true,
+  "delegate_bandwidth": true,
+  "calls_enabled": true,
+  "revert_protection": false,
+  "allowed_senders": ["TYourSenderAddress12345678901234ab"],
+  "total_delegations": 128,
+  "total_charged_trx": "236.480000",
+  "created_at": "2026-12-14T09:30:00Z",
+  "last_used_at": "2026-12-14T15:02:41Z"
+}
+```
+
+### Errors
+
+| Status | Code | When |
+|--------|------|------|
+| `403` | `FORBIDDEN` | The API key lacks the `broadcaster` scope |
+| `404` | `NOT_FOUND` | No broadcaster with this ID on your account, or it was deleted |
+| `422` | — | A field has the wrong type, `label` breaks its rules, or an `allowed_senders` entry is not a TRON address |
+
+```json
+{
+  "detail": {
+    "error": {
+      "code": "NOT_FOUND",
+      "message": "Broadcast slug not found"
+    }
+  }
+}
+```
