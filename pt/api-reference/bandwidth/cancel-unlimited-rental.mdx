@@ -1,0 +1,75 @@
+---
+title: Cancelar aluguel ilimitado
+api: DELETE /v1/bandwidth/unlimited/{rental_id}
+description: "Interromper um aluguel ilimitado de largura de banda"
+---
+
+## Cancelar aluguel ilimitado
+
+Cancela um aluguel: nenhum dia a mais é comprado, e o endereço fica livre para um novo aluguel ou para uma regra de Recarga automática de largura de banda. **O dia já pago não é reembolsado** — a sua largura de banda permanece no endereço até o fim desse dia. Os pedidos anteriores permanecem no seu histórico de pedidos. Exige o escopo `buy_bandwidth`.
+
+Enquanto um dia está sendo comprado (`charging: true` na lista), o cancelamento pode retornar `409 AUTOREFILL_IN_PROGRESS` — repita em um minuto.
+
+### Parâmetros de caminho
+
+<ParamField path="rental_id" type="number" required>
+  ID do aluguel — o `id` retornado por Iniciar ou Listar aluguéis ilimitados
+</ParamField>
+
+### Resposta
+
+<ResponseField name="status" type="string">
+  `ok`
+</ResponseField>
+
+### Exemplo
+
+<CodeGroup>
+```bash cURL
+curl -X DELETE https://api.tronrental.com/v1/bandwidth/unlimited/27 \
+  -H "X-API-Key: your_api_key"
+```
+
+```python Python
+import requests
+
+resp = requests.delete(
+    "https://api.tronrental.com/v1/bandwidth/unlimited/27",
+    headers={"X-API-Key": "your_api_key"},
+)
+print(resp.json())
+```
+
+```javascript JavaScript
+const resp = await fetch("https://api.tronrental.com/v1/bandwidth/unlimited/27", {
+  method: "DELETE",
+  headers: { "X-API-Key": "your_api_key" },
+});
+console.log(await resp.json());
+```
+</CodeGroup>
+
+```json Response
+{
+  "status": "ok"
+}
+```
+
+### Erros
+
+| Status | Código | Quando |
+|--------|------|------|
+| `403` | `FORBIDDEN` | A chave de API não tem o escopo `buy_bandwidth` |
+| `404` | `NOT_FOUND` | Não há aluguel com este ID na sua conta, ou ele já foi cancelado |
+| `409` | `AUTOREFILL_IN_PROGRESS` | Um dia está sendo comprado agora — repita em um minuto |
+
+```json
+{
+  "detail": {
+    "error": {
+      "code": "AUTOREFILL_IN_PROGRESS",
+      "message": "A refill is in progress for this rule; try again in a minute"
+    }
+  }
+}
+```

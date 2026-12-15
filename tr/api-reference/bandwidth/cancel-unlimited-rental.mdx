@@ -1,0 +1,75 @@
+---
+title: Süresiz Kiralamayı İptal Et
+api: DELETE /v1/bandwidth/unlimited/{rental_id}
+description: "Süresiz bant genişliği kiralamasını durdurun"
+---
+
+## Süresiz Kiralamayı İptal Et
+
+Bir kiralamayı iptal eder: artık gün satın alınmaz ve adres yeni bir kiralama veya bant genişliği Otomatik Dolum kuralı için serbest kalır. **Zaten ödenmiş gün iade edilmez** — bant genişliği o günün sonuna kadar adreste kalır. Geçmiş siparişler sipariş geçmişinizde kalır. `buy_bandwidth` kapsamını gerektirir.
+
+Bir gün satın alınırken (listede `charging: true`) iptal `409 AUTOREFILL_IN_PROGRESS` döndürebilir — bir dakika sonra tekrar deneyin.
+
+### Yol parametreleri
+
+<ParamField path="rental_id" type="number" required>
+  Kiralama kimliği — Süresiz Kiralamayı Başlat veya Süresiz Kiralamaları Listele yanıtındaki `id`
+</ParamField>
+
+### Yanıt
+
+<ResponseField name="status" type="string">
+  `ok`
+</ResponseField>
+
+### Örnek
+
+<CodeGroup>
+```bash cURL
+curl -X DELETE https://api.tronrental.com/v1/bandwidth/unlimited/27 \
+  -H "X-API-Key: your_api_key"
+```
+
+```python Python
+import requests
+
+resp = requests.delete(
+    "https://api.tronrental.com/v1/bandwidth/unlimited/27",
+    headers={"X-API-Key": "your_api_key"},
+)
+print(resp.json())
+```
+
+```javascript JavaScript
+const resp = await fetch("https://api.tronrental.com/v1/bandwidth/unlimited/27", {
+  method: "DELETE",
+  headers: { "X-API-Key": "your_api_key" },
+});
+console.log(await resp.json());
+```
+</CodeGroup>
+
+```json Response
+{
+  "status": "ok"
+}
+```
+
+### Hatalar
+
+| Durum | Kod | Ne zaman |
+|--------|------|------|
+| `403` | `FORBIDDEN` | API anahtarında `buy_bandwidth` kapsamı yok |
+| `404` | `NOT_FOUND` | Hesabınızda bu kimliğe sahip kiralama yok veya zaten iptal edilmiş |
+| `409` | `AUTOREFILL_IN_PROGRESS` | Şu anda bir gün satın alınıyor — bir dakika sonra tekrar deneyin |
+
+```json
+{
+  "detail": {
+    "error": {
+      "code": "AUTOREFILL_IN_PROGRESS",
+      "message": "A refill is in progress for this rule; try again in a minute"
+    }
+  }
+}
+```

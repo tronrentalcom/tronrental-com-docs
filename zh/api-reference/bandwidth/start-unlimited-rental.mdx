@@ -1,0 +1,152 @@
+---
+title: 开始无限期租赁
+api: POST /v1/bandwidth/unlimited
+description: "为地址持续保持带宽，无结束日期，按天付费"
+---
+
+## 开始无限期租赁
+
+为一个地址开始无限期带宽租赁。我们每天为其购买一天的 `volume` 带宽（按您账户的价格下一笔常规 `1d` 订单）并从您的余额中扣费，直到您[取消租赁](/zh/api-reference/bandwidth/cancel-unlimited-rental)，或余额无法支付下一天为止。取消时已付费的天数不予退还。需要 `buy_bandwidth` 权限。
+
+该请求只创建租赁——第一天由我们的下一次检查购买，通常在一分钟之内。之后的每一天会在已付费的一天结束前约 10 分钟购买，因此地址的带宽不会出现空档。
+
+<Info>
+每一天都是一笔普通订单：它会出现在您的订单历史中，并发送 `source` 为 `autorefill` 的 [`order.updated`](/zh/api-reference/webhooks/overview) webhook。如果该地址在链上尚不存在，第一天的订单也会将其激活；激活费用在当天价格之外另行收取。
+</Info>
+
+### 请求头
+
+<ParamField header="Idempotency-Key" type="string">
+  可选，最多 64 个字符。使用同一个键和相同的请求体在 24 小时内重试，会返回第一次的响应，而不会开始第二个租赁。同一个键配合不同的请求体会返回 `422 IDEMPOTENCY_KEY_REUSED`。请求被拒绝后，例如 `402 INSUFFICIENT_BALANCE`，该键可再次使用。
+</ParamField>
+
+### 请求体
+
+<ParamField body="target_address" type="string" required>
+  需要持续供给的 TRON 地址（T... 格式，34 个字符）。不接受合约地址。
+</ParamField>
+
+<ParamField body="volume" type="number" required>
+  每天为该地址保持的带宽。范围 1 至 100,000。
+</ParamField>
+
+<ParamField body="label" type="string">
+  您为租赁起的名称，最多 100 个字符。可选。
+</ParamField>
+
+### 响应
+
+新建的租赁——与[列出无限期租赁](/zh/api-reference/bandwidth/list-unlimited-rentals)中的对象相同。刚创建时 `charges_count` 为 0，`next_charge_at` 约为当前时间。
+
+### 计费方式
+
+- **价格。** `price_per_day_trx` 是按当前价格计算的、您账户一天的完整价格，含固定手续费。每一天按当时的价格扣费。
+- **余额用尽。** 当余额无法支付下一天时，租赁会以 `status: "stopped_insufficient_balance"` 停止；已付费的带宽会保留到该天结束。一旦充值使余额达到一天的价格，租赁会自动继续。
+- **失败。** 失败的一天会像任何失败订单一样退款，并在几分钟后重试。连续 5 天失败后，租赁变为 `paused`，`stopped_reason` 给出原因；暂停的租赁不会自动继续——请取消它并重新开始一个。
+- **一个地址，一种供给。** 在您的账户中，一个地址可以有带宽[自动补充规则](/zh/api-reference/auto-refill/create-bandwidth-rule)或无限期租赁，二者只能有其一。
+- **开始时**，您的余额必须足以支付第一天。新账户在首次充值 10 TRX 或以上之前，余额中还需要至少有 10 TRX。
+
+### 示例
+
+<CodeGroup>
+```bash cURL
+curl -X POST https://api.tronrental.com/v1/bandwidth/unlimited \
+  -H "X-API-Key: your_api_key" \
+  -H "Content-Type: application/json" \
+  -H "Idempotency-Key: 6f1c2e0a-rental-payouts" \
+  -d '{
+    "target_address": "TYourRecipientAddress1234567890abc",
+    "volume": 350,
+    "label": "Payouts"
+  }'
+```
+
+```python Python
+import requests
+
+resp = requests.post(
+    "https://api.tronrental.com/v1/bandwidth/unlimited",
+    headers={"X-API-Key": "your_api_key", "Idempotency-Key": "6f1c2e0a-rental-payouts"},
+    json={
+        "target_address": "TYourRecipientAddress1234567890abc",
+        "volume": 350,
+        "label": "Payouts",
+    },
+)
+print(resp.json())
+```
+
+```javascript JavaScript
+const resp = await fetch("https://api.tronrental.com/v1/bandwidth/unlimited", {
+  method: "POST",
+  headers: {
+    "X-API-Key": "your_api_key",
+    "Content-Type": "application/json",
+    "Idempotency-Key": "6f1c2e0a-rental-payouts",
+  },
+  body: JSON.stringify({
+    target_address: "TYourRecipientAddress1234567890abc",
+    volume: 350,
+    label: "Payouts",
+  }),
+});
+console.log(await resp.json());
+```
+</CodeGroup>
+
+```json Response
+{
+  "id": 27,
+  "target_address": "TYourRecipientAddress1234567890abc",
+  "label": "Payouts",
+  "volume": 350,
+  "status": "active",
+  "stopped_reason": null,
+  "next_charge_at": "2026-12-15T09:10:41.802980Z",
+  "charging": false,
+  "charges_count": 0,
+  "total_spent_trx": "0.000000",
+  "last_charge_at": null,
+  "created_at": "2026-12-15T09:10:41.802980Z",
+  "price_per_day_trx": "0.4205"
+}
+```
+
+### 错误
+
+| 状态 | 代码 | 触发条件 |
+|--------|------|------|
+| `400` | `INVALID_ADDRESS` | `target_address` 不是有效的 TRON 地址 |
+| `400` | `CONTRACT_ADDRESS_NOT_SUPPORTED` | `target_address` 是智能合约 |
+| `402` | `INSUFFICIENT_BALANCE` | 您的余额不足以支付第一天（或者，对新账户而言，低于 10 TRX）；`error.required_trx` 和 `error.available_trx` 给出具体数值 |
+| `403` | `FORBIDDEN` | API 密钥缺少 `buy_bandwidth` 权限 |
+| `409` | `AUTOREFILL_ADDRESS_TAKEN` | 您的账户已有该地址的带宽自动补充规则或无限期租赁 |
+| `409` | `IDEMPOTENT_REQUEST_IN_PROGRESS` | 带此 `Idempotency-Key` 的第一个请求仍在处理——请等待几秒，并使用同一个键重试 |
+| `422` | `IDEMPOTENCY_KEY_REUSED` | 该 `Idempotency-Key` 已用于请求体不同的请求 |
+| `422` | — | 缺少字段或字段超出范围 |
+| `429` | `RATE_LIMIT_EXCEEDED` | 一分钟内的创建请求超过 10 次，与[创建带宽规则](/zh/api-reference/auto-refill/create-bandwidth-rule)合并计算 |
+| `503` | `AUTOREFILL_DISABLED` | 无限期租赁暂时关闭；未创建任何内容——请稍后重试 |
+
+```json
+{
+  "detail": {
+    "error": {
+      "code": "INSUFFICIENT_BALANCE",
+      "message": "Insufficient balance. Required: 0.4205 TRX, available: 0.100000 TRX",
+      "required_trx": "0.4205",
+      "available_trx": "0.100000"
+    }
+  }
+}
+```
+
+```json
+{
+  "detail": {
+    "error": {
+      "code": "AUTOREFILL_ADDRESS_TAKEN",
+      "message": "Auto-refill for this address already exists"
+    }
+  }
+}
+```

@@ -1,0 +1,107 @@
+---
+title: Listar aluguéis ilimitados
+api: GET /v1/bandwidth/unlimited
+description: "Todos os aluguéis ilimitados de largura de banda da sua conta"
+---
+
+## Listar aluguéis ilimitados
+
+Retorna todos os aluguéis ilimitados de largura de banda da sua conta, dos mais antigos para os mais recentes. Aluguéis cancelados não são incluídos. Exige o escopo `view`.
+
+As regras de Recarga automática não estão nesta lista, e os aluguéis não estão em [Listar regras de largura de banda](/pt/api-reference/auto-refill/list-bandwidth-rules).
+
+### Resposta
+
+<ResponseField name="rentals" type="array">
+  Os seus aluguéis ilimitados.
+
+  <Expandable title="objeto de aluguel">
+    <ResponseField name="id" type="number">
+      ID do aluguel — use-o no caminho de cancelamento
+    </ResponseField>
+    <ResponseField name="target_address" type="string">
+      Endereço que recebe a largura de banda
+    </ResponseField>
+    <ResponseField name="label" type="string | null">
+      O nome que você deu ao aluguel, ou `null`
+    </ResponseField>
+    <ResponseField name="volume" type="number">
+      Largura de banda comprada para o endereço a cada dia
+    </ResponseField>
+    <ResponseField name="status" type="string">
+      `active`; `stopped_insufficient_balance` — o saldo não cobriu um dia, o aluguel continua por conta própria após um depósito; `paused` — 5 dias seguidos falharam, cancele-o e inicie um novo
+    </ResponseField>
+    <ResponseField name="stopped_reason" type="string | null">
+      Por que o aluguel parou ou foi pausado: `insufficient_balance`, `order_failed`, `activation_failed` ou `invalid_params`. `null` quando não há motivo.
+    </ResponseField>
+    <ResponseField name="next_charge_at" type="string | null">
+      Quando o próximo dia será comprado (ISO 8601, UTC). `null` enquanto um dia está sendo comprado ou quando o aluguel não está `active`.
+    </ResponseField>
+    <ResponseField name="charging" type="boolean">
+      `true` enquanto um dia está sendo comprado
+    </ResponseField>
+    <ResponseField name="charges_count" type="number">
+      Dias comprados até agora
+    </ResponseField>
+    <ResponseField name="total_spent_trx" type="string">
+      Total cobrado por este aluguel, em TRX
+    </ResponseField>
+    <ResponseField name="last_charge_at" type="string | null">
+      Quando o último dia foi comprado, ou `null`
+    </ResponseField>
+    <ResponseField name="created_at" type="string">
+      Quando o aluguel foi iniciado
+    </ResponseField>
+    <ResponseField name="price_per_day_trx" type="string | null">
+      Preço total de um dia para a sua conta aos preços atuais, com a taxa fixa incluída. A ativação do endereço, quando necessária, é cobrada além disso. `null` se o preço estiver temporariamente indisponível.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+### Exemplo
+
+<CodeGroup>
+```bash cURL
+curl https://api.tronrental.com/v1/bandwidth/unlimited \
+  -H "X-API-Key: your_api_key"
+```
+
+```python Python
+import requests
+
+resp = requests.get(
+    "https://api.tronrental.com/v1/bandwidth/unlimited",
+    headers={"X-API-Key": "your_api_key"},
+)
+print(resp.json())
+```
+
+```javascript JavaScript
+const resp = await fetch("https://api.tronrental.com/v1/bandwidth/unlimited", {
+  headers: { "X-API-Key": "your_api_key" },
+});
+console.log(await resp.json());
+```
+</CodeGroup>
+
+```json Response
+{
+  "rentals": [
+    {
+      "id": 27,
+      "target_address": "TYourRecipientAddress1234567890abc",
+      "label": "Payouts",
+      "volume": 350,
+      "status": "active",
+      "stopped_reason": null,
+      "next_charge_at": "2026-12-16T09:00:41.854537Z",
+      "charging": false,
+      "charges_count": 1,
+      "total_spent_trx": "0.420500",
+      "last_charge_at": "2026-12-15T09:10:41.854537Z",
+      "created_at": "2026-12-15T09:10:41.802980Z",
+      "price_per_day_trx": "0.4205"
+    }
+  ]
+}
+```

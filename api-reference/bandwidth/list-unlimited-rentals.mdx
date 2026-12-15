@@ -1,0 +1,107 @@
+---
+title: List Unlimited Rentals
+api: GET /v1/bandwidth/unlimited
+description: "All unlimited bandwidth rentals on your account"
+---
+
+## List Unlimited Rentals
+
+Returns every unlimited bandwidth rental on your account, oldest first. Cancelled rentals are not included. Requires the `view` scope.
+
+Auto Refill rules are not in this list, and rentals are not in [List Bandwidth Rules](/api-reference/auto-refill/list-bandwidth-rules).
+
+### Response
+
+<ResponseField name="rentals" type="array">
+  Your unlimited rentals.
+
+  <Expandable title="rental object">
+    <ResponseField name="id" type="number">
+      Rental ID — use it in the cancel path
+    </ResponseField>
+    <ResponseField name="target_address" type="string">
+      Address that receives the bandwidth
+    </ResponseField>
+    <ResponseField name="label" type="string | null">
+      Your name for the rental, or `null`
+    </ResponseField>
+    <ResponseField name="volume" type="number">
+      Bandwidth bought for the address each day
+    </ResponseField>
+    <ResponseField name="status" type="string">
+      `active`; `stopped_insufficient_balance` — the balance did not cover a day, the rental continues on its own after a deposit; `paused` — 5 days in a row failed, cancel it and start a new one
+    </ResponseField>
+    <ResponseField name="stopped_reason" type="string | null">
+      Why the rental stopped or was paused: `insufficient_balance`, `order_failed`, `activation_failed` or `invalid_params`. `null` when there is none.
+    </ResponseField>
+    <ResponseField name="next_charge_at" type="string | null">
+      When the next day is bought (ISO 8601, UTC). `null` while a day is being bought or when the rental is not `active`.
+    </ResponseField>
+    <ResponseField name="charging" type="boolean">
+      `true` while a day is being bought
+    </ResponseField>
+    <ResponseField name="charges_count" type="number">
+      Days bought so far
+    </ResponseField>
+    <ResponseField name="total_spent_trx" type="string">
+      Total charged for this rental, in TRX
+    </ResponseField>
+    <ResponseField name="last_charge_at" type="string | null">
+      When the last day was bought, or `null`
+    </ResponseField>
+    <ResponseField name="created_at" type="string">
+      When the rental was started
+    </ResponseField>
+    <ResponseField name="price_per_day_trx" type="string | null">
+      Full price of one day for your account at current prices, fixed fee included. Address activation, when needed, is charged on top. `null` if the price is temporarily unavailable.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+### Example
+
+<CodeGroup>
+```bash cURL
+curl https://api.tronrental.com/v1/bandwidth/unlimited \
+  -H "X-API-Key: your_api_key"
+```
+
+```python Python
+import requests
+
+resp = requests.get(
+    "https://api.tronrental.com/v1/bandwidth/unlimited",
+    headers={"X-API-Key": "your_api_key"},
+)
+print(resp.json())
+```
+
+```javascript JavaScript
+const resp = await fetch("https://api.tronrental.com/v1/bandwidth/unlimited", {
+  headers: { "X-API-Key": "your_api_key" },
+});
+console.log(await resp.json());
+```
+</CodeGroup>
+
+```json Response
+{
+  "rentals": [
+    {
+      "id": 27,
+      "target_address": "TYourRecipientAddress1234567890abc",
+      "label": "Payouts",
+      "volume": 350,
+      "status": "active",
+      "stopped_reason": null,
+      "next_charge_at": "2026-12-16T09:00:41.854537Z",
+      "charging": false,
+      "charges_count": 1,
+      "total_spent_trx": "0.420500",
+      "last_charge_at": "2026-12-15T09:10:41.854537Z",
+      "created_at": "2026-12-15T09:10:41.802980Z",
+      "price_per_day_trx": "0.4205"
+    }
+  ]
+}
+```

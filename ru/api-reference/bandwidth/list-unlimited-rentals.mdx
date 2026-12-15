@@ -1,0 +1,107 @@
+---
+title: Список бессрочных аренд bandwidth
+api: GET /v1/bandwidth/unlimited
+description: "Все бессрочные аренды bandwidth в вашем аккаунте"
+---
+
+## Список бессрочных аренд bandwidth
+
+Возвращает все бессрочные аренды bandwidth в вашем аккаунте, начиная со старых. Отменённые аренды в список не входят. Нужен скоуп `view`.
+
+Правил автопополнения в этом списке нет, а аренд нет в [Списке правил для bandwidth](/ru/api-reference/auto-refill/list-bandwidth-rules).
+
+### Ответ
+
+<ResponseField name="rentals" type="array">
+  Ваши бессрочные аренды.
+
+  <Expandable title="объект аренды">
+    <ResponseField name="id" type="number">
+      ID аренды — используйте его в пути отмены
+    </ResponseField>
+    <ResponseField name="target_address" type="string">
+      Адрес, который получает bandwidth
+    </ResponseField>
+    <ResponseField name="label" type="string | null">
+      Ваше название аренды или `null`
+    </ResponseField>
+    <ResponseField name="volume" type="number">
+      Сколько bandwidth покупается для адреса каждые сутки
+    </ResponseField>
+    <ResponseField name="status" type="string">
+      `active`; `stopped_insufficient_balance` — баланса не хватило на сутки, после депозита аренда продолжится сама; `paused` — 5 суток подряд не удались, отмените аренду и запустите новую
+    </ResponseField>
+    <ResponseField name="stopped_reason" type="string | null">
+      Почему аренда остановлена или приостановлена: `insufficient_balance`, `order_failed`, `activation_failed` или `invalid_params`. `null`, если причины нет.
+    </ResponseField>
+    <ResponseField name="next_charge_at" type="string | null">
+      Когда будут куплены следующие сутки (ISO 8601, UTC). `null`, пока сутки покупаются или если аренда не `active`.
+    </ResponseField>
+    <ResponseField name="charging" type="boolean">
+      `true`, пока покупаются сутки
+    </ResponseField>
+    <ResponseField name="charges_count" type="number">
+      Сколько суток куплено на данный момент
+    </ResponseField>
+    <ResponseField name="total_spent_trx" type="string">
+      Сколько всего списано по этой аренде, в TRX
+    </ResponseField>
+    <ResponseField name="last_charge_at" type="string | null">
+      Когда были куплены последние сутки, или `null`
+    </ResponseField>
+    <ResponseField name="created_at" type="string">
+      Когда аренда была запущена
+    </ResponseField>
+    <ResponseField name="price_per_day_trx" type="string | null">
+      Полная цена одних суток для вашего аккаунта по текущим ценам, с учётом фиксированной комиссии. Активация адреса, если нужна, списывается сверху. `null`, если цена временно недоступна.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+### Пример
+
+<CodeGroup>
+```bash cURL
+curl https://api.tronrental.com/v1/bandwidth/unlimited \
+  -H "X-API-Key: your_api_key"
+```
+
+```python Python
+import requests
+
+resp = requests.get(
+    "https://api.tronrental.com/v1/bandwidth/unlimited",
+    headers={"X-API-Key": "your_api_key"},
+)
+print(resp.json())
+```
+
+```javascript JavaScript
+const resp = await fetch("https://api.tronrental.com/v1/bandwidth/unlimited", {
+  headers: { "X-API-Key": "your_api_key" },
+});
+console.log(await resp.json());
+```
+</CodeGroup>
+
+```json Response
+{
+  "rentals": [
+    {
+      "id": 27,
+      "target_address": "TYourRecipientAddress1234567890abc",
+      "label": "Payouts",
+      "volume": 350,
+      "status": "active",
+      "stopped_reason": null,
+      "next_charge_at": "2026-12-16T09:00:41.854537Z",
+      "charging": false,
+      "charges_count": 1,
+      "total_spent_trx": "0.420500",
+      "last_charge_at": "2026-12-15T09:10:41.854537Z",
+      "created_at": "2026-12-15T09:10:41.802980Z",
+      "price_per_day_trx": "0.4205"
+    }
+  ]
+}
+```

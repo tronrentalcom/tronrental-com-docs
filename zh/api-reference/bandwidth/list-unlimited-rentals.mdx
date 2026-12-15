@@ -1,0 +1,107 @@
+---
+title: 列出无限期租赁
+api: GET /v1/bandwidth/unlimited
+description: "您账户中的全部无限期带宽租赁"
+---
+
+## 列出无限期租赁
+
+返回您账户中的全部无限期带宽租赁，最早创建的在前。不包含已取消的租赁。需要 `view` 权限。
+
+自动补充规则不在此列表中，租赁也不在[列出带宽规则](/zh/api-reference/auto-refill/list-bandwidth-rules)中。
+
+### 响应
+
+<ResponseField name="rentals" type="array">
+  您的无限期租赁。
+
+  <Expandable title="租赁对象">
+    <ResponseField name="id" type="number">
+      租赁 ID——在取消路径中使用
+    </ResponseField>
+    <ResponseField name="target_address" type="string">
+      接收带宽的地址
+    </ResponseField>
+    <ResponseField name="label" type="string | null">
+      您为租赁起的名称，或 `null`
+    </ResponseField>
+    <ResponseField name="volume" type="number">
+      每天为该地址购买的带宽
+    </ResponseField>
+    <ResponseField name="status" type="string">
+      `active`；`stopped_insufficient_balance`——余额不足以支付一天，充值后租赁会自动继续；`paused`——连续 5 天失败，请取消并重新开始一个
+    </ResponseField>
+    <ResponseField name="stopped_reason" type="string | null">
+      租赁被停止或暂停的原因：`insufficient_balance`、`order_failed`、`activation_failed` 或 `invalid_params`。没有原因时为 `null`。
+    </ResponseField>
+    <ResponseField name="next_charge_at" type="string | null">
+      下一天购买的时间（ISO 8601，UTC）。正在购买某一天时，或租赁不是 `active` 时为 `null`。
+    </ResponseField>
+    <ResponseField name="charging" type="boolean">
+      正在购买某一天时为 `true`
+    </ResponseField>
+    <ResponseField name="charges_count" type="number">
+      迄今已购买的天数
+    </ResponseField>
+    <ResponseField name="total_spent_trx" type="string">
+      此租赁累计扣费，以 TRX 计
+    </ResponseField>
+    <ResponseField name="last_charge_at" type="string | null">
+      最近一天的购买时间，或 `null`
+    </ResponseField>
+    <ResponseField name="created_at" type="string">
+      租赁开始的时间
+    </ResponseField>
+    <ResponseField name="price_per_day_trx" type="string | null">
+      按当前价格计算的、您账户一天的完整价格，含固定手续费。需要激活地址时，激活费用另行收取。价格暂时不可用时为 `null`。
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+### 示例
+
+<CodeGroup>
+```bash cURL
+curl https://api.tronrental.com/v1/bandwidth/unlimited \
+  -H "X-API-Key: your_api_key"
+```
+
+```python Python
+import requests
+
+resp = requests.get(
+    "https://api.tronrental.com/v1/bandwidth/unlimited",
+    headers={"X-API-Key": "your_api_key"},
+)
+print(resp.json())
+```
+
+```javascript JavaScript
+const resp = await fetch("https://api.tronrental.com/v1/bandwidth/unlimited", {
+  headers: { "X-API-Key": "your_api_key" },
+});
+console.log(await resp.json());
+```
+</CodeGroup>
+
+```json Response
+{
+  "rentals": [
+    {
+      "id": 27,
+      "target_address": "TYourRecipientAddress1234567890abc",
+      "label": "Payouts",
+      "volume": 350,
+      "status": "active",
+      "stopped_reason": null,
+      "next_charge_at": "2026-12-16T09:00:41.854537Z",
+      "charging": false,
+      "charges_count": 1,
+      "total_spent_trx": "0.420500",
+      "last_charge_at": "2026-12-15T09:10:41.854537Z",
+      "created_at": "2026-12-15T09:10:41.802980Z",
+      "price_per_day_trx": "0.4205"
+    }
+  ]
+}
+```

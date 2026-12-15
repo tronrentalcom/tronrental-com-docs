@@ -45,6 +45,7 @@ la bloquean por completo durante treinta, con `Retry-After: 1800`. Las cuentas d
 | `POST /api/v1/account/withdrawal` | 5 s tras un retiro creado con `Idempotency-Key`, 60 s tras uno sin él | cuenta |
 | `POST /api/v1/energy/auto-refill` | 10 solicitudes/minuto | cuenta |
 | `POST /api/v1/bandwidth/auto-refill` | 10 solicitudes/minuto | cuenta |
+| `POST /api/v1/bandwidth/unlimited` | 10 solicitudes/minuto, compartidas con `POST /api/v1/bandwidth/auto-refill` | cuenta |
 | `POST /api/v1/bandwidth/auto` | 20 solicitudes/minuto | cuenta |
 | `PATCH /api/v1/bandwidth/auto/{sub_id}` | 20 solicitudes/minuto | cuenta |
 | `POST /api/v1/bandwidth/auto/contracts` | 10 contratos nuevos/hora | cuenta |

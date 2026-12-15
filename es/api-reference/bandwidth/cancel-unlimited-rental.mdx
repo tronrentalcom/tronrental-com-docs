@@ -1,0 +1,75 @@
+---
+title: Cancelar alquiler ilimitado
+api: DELETE /v1/bandwidth/unlimited/{rental_id}
+description: "Detén un alquiler ilimitado de ancho de banda"
+---
+
+## Cancelar alquiler ilimitado
+
+Cancela un alquiler: no se compran más días, y la dirección queda libre para un nuevo alquiler o una regla de Recarga automática de ancho de banda. **El día ya pagado no se reembolsa** — su ancho de banda permanece en la dirección hasta que ese día termine. Las órdenes anteriores permanecen en tu historial de órdenes. Requiere el alcance `buy_bandwidth`.
+
+Mientras se está comprando un día (`charging: true` en la lista), la cancelación puede devolver `409 AUTOREFILL_IN_PROGRESS` — reintenta en un minuto.
+
+### Parámetros de ruta
+
+<ParamField path="rental_id" type="number" required>
+  ID del alquiler — el `id` que devuelven Iniciar o Listar alquileres ilimitados
+</ParamField>
+
+### Respuesta
+
+<ResponseField name="status" type="string">
+  `ok`
+</ResponseField>
+
+### Ejemplo
+
+<CodeGroup>
+```bash cURL
+curl -X DELETE https://api.tronrental.com/v1/bandwidth/unlimited/27 \
+  -H "X-API-Key: your_api_key"
+```
+
+```python Python
+import requests
+
+resp = requests.delete(
+    "https://api.tronrental.com/v1/bandwidth/unlimited/27",
+    headers={"X-API-Key": "your_api_key"},
+)
+print(resp.json())
+```
+
+```javascript JavaScript
+const resp = await fetch("https://api.tronrental.com/v1/bandwidth/unlimited/27", {
+  method: "DELETE",
+  headers: { "X-API-Key": "your_api_key" },
+});
+console.log(await resp.json());
+```
+</CodeGroup>
+
+```json Response
+{
+  "status": "ok"
+}
+```
+
+### Errores
+
+| Estado | Código | Cuándo |
+|--------|------|------|
+| `403` | `FORBIDDEN` | La clave de API no tiene el alcance `buy_bandwidth` |
+| `404` | `NOT_FOUND` | No hay ningún alquiler con este ID en tu cuenta, o ya está cancelado |
+| `409` | `AUTOREFILL_IN_PROGRESS` | Se está comprando un día ahora mismo — reintenta en un minuto |
+
+```json
+{
+  "detail": {
+    "error": {
+      "code": "AUTOREFILL_IN_PROGRESS",
+      "message": "A refill is in progress for this rule; try again in a minute"
+    }
+  }
+}
+```
