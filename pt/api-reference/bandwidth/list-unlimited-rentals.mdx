@@ -29,7 +29,7 @@ As regras de Recarga automática não estão nesta lista, e os aluguéis não es
       Largura de banda comprada para o endereço a cada dia
     </ResponseField>
     <ResponseField name="status" type="string">
-      `active`; `stopped_insufficient_balance` — o saldo não cobriu um dia, o aluguel continua por conta própria após um depósito; `paused` — 5 dias seguidos falharam, cancele-o e inicie um novo
+      `active`; `stopped_insufficient_balance` — o saldo não cobriu um dia, o aluguel continua por conta própria após um depósito; `paused` — parado por você ou 5 dias seguidos falharam; [retome-o](/pt/api-reference/bandwidth/update-unlimited-rental) com `status: active`
     </ResponseField>
     <ResponseField name="stopped_reason" type="string | null">
       Por que o aluguel parou ou foi pausado: `insufficient_balance`, `order_failed`, `activation_failed` ou `invalid_params`. `null` quando não há motivo.

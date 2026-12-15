@@ -85,6 +85,7 @@
                 "pages": [
                   "api-reference/bandwidth/start-unlimited-rental",
                   "api-reference/bandwidth/list-unlimited-rentals",
+                  "api-reference/bandwidth/update-unlimited-rental",
                   "api-reference/bandwidth/cancel-unlimited-rental"
                 ]
               },
@@ -308,6 +309,7 @@
                 "pages": [
                   "ru/api-reference/bandwidth/start-unlimited-rental",
                   "ru/api-reference/bandwidth/list-unlimited-rentals",
+                  "ru/api-reference/bandwidth/update-unlimited-rental",
                   "ru/api-reference/bandwidth/cancel-unlimited-rental"
                 ]
               },
@@ -530,6 +532,7 @@
                 "pages": [
                   "zh/api-reference/bandwidth/start-unlimited-rental",
                   "zh/api-reference/bandwidth/list-unlimited-rentals",
+                  "zh/api-reference/bandwidth/update-unlimited-rental",
                   "zh/api-reference/bandwidth/cancel-unlimited-rental"
                 ]
               },
@@ -752,6 +755,7 @@
                 "pages": [
                   "es/api-reference/bandwidth/start-unlimited-rental",
                   "es/api-reference/bandwidth/list-unlimited-rentals",
+                  "es/api-reference/bandwidth/update-unlimited-rental",
                   "es/api-reference/bandwidth/cancel-unlimited-rental"
                 ]
               },
@@ -974,6 +978,7 @@
                 "pages": [
                   "tr/api-reference/bandwidth/start-unlimited-rental",
                   "tr/api-reference/bandwidth/list-unlimited-rentals",
+                  "tr/api-reference/bandwidth/update-unlimited-rental",
                   "tr/api-reference/bandwidth/cancel-unlimited-rental"
                 ]
               },
@@ -1196,6 +1201,7 @@
                 "pages": [
                   "pt/api-reference/bandwidth/start-unlimited-rental",
                   "pt/api-reference/bandwidth/list-unlimited-rentals",
+                  "pt/api-reference/bandwidth/update-unlimited-rental",
                   "pt/api-reference/bandwidth/cancel-unlimited-rental"
                 ]
               },
@@ -1418,6 +1424,7 @@
                 "pages": [
                   "hi/api-reference/bandwidth/start-unlimited-rental",
                   "hi/api-reference/bandwidth/list-unlimited-rentals",
+                  "hi/api-reference/bandwidth/update-unlimited-rental",
                   "hi/api-reference/bandwidth/cancel-unlimited-rental"
                 ]
               },

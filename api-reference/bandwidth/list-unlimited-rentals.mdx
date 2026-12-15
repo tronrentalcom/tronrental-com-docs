@@ -29,7 +29,7 @@ Auto Refill rules are not in this list, and rentals are not in [List Bandwidth R
       Bandwidth bought for the address each day
     </ResponseField>
     <ResponseField name="status" type="string">
-      `active`; `stopped_insufficient_balance` — the balance did not cover a day, the rental continues on its own after a deposit; `paused` — 5 days in a row failed, cancel it and start a new one
+      `active`; `stopped_insufficient_balance` — the balance did not cover a day, the rental continues on its own after a deposit; `paused` — stopped by you, or 5 days in a row failed; [resume it](/api-reference/bandwidth/update-unlimited-rental) with `status: active`
     </ResponseField>
     <ResponseField name="stopped_reason" type="string | null">
       Why the rental stopped or was paused: `insufficient_balance`, `order_failed`, `activation_failed` or `invalid_params`. `null` when there is none.

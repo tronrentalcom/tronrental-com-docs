@@ -29,7 +29,7 @@ description: "आपके खाते के सभी असीमित ब�
       एड्रेस के लिए हर दिन खरीदी जाने वाली बैंडविड्थ
     </ResponseField>
     <ResponseField name="status" type="string">
-      `active`; `stopped_insufficient_balance` — बैलेंस एक दिन के लिए पर्याप्त नहीं था, जमा के बाद किराया अपने आप जारी हो जाता है; `paused` — लगातार 5 दिन विफल रहे, इसे रद्द करें और नया शुरू करें
+      `active`; `stopped_insufficient_balance` — बैलेंस एक दिन के लिए पर्याप्त नहीं था, जमा के बाद किराया अपने आप जारी हो जाता है; `paused` — आपने रोका या लगातार 5 दिन विफल रहे; `status: active` से इसे [फिर शुरू करें](/hi/api-reference/bandwidth/update-unlimited-rental)
     </ResponseField>
     <ResponseField name="stopped_reason" type="string | null">
       किराया क्यों रुका या रोका गया: `insufficient_balance`, `order_failed`, `activation_failed` या `invalid_params`। कोई कारण न होने पर `null`।

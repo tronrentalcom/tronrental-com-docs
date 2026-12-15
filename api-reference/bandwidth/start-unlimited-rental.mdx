@@ -42,7 +42,7 @@ The new rental — the same object as in [List Unlimited Rentals](/api-reference
 
 - **Price.** `price_per_day_trx` is the full price of one day for your account at current prices, fixed fee included. Each day is charged at the price of that moment.
 - **Balance runs out.** When your balance can't cover the next day, the rental stops with `status: "stopped_insufficient_balance"`; bandwidth already paid for stays until its day ends. Once a deposit brings the balance up to the price of one day, the rental continues on its own.
-- **Failures.** A failed day is refunded like any failed order and retried a few minutes later. After 5 failed days in a row the rental is `paused` and `stopped_reason` gives the reason; a paused rental does not continue by itself — cancel it and start a new one.
+- **Failures.** A failed day is refunded like any failed order and retried a few minutes later. After 5 failed days in a row the rental is `paused` and `stopped_reason` gives the reason; a paused rental does not continue by itself — [resume it](/api-reference/bandwidth/update-unlimited-rental) once the cause is fixed.
 - **One address, one supply.** An address can have either a bandwidth [Auto Refill rule](/api-reference/auto-refill/create-bandwidth-rule) or an unlimited rental on your account, not both.
 - **To start**, your balance must cover the first day. A new account also needs at least 10 TRX on its balance until its first deposit of 10 TRX or more.
 

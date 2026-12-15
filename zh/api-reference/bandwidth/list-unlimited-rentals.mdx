@@ -29,7 +29,7 @@ description: "您账户中的全部无限期带宽租赁"
       每天为该地址购买的带宽
     </ResponseField>
     <ResponseField name="status" type="string">
-      `active`；`stopped_insufficient_balance`——余额不足以支付一天，充值后租赁会自动继续；`paused`——连续 5 天失败，请取消并重新开始一个
+      `active`；`stopped_insufficient_balance`——余额不足以支付一天，充值后租赁会自动继续；`paused`——由您停止，或连续 5 天失败；用 `status: active` [恢复](/zh/api-reference/bandwidth/update-unlimited-rental)
     </ResponseField>
     <ResponseField name="stopped_reason" type="string | null">
       租赁被停止或暂停的原因：`insufficient_balance`、`order_failed`、`activation_failed` 或 `invalid_params`。没有原因时为 `null`。

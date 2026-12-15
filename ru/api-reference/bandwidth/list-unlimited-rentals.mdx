@@ -29,7 +29,7 @@ description: "Все бессрочные аренды bandwidth в вашем �
       Сколько bandwidth покупается для адреса каждые сутки
     </ResponseField>
     <ResponseField name="status" type="string">
-      `active`; `stopped_insufficient_balance` — баланса не хватило на сутки, после депозита аренда продолжится сама; `paused` — 5 суток подряд не удались, отмените аренду и запустите новую
+      `active`; `stopped_insufficient_balance` — баланса не хватило на сутки, после депозита аренда продолжится сама; `paused` — остановлена вами или 5 суток подряд не удались; [возобновите её](/ru/api-reference/bandwidth/update-unlimited-rental) с `status: active`
     </ResponseField>
     <ResponseField name="stopped_reason" type="string | null">
       Почему аренда остановлена или приостановлена: `insufficient_balance`, `order_failed`, `activation_failed` или `invalid_params`. `null`, если причины нет.

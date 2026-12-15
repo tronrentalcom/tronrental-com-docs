@@ -29,7 +29,7 @@ Otomatik Dolum kuralları bu listede yer almaz ve kiralamalar [Bant Genişliği 
       Adres için her gün satın alınan bant genişliği
     </ResponseField>
     <ResponseField name="status" type="string">
-      `active`; `stopped_insufficient_balance` — bakiye bir günü karşılamadı, kiralama depozitodan sonra kendiliğinden devam eder; `paused` — üst üste 5 gün başarısız oldu, onu iptal edip yenisini başlatın
+      `active`; `stopped_insufficient_balance` — bakiye bir günü karşılamadı, kiralama depozitodan sonra kendiliğinden devam eder; `paused` — sizin tarafınızdan durduruldu veya üst üste 5 gün başarısız oldu; `status: active` ile [sürdürün](/tr/api-reference/bandwidth/update-unlimited-rental)
     </ResponseField>
     <ResponseField name="stopped_reason" type="string | null">
       Kiralamanın neden durduğu veya duraklatıldığı: `insufficient_balance`, `order_failed`, `activation_failed` veya `invalid_params`. Neden yoksa `null`.

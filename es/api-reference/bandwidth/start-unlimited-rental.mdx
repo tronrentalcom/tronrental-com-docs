@@ -42,7 +42,7 @@ El nuevo alquiler — el mismo objeto que en [Listar alquileres ilimitados](/es/
 
 - **Precio.** `price_per_day_trx` es el precio completo de un día para tu cuenta a los precios actuales, comisión fija incluida. Cada día se cobra al precio de ese momento.
 - **Se acaba el saldo.** Cuando tu saldo no alcanza para el día siguiente, el alquiler se detiene con `status: "stopped_insufficient_balance"`; el ancho de banda ya pagado permanece hasta que termine su día. Cuando un depósito lleva el saldo al precio de un día, el alquiler continúa por sí solo.
-- **Fallos.** Un día fallido se reembolsa como cualquier orden fallida y se reintenta unos minutos después. Tras 5 días fallidos seguidos el alquiler pasa a `paused` y `stopped_reason` indica el motivo; un alquiler en pausa no continúa por sí solo — cancélalo e inicia uno nuevo.
+- **Fallos.** Un día fallido se reembolsa como cualquier orden fallida y se reintenta unos minutos después. Tras 5 días fallidos seguidos el alquiler pasa a `paused` y `stopped_reason` indica el motivo; un alquiler en pausa no continúa por sí solo — [reanúdalo](/es/api-reference/bandwidth/update-unlimited-rental) cuando hayas resuelto la causa.
 - **Una dirección, un abastecimiento.** Una dirección puede tener en tu cuenta una [regla de Recarga automática](/es/api-reference/auto-refill/create-bandwidth-rule) de ancho de banda o un alquiler ilimitado, pero no ambos.
 - **Para empezar**, tu saldo debe cubrir el primer día. Una cuenta nueva también necesita al menos 10 TRX en su saldo hasta su primer depósito de 10 TRX o más.
 

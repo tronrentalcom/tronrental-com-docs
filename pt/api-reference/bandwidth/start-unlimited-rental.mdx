@@ -42,7 +42,7 @@ O novo aluguel — o mesmo objeto de [Listar aluguéis ilimitados](/pt/api-refer
 
 - **Preço.** `price_per_day_trx` é o preço total de um dia para a sua conta aos preços atuais, com a taxa fixa incluída. Cada dia é cobrado ao preço daquele momento.
 - **Saldo acabou.** Quando o seu saldo não cobre o dia seguinte, o aluguel para com `status: "stopped_insufficient_balance"`; a largura de banda já paga permanece até o fim do seu dia. Quando um depósito leva o saldo até o preço de um dia, o aluguel continua por conta própria.
-- **Falhas.** Um dia que falha é reembolsado como qualquer pedido com falha e repetido alguns minutos depois. Após 5 dias com falha seguidos, o aluguel fica `paused` e `stopped_reason` informa o motivo; um aluguel pausado não continua sozinho — cancele-o e inicie um novo.
+- **Falhas.** Um dia que falha é reembolsado como qualquer pedido com falha e repetido alguns minutos depois. Após 5 dias com falha seguidos, o aluguel fica `paused` e `stopped_reason` informa o motivo; um aluguel pausado não continua sozinho — [retome-o](/pt/api-reference/bandwidth/update-unlimited-rental) quando a causa estiver resolvida.
 - **Um endereço, um abastecimento.** Um endereço pode ter na sua conta uma [regra de Recarga automática](/pt/api-reference/auto-refill/create-bandwidth-rule) de largura de banda ou um aluguel ilimitado, não os dois.
 - **Para começar**, o seu saldo precisa cobrir o primeiro dia. Uma conta nova também precisa de pelo menos 10 TRX no saldo até o seu primeiro depósito de 10 TRX ou mais.
 

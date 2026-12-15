@@ -42,7 +42,7 @@ Yeni kiralama — [Süresiz Kiralamaları Listele](/tr/api-reference/bandwidth/l
 
 - **Fiyat.** `price_per_day_trx`, hesabınız için bir günün güncel fiyatlarla tam fiyatıdır; sabit komisyon dahildir. Her gün, o andaki fiyattan ücretlendirilir.
 - **Bakiye biterse.** Bakiyeniz bir sonraki günü karşılayamadığında kiralama `status: "stopped_insufficient_balance"` ile durur; zaten ödenmiş bant genişliği o günün sonuna kadar adreste kalır. Bir depozito bakiyeyi bir günün fiyatına ulaştırdığında kiralama kendiliğinden devam eder.
-- **Hatalar.** Başarısız bir gün, her başarısız sipariş gibi iade edilir ve birkaç dakika sonra yeniden denenir. Üst üste 5 başarısız günün ardından kiralama `paused` olur ve `stopped_reason` nedenini gösterir; duraklatılmış kiralama kendiliğinden devam etmez — onu iptal edip yenisini başlatın.
+- **Hatalar.** Başarısız bir gün, her başarısız sipariş gibi iade edilir ve birkaç dakika sonra yeniden denenir. Üst üste 5 başarısız günün ardından kiralama `paused` olur ve `stopped_reason` nedenini gösterir; duraklatılmış kiralama kendiliğinden devam etmez — neden giderildiğinde onu [sürdürün](/tr/api-reference/bandwidth/update-unlimited-rental).
 - **Bir adres, bir kaynak sağlama.** Hesabınızda bir adres için ya bant genişliği [Otomatik Dolum kuralı](/tr/api-reference/auto-refill/create-bandwidth-rule) ya da süresiz kiralama olabilir; ikisi birden olamaz.
 - **Başlatmak için** bakiyeniz ilk günü karşılamalıdır. Yeni bir hesabın ayrıca, 10 TRX veya daha yüksek ilk depozitosuna kadar bakiyesinde en az 10 TRX olmalıdır.
 
