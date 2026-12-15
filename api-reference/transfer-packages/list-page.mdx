@@ -8,6 +8,10 @@ description: "One page of your transfer packages — the main list or the archiv
 
 Returns one page of your transfer packages: the main list, or the archive with `archived=true`. Packages that are not closed — active, paused, awaiting payment or activation — come first, then the newest. This is the list the dashboard shows; [List Packages](/api-reference/transfer-packages/list) still returns every package at once.
 
+<Note>
+  An API key created by a team member cannot call this endpoint: the request is refused with `403 AGENT_ROUTE_CLOSED`. Use the dashboard or an API key of the account owner.
+</Note>
+
 ### Query parameters
 
 <ParamField query="archived" type="boolean" default="false">

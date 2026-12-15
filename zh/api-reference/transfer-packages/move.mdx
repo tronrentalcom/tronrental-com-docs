@@ -20,6 +20,10 @@ description: "把您的转账套餐迁移到新的 TRON 地址"
   **该调用约 15 秒或更久后返回**——请把客户端超时设为 60 秒。系统会先停止向旧地址供应，并统计已从该地址发出的转账。响应之后从旧地址发出的转账将得不到能量。请等到响应后再切换钱包。
 </Warning>
 
+<Note>
+  团队成员创建的 API 密钥不能调用此接口：请求会被拒绝，返回 `403 AGENT_ROUTE_CLOSED`。请使用控制台或账户所有者的 API 密钥。
+</Note>
+
 ### 请求体
 
 <ParamField body="address" type="string" required>

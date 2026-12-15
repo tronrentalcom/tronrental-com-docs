@@ -10,6 +10,10 @@ Move para o arquivo os pacotes **encerrados** da sua conta no endereço: o paine
 
 Nada mais muda: os pacotes, seu histórico e cobranças ficam como estão, e [Listar Pacotes](/pt/api-reference/transfer-packages/list) continua retornando-os, com `archived_at`. Um pacote comprado depois no endereço fica na lista principal. Traga a carteira de volta com [Restaurar Carteira](/pt/api-reference/transfer-packages/restore).
 
+<Note>
+  Uma chave de API criada por um membro da equipe não pode chamar este endpoint: a solicitação é recusada com `403 AGENT_ROUTE_CLOSED`. Use o painel ou uma chave de API do dono da conta.
+</Note>
+
 ### Corpo da requisição
 
 <ParamField body="address" type="string" required>

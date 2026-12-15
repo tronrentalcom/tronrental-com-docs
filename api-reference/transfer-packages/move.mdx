@@ -20,6 +20,10 @@ If packages of your account already work on the new address, the moved transfers
   **The call answers in about 15 seconds or more** — set your client timeout to 60 seconds. Delivery to the old address is stopped first, and transfers already sent from it are counted. A transfer from the old address after the response gets no energy. Wait for the response before you switch the wallet.
 </Warning>
 
+<Note>
+  An API key created by a team member cannot call this endpoint: the request is refused with `403 AGENT_ROUTE_CLOSED`. Use the dashboard or an API key of the account owner.
+</Note>
+
 ### Request body
 
 <ParamField body="address" type="string" required>

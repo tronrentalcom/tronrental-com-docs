@@ -10,6 +10,10 @@ Moves your account's **closed** packages on the address into the archive: the da
 
 Nothing else changes: the packages, their history and charges stay as they are, and [List Packages](/api-reference/transfer-packages/list) still returns them, with `archived_at` set. A package you buy later on the address is in the main list. Bring the wallet back with [Restore Wallet](/api-reference/transfer-packages/restore).
 
+<Note>
+  An API key created by a team member cannot call this endpoint: the request is refused with `403 AGENT_ROUTE_CLOSED`. Use the dashboard or an API key of the account owner.
+</Note>
+
 ### Request body
 
 <ParamField body="address" type="string" required>

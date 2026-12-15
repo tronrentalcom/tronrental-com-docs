@@ -8,6 +8,10 @@ description: "Paketlerinizin bir adresine kendi adınızı verin"
 
 Paketlerinizin bir adresine kendi adınızı verir — örneğin *Ana cüzdan* — böylece liste adresin kime ait olduğunu gösterir. Ad pakete değil adrese aittir: adresteki her paket, sonradan satın aldıklarınız dahil, onu `label` içinde döndürür. Bir adresin tek adı olur; yenisi eskisinin yerini alır.
 
+<Note>
+  Bir ekip üyesinin oluşturduğu API anahtarı bu uç noktayı çağıramaz: istek `403 AGENT_ROUTE_CLOSED` ile reddedilir. Paneli veya hesap sahibinin API anahtarını kullanın.
+</Note>
+
 ### İstek gövdesi
 
 <ParamField body="address" type="string" required>

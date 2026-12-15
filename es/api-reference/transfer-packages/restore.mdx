@@ -8,6 +8,10 @@ description: "Devolver los paquetes archivados de una dirección a la lista prin
 
 Devuelve a la lista principal los paquetes archivados de tu cuenta en la dirección. Los paquetes en sí no cambian.
 
+<Note>
+  Una clave API creada por un miembro del equipo no puede llamar a este endpoint: la solicitud se rechaza con `403 AGENT_ROUTE_CLOSED`. Usa el panel o una clave API del propietario de la cuenta.
+</Note>
+
 ### Cuerpo de la solicitud
 
 <ParamField body="address" type="string" required>

@@ -83,7 +83,7 @@ Via REST, o mesmo código chega no [formato de erro padrão](/pt/errors).
 | `AGENT_SPEND_CAP` | `409` | A chamada não cabe no limite diário da conexão. `cap_trx`, `remaining_trx` e `required_trx` mostram em quanto. Peça ao usuário para aumentar o limite em Aplicativos conectados, ou aguarde |
 | `MAX_PRICE_REQUIRED` | `422` | Uma compra de um app conectado sem `max_price_trx`. Cote primeiro e envie o `total_trx` da cotação |
 | `AGENT_SPEND_UNBOUNDED` | `403` | Esta ação ainda não está aberta para apps conectados. Use o painel ou uma chave de API |
-| `AGENT_ROUTE_CLOSED` | `403` | A rota não está no [catálogo de ferramentas](/pt/agents/reference/tools), então um app conectado não pode chamá-la via REST |
+| `AGENT_ROUTE_CLOSED` | `403` | A rota não está no [catálogo de ferramentas](/pt/agents/reference/tools), então um app conectado não pode chamá-la via REST. O mesmo vale para uma chave de API criada por um membro da equipe: ela só alcança as rotas do catálogo |
 | `API_KEY_DEPOSIT_REQUIRED` | `403` | As compras exigem recargas de 100 TRX no total. `required_trx` e `missing_trx` mostram quanto falta. Mostre o endereço de depósito e depois conecte de novo |
 | `OAUTH_UNCAPPED_OWNER_ONLY` | `403` | Um membro da equipe tentou remover o limite diário. Só o dono da conta pode |
 | `OAUTH_GRANT_LIMIT_REACHED` | `409` | A conta já tem o número máximo de apps conectados (`limit`). Desconecte um primeiro |

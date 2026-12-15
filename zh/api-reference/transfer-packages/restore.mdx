@@ -8,6 +8,10 @@ description: "将某个地址的归档套餐移回主列表"
 
 将您的账户在该地址上的归档套餐移回主列表。套餐本身不变。
 
+<Note>
+  团队成员创建的 API 密钥不能调用此接口：请求会被拒绝，返回 `403 AGENT_ROUTE_CLOSED`。请使用控制台或账户所有者的 API 密钥。
+</Note>
+
 ### 请求体
 
 <ParamField body="address" type="string" required>

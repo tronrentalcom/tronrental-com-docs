@@ -20,6 +20,10 @@ Hesabınızın paketleri yeni adreste zaten çalışıyorsa taşınan transferle
   **Çağrı yaklaşık 15 saniye veya daha uzun sürede yanıt verir** — istemcinizin zaman aşımını 60 saniye olarak ayarlayın. Önce eski adrese teslimat durdurulur ve ondan önceden gönderilmiş transferler sayılır. Yanıttan sonra eski adresten yapılan bir transfer enerji almaz. Cüzdanı değiştirmeden önce yanıtı bekleyin.
 </Warning>
 
+<Note>
+  Bir ekip üyesinin oluşturduğu API anahtarı bu uç noktayı çağıramaz: istek `403 AGENT_ROUTE_CLOSED` ile reddedilir. Paneli veya hesap sahibinin API anahtarını kullanın.
+</Note>
+
 ### İstek gövdesi
 
 <ParamField body="address" type="string" required>

@@ -83,7 +83,7 @@ description: "max_price_trx、幂等键、每日消费上限以及已连接的�
 | `AGENT_SPEND_CAP` | `409` | 调用超出连接的每日上限。`cap_trx`、`remaining_trx` 和 `required_trx` 说明差多少。请用户在 已连接的应用 中提高上限，或等待 |
 | `MAX_PRICE_REQUIRED` | `422` | 已连接的应用购买时未传 `max_price_trx`。先报价，再传入报价的 `total_trx` |
 | `AGENT_SPEND_UNBOUNDED` | `403` | 此操作尚未对已连接的应用开放。请使用控制台或 API 密钥 |
-| `AGENT_ROUTE_CLOSED` | `403` | 该路由不在[工具目录](/zh/agents/reference/tools)中，因此已连接的应用不能通过 REST 调用它 |
+| `AGENT_ROUTE_CLOSED` | `403` | 该路由不在[工具目录](/zh/agents/reference/tools)中，因此已连接的应用不能通过 REST 调用它。团队成员创建的 API 密钥同样如此：它只能访问目录中的路由 |
 | `API_KEY_DEPOSIT_REQUIRED` | `403` | 购买要求累计充值 100 TRX。`required_trx` 和 `missing_trx` 说明还差多少。展示充值地址，然后重新连接 |
 | `OAUTH_UNCAPPED_OWNER_ONLY` | `403` | 团队成员试图取消每日上限。只有账户所有者可以 |
 | `OAUTH_GRANT_LIMIT_REACHED` | `409` | 账户的已连接应用数已达上限（`limit`）。请先断开一个 |

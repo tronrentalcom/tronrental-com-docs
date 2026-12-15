@@ -8,6 +8,10 @@ description: "您的转账套餐的一页 — 主列表或归档"
 
 返回您的转账套餐的一页：主列表，或在 `archived=true` 时返回归档。未结束的套餐（生效中、已暂停、等待付款或激活）排在最前，其后按最新排序。控制台显示的就是这个列表；[套餐列表](/zh/api-reference/transfer-packages/list) 仍一次返回全部套餐。
 
+<Note>
+  团队成员创建的 API 密钥不能调用此接口：请求会被拒绝，返回 `403 AGENT_ROUTE_CLOSED`。请使用控制台或账户所有者的 API 密钥。
+</Note>
+
 ### 查询参数
 
 <ParamField query="archived" type="boolean" default="false">

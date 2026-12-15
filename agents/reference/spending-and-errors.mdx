@@ -83,7 +83,7 @@ Over REST the same code comes in the [standard error format](/errors).
 | `AGENT_SPEND_CAP` | `409` | The call does not fit the connection's daily cap. `cap_trx`, `remaining_trx` and `required_trx` say by how much. Ask the user to raise the cap in Connected apps, or wait |
 | `MAX_PRICE_REQUIRED` | `422` | A purchase by a connected app without `max_price_trx`. Quote first and pass the quote's `total_trx` |
 | `AGENT_SPEND_UNBOUNDED` | `403` | This action is not open to connected apps yet. Use the dashboard or an API key |
-| `AGENT_ROUTE_CLOSED` | `403` | The route is not in the [tools catalog](/agents/reference/tools), so a connected app cannot call it over REST |
+| `AGENT_ROUTE_CLOSED` | `403` | The route is not in the [tools catalog](/agents/reference/tools), so a connected app cannot call it over REST. The same holds for an API key created by a team member: it reaches only the catalog's routes |
 | `API_KEY_DEPOSIT_REQUIRED` | `403` | Purchases need top-ups of 100 TRX in total. `required_trx` and `missing_trx` say how much is left. Show the deposit address, then connect again |
 | `OAUTH_UNCAPPED_OWNER_ONLY` | `403` | A team member tried to remove the daily cap. Only the account owner can |
 | `OAUTH_GRANT_LIMIT_REACHED` | `409` | The account already has the maximum number of connected apps (`limit`). Disconnect one first |

@@ -8,6 +8,10 @@ description: "Transfer paketlerinizin bir sayfası — ana liste veya arşiv"
 
 Transfer paketlerinizin bir sayfasını döndürür: ana listeyi veya `archived=true` ile arşivi. Önce kapanmamış paketler — aktif, duraklatılmış, ödeme veya etkinleştirme bekleyen — sonra en yeniler gelir. Panelin gösterdiği liste budur; [Paketleri Listele](/tr/api-reference/transfer-packages/list) tüm paketleri yine tek seferde döndürür.
 
+<Note>
+  Bir ekip üyesinin oluşturduğu API anahtarı bu uç noktayı çağıramaz: istek `403 AGENT_ROUTE_CLOSED` ile reddedilir. Paneli veya hesap sahibinin API anahtarını kullanın.
+</Note>
+
 ### Sorgu parametreleri
 
 <ParamField query="archived" type="boolean" default="false">

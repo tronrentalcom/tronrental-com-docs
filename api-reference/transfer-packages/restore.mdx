@@ -8,6 +8,10 @@ description: "Bring the archived packages of an address back to the main list"
 
 Brings your account's archived packages on the address back to the main list. The packages themselves do not change.
 
+<Note>
+  An API key created by a team member cannot call this endpoint: the request is refused with `403 AGENT_ROUTE_CLOSED`. Use the dashboard or an API key of the account owner.
+</Note>
+
 ### Request body
 
 <ParamField body="address" type="string" required>

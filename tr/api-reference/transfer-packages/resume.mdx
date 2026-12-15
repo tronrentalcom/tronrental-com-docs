@@ -8,6 +8,10 @@ description: "Bir adresteki duraklatılmış transfer paketlerinizi devam ettiri
 
 **Hesabınızın adresteki tüm duraklatılmış paketlerini** devam ettirir. Adresten yapılan transferler yeniden enerji alır ve sayılır; BW Garantisi de, bu seçeneğe sahip paketler için geri gelir.
 
+<Note>
+  Bir ekip üyesinin oluşturduğu API anahtarı bu uç noktayı çağıramaz: istek `403 AGENT_ROUTE_CLOSED` ile reddedilir. Paneli veya hesap sahibinin API anahtarını kullanın.
+</Note>
+
 ### Devam ettirmede ne düşülür
 
 Bir adres, paketlerinin aktif olduğu her 24 saat için bir transfer öder; bu transfer, hâlâ transferi kalan en eski paketten düşülür (bkz. [Transfer Paketleri Genel Bakış](/tr/api-reference/transfer-packages/overview)). Ödenmiş 24 saat, paketler duraklatılmışken de işlemeye devam eder — duraklatma bu sayacı durdurmaz.

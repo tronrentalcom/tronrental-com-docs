@@ -10,6 +10,10 @@ description: "将某个地址已结束的套餐移入归档"
 
 其他一切不变：套餐、其历史和扣费保持原样，[套餐列表](/zh/api-reference/transfer-packages/list) 仍会返回它们，并带有 `archived_at`。以后在该地址购买的套餐位于主列表。用[恢复钱包](/zh/api-reference/transfer-packages/restore)把钱包移回。
 
+<Note>
+  团队成员创建的 API 密钥不能调用此接口：请求会被拒绝，返回 `403 AGENT_ROUTE_CLOSED`。请使用控制台或账户所有者的 API 密钥。
+</Note>
+
 ### 请求体
 
 <ParamField body="address" type="string" required>

@@ -83,7 +83,7 @@ REST üzerinden aynı kod [standart hata biçiminde](/tr/errors) gelir.
 | `AGENT_SPEND_CAP` | `409` | Çağrı bağlantının günlük limitine sığmıyor. `cap_trx`, `remaining_trx` ve `required_trx` ne kadar aşıldığını gösterir. Kullanıcıdan Bağlı uygulamalar'te limiti yükseltmesini isteyin veya bekleyin |
 | `MAX_PRICE_REQUIRED` | `422` | Bağlı bir uygulamanın `max_price_trx` olmadan yaptığı satın alma. Önce teklif alın ve teklifin `total_trx` değerini gönderin |
 | `AGENT_SPEND_UNBOUNDED` | `403` | Bu işlem henüz bağlı uygulamalara açık değil. Paneli veya bir API anahtarını kullanın |
-| `AGENT_ROUTE_CLOSED` | `403` | Rota [araç kataloğunda](/tr/agents/reference/tools) değil, bu yüzden bağlı bir uygulama onu REST üzerinden çağıramaz |
+| `AGENT_ROUTE_CLOSED` | `403` | Rota [araç kataloğunda](/tr/agents/reference/tools) değil, bu yüzden bağlı bir uygulama onu REST üzerinden çağıramaz. Aynısı bir ekip üyesinin oluşturduğu API anahtarı için de geçerlidir: yalnızca katalogdaki rotalara erişir |
 | `API_KEY_DEPOSIT_REQUIRED` | `403` | Satın almalar toplam 100 TRX yükleme gerektirir. `required_trx` ve `missing_trx` ne kadar kaldığını gösterir. Yatırma adresini gösterin, ardından yeniden bağlanın |
 | `OAUTH_UNCAPPED_OWNER_ONLY` | `403` | Bir ekip üyesi günlük limiti kaldırmaya çalıştı. Bunu yalnızca hesap sahibi yapabilir |
 | `OAUTH_GRANT_LIMIT_REACHED` | `409` | Hesapta zaten azami sayıda bağlı uygulama var (`limit`). Önce birinin bağlantısını kesin |

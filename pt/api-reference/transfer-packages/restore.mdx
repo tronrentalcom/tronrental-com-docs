@@ -8,6 +8,10 @@ description: "Trazer os pacotes arquivados de um endereço de volta à lista pri
 
 Traz de volta à lista principal os pacotes arquivados da sua conta no endereço. Os pacotes em si não mudam.
 
+<Note>
+  Uma chave de API criada por um membro da equipe não pode chamar este endpoint: a solicitação é recusada com `403 AGENT_ROUTE_CLOSED`. Use o painel ou uma chave de API do dono da conta.
+</Note>
+
 ### Corpo da requisição
 
 <ParamField body="address" type="string" required>
