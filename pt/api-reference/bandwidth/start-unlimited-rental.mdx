@@ -1,0 +1,152 @@
+---
+title: Iniciar aluguel ilimitado
+api: POST /v1/bandwidth/unlimited
+description: "Mantenha a largura de banda em um endereço sem data de término, paga dia a dia"
+---
+
+## Iniciar aluguel ilimitado
+
+Inicia um aluguel ilimitado de largura de banda para um endereço. Todos os dias compramos `volume` de largura de banda por um dia (um pedido `1d` comum ao preço da sua conta) e cobramos do seu saldo, até você [cancelar o aluguel](/pt/api-reference/bandwidth/cancel-unlimited-rental) ou o seu saldo não cobrir o dia seguinte. Os dias pagos não são reembolsados ao cancelar. Exige o escopo `buy_bandwidth`.
+
+A requisição apenas cria o aluguel — o primeiro dia é comprado na nossa próxima verificação, normalmente em até um minuto. Cada dia seguinte é comprado cerca de 10 minutos antes do fim do dia pago, para que o endereço mantenha a largura de banda sem interrupção.
+
+<Info>
+Cada dia é um pedido comum: aparece no seu histórico de pedidos e envia webhooks [`order.updated`](/pt/api-reference/webhooks/overview) com `source` `autorefill`. Se o endereço ainda não existe na blockchain, o pedido do primeiro dia também o ativa; a ativação é cobrada além do preço do dia.
+</Info>
+
+### Cabeçalhos
+
+<ParamField header="Idempotency-Key" type="string">
+  Opcional, até 64 caracteres. Uma repetição com a mesma chave e o mesmo corpo em até 24 horas retorna a primeira resposta em vez de iniciar um segundo aluguel. A mesma chave com outro corpo retorna `422 IDEMPOTENCY_KEY_REUSED`. Depois de uma recusa, como `402 INSUFFICIENT_BALANCE`, a chave fica livre de novo.
+</ParamField>
+
+### Corpo da requisição
+
+<ParamField body="target_address" type="string" required>
+  Endereço TRON a manter abastecido (formato T..., 34 caracteres). Endereços de contrato são recusados.
+</ParamField>
+
+<ParamField body="volume" type="number" required>
+  Largura de banda a manter no endereço a cada dia. De 1 a 100.000.
+</ParamField>
+
+<ParamField body="label" type="string">
+  Um nome próprio para o aluguel, até 100 caracteres. Opcional.
+</ParamField>
+
+### Resposta
+
+O novo aluguel — o mesmo objeto de [Listar aluguéis ilimitados](/pt/api-reference/bandwidth/list-unlimited-rentals). Logo após a criação, `charges_count` é 0 e `next_charge_at` é aproximadamente o momento atual.
+
+### Como funciona a cobrança
+
+- **Preço.** `price_per_day_trx` é o preço total de um dia para a sua conta aos preços atuais, com a taxa fixa incluída. Cada dia é cobrado ao preço daquele momento.
+- **Saldo acabou.** Quando o seu saldo não cobre o dia seguinte, o aluguel para com `status: "stopped_insufficient_balance"`; a largura de banda já paga permanece até o fim do seu dia. Quando um depósito leva o saldo até o preço de um dia, o aluguel continua por conta própria.
+- **Falhas.** Um dia que falha é reembolsado como qualquer pedido com falha e repetido alguns minutos depois. Após 5 dias com falha seguidos, o aluguel fica `paused` e `stopped_reason` informa o motivo; um aluguel pausado não continua sozinho — [retome-o](/pt/api-reference/bandwidth/update-unlimited-rental) quando a causa estiver resolvida.
+- **Um endereço, um abastecimento.** Um endereço pode ter na sua conta uma [regra de Recarga automática](/pt/api-reference/auto-refill/create-bandwidth-rule) de largura de banda ou um aluguel ilimitado, não os dois.
+- **Para começar**, o seu saldo precisa cobrir o primeiro dia. Uma conta nova também precisa de pelo menos 10 TRX no saldo até o seu primeiro depósito de 10 TRX ou mais.
+
+### Exemplo
+
+<CodeGroup>
+```bash cURL
+curl -X POST https://api.tronrental.com/v1/bandwidth/unlimited \
+  -H "X-API-Key: your_api_key" \
+  -H "Content-Type: application/json" \
+  -H "Idempotency-Key: 6f1c2e0a-rental-payouts" \
+  -d '{
+    "target_address": "TYourRecipientAddress1234567890abc",
+    "volume": 350,
+    "label": "Payouts"
+  }'
+```
+
+```python Python
+import requests
+
+resp = requests.post(
+    "https://api.tronrental.com/v1/bandwidth/unlimited",
+    headers={"X-API-Key": "your_api_key", "Idempotency-Key": "6f1c2e0a-rental-payouts"},
+    json={
+        "target_address": "TYourRecipientAddress1234567890abc",
+        "volume": 350,
+        "label": "Payouts",
+    },
+)
+print(resp.json())
+```
+
+```javascript JavaScript
+const resp = await fetch("https://api.tronrental.com/v1/bandwidth/unlimited", {
+  method: "POST",
+  headers: {
+    "X-API-Key": "your_api_key",
+    "Content-Type": "application/json",
+    "Idempotency-Key": "6f1c2e0a-rental-payouts",
+  },
+  body: JSON.stringify({
+    target_address: "TYourRecipientAddress1234567890abc",
+    volume: 350,
+    label: "Payouts",
+  }),
+});
+console.log(await resp.json());
+```
+</CodeGroup>
+
+```json Response
+{
+  "id": 27,
+  "target_address": "TYourRecipientAddress1234567890abc",
+  "label": "Payouts",
+  "volume": 350,
+  "status": "active",
+  "stopped_reason": null,
+  "next_charge_at": "2026-12-15T09:10:41.802980Z",
+  "charging": false,
+  "charges_count": 0,
+  "total_spent_trx": "0.000000",
+  "last_charge_at": null,
+  "created_at": "2026-12-15T09:10:41.802980Z",
+  "price_per_day_trx": "0.4205"
+}
+```
+
+### Erros
+
+| Status | Código | Quando |
+|--------|------|------|
+| `400` | `INVALID_ADDRESS` | `target_address` não é um endereço TRON válido |
+| `400` | `CONTRACT_ADDRESS_NOT_SUPPORTED` | `target_address` é um contrato inteligente |
+| `402` | `INSUFFICIENT_BALANCE` | O seu saldo não cobre o primeiro dia (ou, em uma conta nova, está abaixo de 10 TRX); `error.required_trx` e `error.available_trx` informam os valores |
+| `403` | `FORBIDDEN` | A chave de API não tem o escopo `buy_bandwidth` |
+| `409` | `AUTOREFILL_ADDRESS_TAKEN` | A sua conta já tem uma regra de Recarga automática de largura de banda ou um aluguel ilimitado para este endereço |
+| `409` | `IDEMPOTENT_REQUEST_IN_PROGRESS` | A primeira requisição com esta `Idempotency-Key` ainda está em execução — repita em alguns segundos com a mesma chave |
+| `422` | `IDEMPOTENCY_KEY_REUSED` | A `Idempotency-Key` já foi usada com outro corpo |
+| `422` | — | Falta um campo ou ele está fora do intervalo |
+| `429` | `RATE_LIMIT_EXCEEDED` | Mais de 10 requisições de criação em um minuto, contadas junto com [Criar regra de largura de banda](/pt/api-reference/auto-refill/create-bandwidth-rule) |
+| `503` | `AUTOREFILL_DISABLED` | O aluguel ilimitado está temporariamente desligado; nada foi criado — tente de novo mais tarde |
+
+```json
+{
+  "detail": {
+    "error": {
+      "code": "INSUFFICIENT_BALANCE",
+      "message": "Insufficient balance. Required: 0.4205 TRX, available: 0.100000 TRX",
+      "required_trx": "0.4205",
+      "available_trx": "0.100000"
+    }
+  }
+}
+```
+
+```json
+{
+  "detail": {
+    "error": {
+      "code": "AUTOREFILL_ADDRESS_TAKEN",
+      "message": "Auto-refill for this address already exists"
+    }
+  }
+}
+```

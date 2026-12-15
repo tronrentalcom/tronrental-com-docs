@@ -1,0 +1,99 @@
+---
+title: 停止或恢复无限期租赁
+api: PATCH /v1/bandwidth/unlimited/{rental_id}
+description: "停止或重新开始无限期带宽租赁的每日扣费"
+---
+
+## 停止或恢复无限期租赁
+
+停止或恢复一个无限期带宽租赁。需要 `buy_bandwidth` 权限。
+
+- **停止**（`"status": "paused"`）：不再购买新的一天。**已付费的一天不予退还**——其带宽会保留在地址上直到这一天结束。已停止的租赁仍占用该地址：充值不会恢复它，只有在您[取消](/zh/api-reference/bandwidth/cancel-unlimited-rental)它之后，该地址才可用于新的租赁。
+- **恢复**（`"status": "active"`）：如果已付费的一天仍在进行，下一天会在它结束时购买；如果已经结束，我们的下一次检查会购买一天，通常在一分钟内。恢复绝不会在已付费的一天内再购买第二天。恢复还会清除 `stopped_reason`，因此连续 5 天失败后变为 `paused` 的租赁或因余额不足而停止的租赁也用同样方式恢复。
+
+正在购买一天时（列表中 `charging: true`），请求可能返回 `409 AUTOREFILL_IN_PROGRESS`——请一分钟后重试。
+
+### 路径参数
+
+<ParamField path="rental_id" type="number" required>
+  租赁 ID——开始或列出无限期租赁返回的 `id`
+</ParamField>
+
+### 请求体
+
+<ParamField body="status" type="string" required>
+  `paused` 表示停止租赁，`active` 表示恢复租赁
+</ParamField>
+
+### 响应
+
+更新后的租赁——与[列出无限期租赁](/zh/api-reference/bandwidth/list-unlimited-rentals)中的对象相同。停止后 `status` 为 `paused`，`next_charge_at` 为 `null`。
+
+### 示例
+
+<CodeGroup>
+```bash cURL
+curl -X PATCH https://api.tronrental.com/v1/bandwidth/unlimited/27 \
+  -H "X-API-Key: your_api_key" \
+  -H "Content-Type: application/json" \
+  -d '{"status": "paused"}'
+```
+
+```python Python
+import requests
+
+resp = requests.patch(
+    "https://api.tronrental.com/v1/bandwidth/unlimited/27",
+    headers={"X-API-Key": "your_api_key"},
+    json={"status": "paused"},
+)
+print(resp.json())
+```
+
+```javascript JavaScript
+const resp = await fetch("https://api.tronrental.com/v1/bandwidth/unlimited/27", {
+  method: "PATCH",
+  headers: { "X-API-Key": "your_api_key", "Content-Type": "application/json" },
+  body: JSON.stringify({ status: "paused" }),
+});
+console.log(await resp.json());
+```
+</CodeGroup>
+
+```json Response
+{
+  "id": 27,
+  "target_address": "TYourRecipientAddress1234567890abc",
+  "label": "Payouts",
+  "volume": 350,
+  "status": "paused",
+  "stopped_reason": null,
+  "next_charge_at": null,
+  "charging": false,
+  "charges_count": 3,
+  "total_spent_trx": "1.261500",
+  "last_charge_at": "2026-12-17T09:00:12.114503Z",
+  "created_at": "2026-12-15T09:10:41.802980Z",
+  "price_per_day_trx": "0.4205"
+}
+```
+
+### 错误
+
+| 状态 | 代码 | 触发条件 |
+|--------|------|------|
+| `403` | `FORBIDDEN` | API 密钥没有 `buy_bandwidth` 权限 |
+| `404` | `NOT_FOUND` | 您的账户中没有此 ID 的租赁，或它已被取消 |
+| `409` | `AUTOREFILL_IN_PROGRESS` | 当前正在购买一天——请一分钟后重试 |
+| `422` | — | 缺少 `status`，或其值既不是 `active` 也不是 `paused` |
+
+```json
+{
+  "detail": {
+    "error": {
+      "code": "AUTOREFILL_IN_PROGRESS",
+      "message": "A refill is in progress for this rule; try again in a minute"
+    }
+  }
+}
+```

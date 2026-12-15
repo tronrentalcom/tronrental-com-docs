@@ -1,0 +1,99 @@
+---
+title: Stop or Resume Unlimited Rental
+api: PATCH /v1/bandwidth/unlimited/{rental_id}
+description: "Stop the daily charges of an unlimited bandwidth rental or start them again"
+---
+
+## Stop or Resume Unlimited Rental
+
+Stops or resumes an unlimited bandwidth rental. Requires the `buy_bandwidth` scope.
+
+- **Stop** (`"status": "paused"`): no more days are bought. **The day already paid is not refunded** — its bandwidth stays on the address until that day ends. A stopped rental keeps its address: a deposit does not resume it, and the address is free for a new rental only after you [cancel](/api-reference/bandwidth/cancel-unlimited-rental) it.
+- **Resume** (`"status": "active"`): if the paid day is still running, the next day is bought when it ends; if it has ended, a day is bought by our next check, usually within a minute. A resume never buys a second day inside a paid one. It also clears `stopped_reason`, so a rental `paused` after 5 failed days or stopped for lack of balance is resumed the same way.
+
+While a day is being bought (`charging: true` in the list), the request may return `409 AUTOREFILL_IN_PROGRESS` — retry in a minute.
+
+### Path parameters
+
+<ParamField path="rental_id" type="number" required>
+  Rental ID — the `id` from Start or List Unlimited Rentals
+</ParamField>
+
+### Request body
+
+<ParamField body="status" type="string" required>
+  `paused` to stop the rental, `active` to resume it
+</ParamField>
+
+### Response
+
+The updated rental — the same object as in [List Unlimited Rentals](/api-reference/bandwidth/list-unlimited-rentals). After a stop `status` is `paused` and `next_charge_at` is `null`.
+
+### Example
+
+<CodeGroup>
+```bash cURL
+curl -X PATCH https://api.tronrental.com/v1/bandwidth/unlimited/27 \
+  -H "X-API-Key: your_api_key" \
+  -H "Content-Type: application/json" \
+  -d '{"status": "paused"}'
+```
+
+```python Python
+import requests
+
+resp = requests.patch(
+    "https://api.tronrental.com/v1/bandwidth/unlimited/27",
+    headers={"X-API-Key": "your_api_key"},
+    json={"status": "paused"},
+)
+print(resp.json())
+```
+
+```javascript JavaScript
+const resp = await fetch("https://api.tronrental.com/v1/bandwidth/unlimited/27", {
+  method: "PATCH",
+  headers: { "X-API-Key": "your_api_key", "Content-Type": "application/json" },
+  body: JSON.stringify({ status: "paused" }),
+});
+console.log(await resp.json());
+```
+</CodeGroup>
+
+```json Response
+{
+  "id": 27,
+  "target_address": "TYourRecipientAddress1234567890abc",
+  "label": "Payouts",
+  "volume": 350,
+  "status": "paused",
+  "stopped_reason": null,
+  "next_charge_at": null,
+  "charging": false,
+  "charges_count": 3,
+  "total_spent_trx": "1.261500",
+  "last_charge_at": "2026-12-17T09:00:12.114503Z",
+  "created_at": "2026-12-15T09:10:41.802980Z",
+  "price_per_day_trx": "0.4205"
+}
+```
+
+### Errors
+
+| Status | Code | When |
+|--------|------|------|
+| `403` | `FORBIDDEN` | The API key lacks the `buy_bandwidth` scope |
+| `404` | `NOT_FOUND` | No rental with this ID on your account, or it is cancelled |
+| `409` | `AUTOREFILL_IN_PROGRESS` | A day is being bought right now — retry in a minute |
+| `422` | — | `status` is missing or is neither `active` nor `paused` |
+
+```json
+{
+  "detail": {
+    "error": {
+      "code": "AUTOREFILL_IN_PROGRESS",
+      "message": "A refill is in progress for this rule; try again in a minute"
+    }
+  }
+}
+```

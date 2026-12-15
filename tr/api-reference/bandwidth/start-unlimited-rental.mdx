@@ -1,0 +1,152 @@
+---
+title: Süresiz Kiralamayı Başlat
+api: POST /v1/bandwidth/unlimited
+description: "Bir adreste bant genişliğini bitiş tarihi olmadan, gün gün ödeyerek sürekli tutun"
+---
+
+## Süresiz Kiralamayı Başlat
+
+Bir adres için süresiz bant genişliği kiralamasını başlatır. Her gün, bir günlüğüne `volume` kadar bant genişliği satın alır (hesabınızın fiyatıyla sıradan bir `1d` siparişi) ve bakiyenizden ücret alırız; bu, [kiralamayı iptal edene](/tr/api-reference/bandwidth/cancel-unlimited-rental) veya bakiyeniz bir sonraki günü karşılayamayana kadar sürer. İptal ettiğinizde ödenmiş günler iade edilmez. `buy_bandwidth` kapsamını gerektirir.
+
+İstek yalnızca kiralamayı oluşturur — ilk günü bir sonraki kontrolümüz, genellikle bir dakika içinde satın alır. Sonraki her gün, ödenmiş günün bitmesinden yaklaşık 10 dakika önce satın alınır; böylece adres bant genişliğini kesintisiz korur.
+
+<Info>
+Her gün sıradan bir siparişdir: sipariş geçmişinizde görünür ve `source` değeri `autorefill` olan [`order.updated`](/tr/api-reference/webhooks/overview) webhook'ları gönderir. Adres zincirde henüz yoksa ilk günün siparişi onu aynı zamanda etkinleştirir; etkinleştirme ücreti günün fiyatının üzerine eklenir.
+</Info>
+
+### Başlıklar
+
+<ParamField header="Idempotency-Key" type="string">
+  İsteğe bağlı, en fazla 64 karakter. Aynı anahtar ve aynı gövdeyle 24 saat içinde yapılan tekrar, ikinci bir kiralama başlatmak yerine ilk yanıtı döndürür. Aynı anahtar farklı bir gövdeyle `422 IDEMPOTENCY_KEY_REUSED` döndürür. `402 INSUFFICIENT_BALANCE` gibi bir retten sonra anahtar yeniden kullanılabilir hâle gelir.
+</ParamField>
+
+### İstek gövdesi
+
+<ParamField body="target_address" type="string" required>
+  Kaynağı sürekli sağlanacak TRON adresi (T... formatı, 34 karakter). Sözleşme adresleri reddedilir.
+</ParamField>
+
+<ParamField body="volume" type="number" required>
+  Adreste her gün tutulacak bant genişliği. 1 ile 100.000 arasında.
+</ParamField>
+
+<ParamField body="label" type="string">
+  Kiralamaya kendi verdiğiniz ad, en fazla 100 karakter. İsteğe bağlı.
+</ParamField>
+
+### Yanıt
+
+Yeni kiralama — [Süresiz Kiralamaları Listele](/tr/api-reference/bandwidth/list-unlimited-rentals) ile aynı nesne. Oluşturulduktan hemen sonra `charges_count` 0'dır ve `next_charge_at` yaklaşık şu andır.
+
+### Faturalandırma nasıl işler
+
+- **Fiyat.** `price_per_day_trx`, hesabınız için bir günün güncel fiyatlarla tam fiyatıdır; sabit komisyon dahildir. Her gün, o andaki fiyattan ücretlendirilir.
+- **Bakiye biterse.** Bakiyeniz bir sonraki günü karşılayamadığında kiralama `status: "stopped_insufficient_balance"` ile durur; zaten ödenmiş bant genişliği o günün sonuna kadar adreste kalır. Bir depozito bakiyeyi bir günün fiyatına ulaştırdığında kiralama kendiliğinden devam eder.
+- **Hatalar.** Başarısız bir gün, her başarısız sipariş gibi iade edilir ve birkaç dakika sonra yeniden denenir. Üst üste 5 başarısız günün ardından kiralama `paused` olur ve `stopped_reason` nedenini gösterir; duraklatılmış kiralama kendiliğinden devam etmez — neden giderildiğinde onu [sürdürün](/tr/api-reference/bandwidth/update-unlimited-rental).
+- **Bir adres, bir kaynak sağlama.** Hesabınızda bir adres için ya bant genişliği [Otomatik Dolum kuralı](/tr/api-reference/auto-refill/create-bandwidth-rule) ya da süresiz kiralama olabilir; ikisi birden olamaz.
+- **Başlatmak için** bakiyeniz ilk günü karşılamalıdır. Yeni bir hesabın ayrıca, 10 TRX veya daha yüksek ilk depozitosuna kadar bakiyesinde en az 10 TRX olmalıdır.
+
+### Örnek
+
+<CodeGroup>
+```bash cURL
+curl -X POST https://api.tronrental.com/v1/bandwidth/unlimited \
+  -H "X-API-Key: your_api_key" \
+  -H "Content-Type: application/json" \
+  -H "Idempotency-Key: 6f1c2e0a-rental-payouts" \
+  -d '{
+    "target_address": "TYourRecipientAddress1234567890abc",
+    "volume": 350,
+    "label": "Payouts"
+  }'
+```
+
+```python Python
+import requests
+
+resp = requests.post(
+    "https://api.tronrental.com/v1/bandwidth/unlimited",
+    headers={"X-API-Key": "your_api_key", "Idempotency-Key": "6f1c2e0a-rental-payouts"},
+    json={
+        "target_address": "TYourRecipientAddress1234567890abc",
+        "volume": 350,
+        "label": "Payouts",
+    },
+)
+print(resp.json())
+```
+
+```javascript JavaScript
+const resp = await fetch("https://api.tronrental.com/v1/bandwidth/unlimited", {
+  method: "POST",
+  headers: {
+    "X-API-Key": "your_api_key",
+    "Content-Type": "application/json",
+    "Idempotency-Key": "6f1c2e0a-rental-payouts",
+  },
+  body: JSON.stringify({
+    target_address: "TYourRecipientAddress1234567890abc",
+    volume: 350,
+    label: "Payouts",
+  }),
+});
+console.log(await resp.json());
+```
+</CodeGroup>
+
+```json Response
+{
+  "id": 27,
+  "target_address": "TYourRecipientAddress1234567890abc",
+  "label": "Payouts",
+  "volume": 350,
+  "status": "active",
+  "stopped_reason": null,
+  "next_charge_at": "2026-12-15T09:10:41.802980Z",
+  "charging": false,
+  "charges_count": 0,
+  "total_spent_trx": "0.000000",
+  "last_charge_at": null,
+  "created_at": "2026-12-15T09:10:41.802980Z",
+  "price_per_day_trx": "0.4205"
+}
+```
+
+### Hatalar
+
+| Durum | Kod | Ne zaman |
+|--------|------|------|
+| `400` | `INVALID_ADDRESS` | `target_address` geçerli bir TRON adresi değil |
+| `400` | `CONTRACT_ADDRESS_NOT_SUPPORTED` | `target_address` bir akıllı sözleşme |
+| `402` | `INSUFFICIENT_BALANCE` | Bakiyeniz ilk günü karşılamıyor (yeni bir hesapta ise 10 TRX'in altında); sayıları `error.required_trx` ve `error.available_trx` verir |
+| `403` | `FORBIDDEN` | API anahtarında `buy_bandwidth` kapsamı yok |
+| `409` | `AUTOREFILL_ADDRESS_TAKEN` | Hesabınızda bu adres için zaten bir bant genişliği Otomatik Dolum kuralı veya süresiz kiralama var |
+| `409` | `IDEMPOTENT_REQUEST_IN_PROGRESS` | Bu `Idempotency-Key` ile yapılan ilk istek hâlâ işleniyor — birkaç saniye sonra aynı anahtarla tekrar deneyin |
+| `422` | `IDEMPOTENCY_KEY_REUSED` | `Idempotency-Key` daha önce farklı bir gövdeyle kullanılmış |
+| `422` | — | Bir alan eksik veya aralığın dışında |
+| `429` | `RATE_LIMIT_EXCEEDED` | Bir dakikada 10'dan fazla oluşturma isteği; [Bant Genişliği Kuralı Oluştur](/tr/api-reference/auto-refill/create-bandwidth-rule) ile birlikte sayılır |
+| `503` | `AUTOREFILL_DISABLED` | Süresiz kiralama geçici olarak kapatıldı; hiçbir şey oluşturulmadı — daha sonra tekrar deneyin |
+
+```json
+{
+  "detail": {
+    "error": {
+      "code": "INSUFFICIENT_BALANCE",
+      "message": "Insufficient balance. Required: 0.4205 TRX, available: 0.100000 TRX",
+      "required_trx": "0.4205",
+      "available_trx": "0.100000"
+    }
+  }
+}
+```
+
+```json
+{
+  "detail": {
+    "error": {
+      "code": "AUTOREFILL_ADDRESS_TAKEN",
+      "message": "Auto-refill for this address already exists"
+    }
+  }
+}
+```

@@ -1,0 +1,99 @@
+---
+title: असीमित किराया रोकें या फिर शुरू करें
+api: PATCH /v1/bandwidth/unlimited/{rental_id}
+description: "असीमित बैंडविड्थ किराये के दैनिक शुल्क रोकें या फिर से शुरू करें"
+---
+
+## असीमित किराया रोकें या फिर शुरू करें
+
+असीमित बैंडविड्थ किराये को रोकता है या फिर से शुरू करता है। `buy_bandwidth` स्कोप आवश्यक है।
+
+- **रोकना** (`"status": "paused"`): अब नए दिन नहीं खरीदे जाते। **पहले से चुकाया गया दिन वापस नहीं होता** — उसका बैंडविड्थ उस दिन के अंत तक एड्रेस पर रहता है। रुका हुआ किराया अपना एड्रेस रखता है: जमा उसे फिर शुरू नहीं करता, और एड्रेस नए किराये के लिए तभी खाली होता है जब आप उसे [रद्द](/hi/api-reference/bandwidth/cancel-unlimited-rental) करते हैं।
+- **फिर शुरू करना** (`"status": "active"`): अगर चुकाया गया दिन अभी चल रहा है, तो अगला दिन उसके खत्म होने पर खरीदा जाता है; अगर वह खत्म हो चुका है, तो हमारी अगली जाँच एक दिन खरीदती है, आमतौर पर एक मिनट के भीतर। फिर शुरू करना कभी भी चुकाए गए दिन के भीतर दूसरा दिन नहीं खरीदता। यह `stopped_reason` भी साफ़ करता है, इसलिए लगातार 5 दिन विफल होकर `paused` हुआ किराया या बैलेंस की कमी से रुका किराया भी इसी तरह फिर शुरू होता है।
+
+जब कोई दिन खरीदा जा रहा हो (सूची में `charging: true`), अनुरोध `409 AUTOREFILL_IN_PROGRESS` लौटा सकता है — एक मिनट बाद फिर कोशिश करें।
+
+### पाथ पैरामीटर
+
+<ParamField path="rental_id" type="number" required>
+  किराया ID — शुरू करने या सूची के जवाब का `id`
+</ParamField>
+
+### अनुरोध बॉडी
+
+<ParamField body="status" type="string" required>
+  किराया रोकने के लिए `paused`, फिर शुरू करने के लिए `active`
+</ParamField>
+
+### रिस्पॉन्स
+
+अपडेट किया गया किराया — [असीमित किराये की सूची](/hi/api-reference/bandwidth/list-unlimited-rentals) वाला ही ऑब्जेक्ट। रोकने के बाद `status` `paused` और `next_charge_at` `null` होता है।
+
+### उदाहरण
+
+<CodeGroup>
+```bash cURL
+curl -X PATCH https://api.tronrental.com/v1/bandwidth/unlimited/27 \
+  -H "X-API-Key: your_api_key" \
+  -H "Content-Type: application/json" \
+  -d '{"status": "paused"}'
+```
+
+```python Python
+import requests
+
+resp = requests.patch(
+    "https://api.tronrental.com/v1/bandwidth/unlimited/27",
+    headers={"X-API-Key": "your_api_key"},
+    json={"status": "paused"},
+)
+print(resp.json())
+```
+
+```javascript JavaScript
+const resp = await fetch("https://api.tronrental.com/v1/bandwidth/unlimited/27", {
+  method: "PATCH",
+  headers: { "X-API-Key": "your_api_key", "Content-Type": "application/json" },
+  body: JSON.stringify({ status: "paused" }),
+});
+console.log(await resp.json());
+```
+</CodeGroup>
+
+```json Response
+{
+  "id": 27,
+  "target_address": "TYourRecipientAddress1234567890abc",
+  "label": "Payouts",
+  "volume": 350,
+  "status": "paused",
+  "stopped_reason": null,
+  "next_charge_at": null,
+  "charging": false,
+  "charges_count": 3,
+  "total_spent_trx": "1.261500",
+  "last_charge_at": "2026-12-17T09:00:12.114503Z",
+  "created_at": "2026-12-15T09:10:41.802980Z",
+  "price_per_day_trx": "0.4205"
+}
+```
+
+### त्रुटियाँ
+
+| स्थिति | कोड | कब |
+|--------|------|------|
+| `403` | `FORBIDDEN` | API कुंजी में `buy_bandwidth` स्कोप नहीं है |
+| `404` | `NOT_FOUND` | आपके खाते में इस ID का कोई किराया नहीं है, या वह रद्द हो चुका है |
+| `409` | `AUTOREFILL_IN_PROGRESS` | अभी एक दिन खरीदा जा रहा है — एक मिनट बाद फिर कोशिश करें |
+| `422` | — | `status` नहीं है, या वह न `active` है न `paused` |
+
+```json
+{
+  "detail": {
+    "error": {
+      "code": "AUTOREFILL_IN_PROGRESS",
+      "message": "A refill is in progress for this rule; try again in a minute"
+    }
+  }
+}
+```

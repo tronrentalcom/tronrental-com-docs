@@ -1,0 +1,75 @@
+---
+title: Отменить бессрочную аренду bandwidth
+api: DELETE /v1/bandwidth/unlimited/{rental_id}
+description: "Остановка бессрочной аренды bandwidth"
+---
+
+## Отменить бессрочную аренду bandwidth
+
+Отменяет аренду: новые сутки больше не покупаются, а адрес освобождается для новой аренды или правила автопополнения bandwidth. **Уже оплаченные сутки не возвращаются** — их bandwidth остаётся на адресе до конца этих суток. Прошлые заказы остаются в истории заказов. Нужен скоуп `buy_bandwidth`.
+
+Пока покупаются сутки (`charging: true` в списке), отмена может вернуть `409 AUTOREFILL_IN_PROGRESS` — повторите через минуту.
+
+### Параметры пути
+
+<ParamField path="rental_id" type="number" required>
+  ID аренды — `id` из ответа на запуск или список бессрочных аренд bandwidth
+</ParamField>
+
+### Ответ
+
+<ResponseField name="status" type="string">
+  `ok`
+</ResponseField>
+
+### Пример
+
+<CodeGroup>
+```bash cURL
+curl -X DELETE https://api.tronrental.com/v1/bandwidth/unlimited/27 \
+  -H "X-API-Key: your_api_key"
+```
+
+```python Python
+import requests
+
+resp = requests.delete(
+    "https://api.tronrental.com/v1/bandwidth/unlimited/27",
+    headers={"X-API-Key": "your_api_key"},
+)
+print(resp.json())
+```
+
+```javascript JavaScript
+const resp = await fetch("https://api.tronrental.com/v1/bandwidth/unlimited/27", {
+  method: "DELETE",
+  headers: { "X-API-Key": "your_api_key" },
+});
+console.log(await resp.json());
+```
+</CodeGroup>
+
+```json Response
+{
+  "status": "ok"
+}
+```
+
+### Ошибки
+
+| Статус | Код | Когда |
+|--------|------|------|
+| `403` | `FORBIDDEN` | У API-ключа нет скоупа `buy_bandwidth` |
+| `404` | `NOT_FOUND` | В вашем аккаунте нет аренды с таким ID, или она уже отменена |
+| `409` | `AUTOREFILL_IN_PROGRESS` | Прямо сейчас покупаются сутки — повторите через минуту |
+
+```json
+{
+  "detail": {
+    "error": {
+      "code": "AUTOREFILL_IN_PROGRESS",
+      "message": "A refill is in progress for this rule; try again in a minute"
+    }
+  }
+}
+```

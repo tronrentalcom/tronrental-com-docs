@@ -1,0 +1,152 @@
+---
+title: Начать бессрочную аренду bandwidth
+api: POST /v1/bandwidth/unlimited
+description: "Держать bandwidth на адресе без срока окончания с посуточной оплатой"
+---
+
+## Начать бессрочную аренду bandwidth
+
+Запускает бессрочную аренду bandwidth для одного адреса. Каждые сутки мы покупаем `volume` bandwidth на один день (обычный заказ `1d` по цене вашего аккаунта) и списываем стоимость с вашего баланса — пока вы не [отмените аренду](/ru/api-reference/bandwidth/cancel-unlimited-rental) или баланса не перестанет хватать на следующие сутки. Оплаченные сутки при отмене не возвращаются. Нужен скоуп `buy_bandwidth`.
+
+Запрос только создаёт аренду — первые сутки покупаются при ближайшей проверке, обычно в течение минуты. Каждые следующие сутки покупаются примерно за 10 минут до конца оплаченных, поэтому у адреса bandwidth не пропадает ни на минуту.
+
+<Info>
+Каждые сутки — обычный заказ: он появляется в истории ваших заказов и отправляет вебхуки [`order.updated`](/ru/api-reference/webhooks/overview) с `source` `autorefill`. Если адреса ещё нет в блокчейне, заказ на первые сутки заодно его активирует; активация списывается сверх цены суток.
+</Info>
+
+### Заголовки
+
+<ParamField header="Idempotency-Key" type="string">
+  Необязательный, до 64 символов. Повтор с тем же ключом и тем же телом запроса в течение 24 часов возвращает исходный ответ, а не запускает вторую аренду. Тот же ключ с другим телом возвращает `422 IDEMPOTENCY_KEY_REUSED`. После отказа, например `402 INSUFFICIENT_BALANCE`, ключ снова свободен.
+</ParamField>
+
+### Тело запроса
+
+<ParamField body="target_address" type="string" required>
+  Адрес TRON, который нужно держать обеспеченным (формат T..., 34 символа). Адреса контрактов отклоняются.
+</ParamField>
+
+<ParamField body="volume" type="number" required>
+  Сколько bandwidth держать на адресе каждые сутки. От 1 до 100 000.
+</ParamField>
+
+<ParamField body="label" type="string">
+  Ваше собственное название аренды, до 100 символов. Необязательно.
+</ParamField>
+
+### Ответ
+
+Новая аренда — тот же объект, что в [Списке бессрочных аренд bandwidth](/ru/api-reference/bandwidth/list-unlimited-rentals). Сразу после создания `charges_count` равен 0, а `next_charge_at` — примерно текущий момент.
+
+### Как устроена оплата
+
+- **Цена.** `price_per_day_trx` — полная цена одних суток для вашего аккаунта по текущим ценам, с учётом фиксированной комиссии. Каждые сутки списываются по цене на тот момент.
+- **Баланс закончился.** Когда баланса не хватает на следующие сутки, аренда останавливается со статусом `stopped_insufficient_balance`; уже оплаченный bandwidth остаётся до конца своих суток. Как только депозит поднимет баланс до цены одних суток, аренда продолжится сама.
+- **Сбои.** Неудавшиеся сутки возвращаются, как любой неудавшийся заказ, и через несколько минут покупаются повторно. После 5 неудавшихся суток подряд аренда получает статус `paused`, а причину указывает `stopped_reason`; приостановленная аренда сама не продолжается — [возобновите её](/ru/api-reference/bandwidth/update-unlimited-rental), когда причина устранена.
+- **Один адрес — один способ обеспечения.** На адресе в вашем аккаунте может быть либо [правило автопополнения](/ru/api-reference/auto-refill/create-bandwidth-rule) для bandwidth, либо бессрочная аренда, но не оба сразу.
+- **Для запуска** баланса должно хватать на первые сутки. Новому аккаунту до первого депозита от 10 TRX также нужно не менее 10 TRX на балансе.
+
+### Пример
+
+<CodeGroup>
+```bash cURL
+curl -X POST https://api.tronrental.com/v1/bandwidth/unlimited \
+  -H "X-API-Key: your_api_key" \
+  -H "Content-Type: application/json" \
+  -H "Idempotency-Key: 6f1c2e0a-rental-payouts" \
+  -d '{
+    "target_address": "TYourRecipientAddress1234567890abc",
+    "volume": 350,
+    "label": "Payouts"
+  }'
+```
+
+```python Python
+import requests
+
+resp = requests.post(
+    "https://api.tronrental.com/v1/bandwidth/unlimited",
+    headers={"X-API-Key": "your_api_key", "Idempotency-Key": "6f1c2e0a-rental-payouts"},
+    json={
+        "target_address": "TYourRecipientAddress1234567890abc",
+        "volume": 350,
+        "label": "Payouts",
+    },
+)
+print(resp.json())
+```
+
+```javascript JavaScript
+const resp = await fetch("https://api.tronrental.com/v1/bandwidth/unlimited", {
+  method: "POST",
+  headers: {
+    "X-API-Key": "your_api_key",
+    "Content-Type": "application/json",
+    "Idempotency-Key": "6f1c2e0a-rental-payouts",
+  },
+  body: JSON.stringify({
+    target_address: "TYourRecipientAddress1234567890abc",
+    volume: 350,
+    label: "Payouts",
+  }),
+});
+console.log(await resp.json());
+```
+</CodeGroup>
+
+```json Response
+{
+  "id": 27,
+  "target_address": "TYourRecipientAddress1234567890abc",
+  "label": "Payouts",
+  "volume": 350,
+  "status": "active",
+  "stopped_reason": null,
+  "next_charge_at": "2026-12-15T09:10:41.802980Z",
+  "charging": false,
+  "charges_count": 0,
+  "total_spent_trx": "0.000000",
+  "last_charge_at": null,
+  "created_at": "2026-12-15T09:10:41.802980Z",
+  "price_per_day_trx": "0.4205"
+}
+```
+
+### Ошибки
+
+| Статус | Код | Когда |
+|--------|------|------|
+| `400` | `INVALID_ADDRESS` | `target_address` — некорректный адрес TRON |
+| `400` | `CONTRACT_ADDRESS_NOT_SUPPORTED` | `target_address` — смарт-контракт |
+| `402` | `INSUFFICIENT_BALANCE` | Баланса не хватает на первые сутки (или, для нового аккаунта, он меньше 10 TRX); числа указывают `error.required_trx` и `error.available_trx` |
+| `403` | `FORBIDDEN` | У API-ключа нет скоупа `buy_bandwidth` |
+| `409` | `AUTOREFILL_ADDRESS_TAKEN` | В вашем аккаунте для этого адреса уже есть правило автопополнения bandwidth или бессрочная аренда |
+| `409` | `IDEMPOTENT_REQUEST_IN_PROGRESS` | Первый запрос с этим `Idempotency-Key` ещё выполняется — повторите через несколько секунд с тем же ключом |
+| `422` | `IDEMPOTENCY_KEY_REUSED` | `Idempotency-Key` уже использован с другим телом запроса |
+| `422` | — | Поле отсутствует или выходит за допустимые пределы |
+| `429` | `RATE_LIMIT_EXCEEDED` | Больше 10 запросов на создание в минуту, считаются вместе с [Создать правило для bandwidth](/ru/api-reference/auto-refill/create-bandwidth-rule) |
+| `503` | `AUTOREFILL_DISABLED` | Бессрочная аренда временно отключена; ничего не создано — повторите позже |
+
+```json
+{
+  "detail": {
+    "error": {
+      "code": "INSUFFICIENT_BALANCE",
+      "message": "Insufficient balance. Required: 0.4205 TRX, available: 0.100000 TRX",
+      "required_trx": "0.4205",
+      "available_trx": "0.100000"
+    }
+  }
+}
+```
+
+```json
+{
+  "detail": {
+    "error": {
+      "code": "AUTOREFILL_ADDRESS_TAKEN",
+      "message": "Auto-refill for this address already exists"
+    }
+  }
+}
+```
