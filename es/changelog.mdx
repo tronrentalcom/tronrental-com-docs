@@ -6,6 +6,46 @@ rss: true
 
 Novedades y cambios en el sitio web de TronRental, en tu panel y en la API. Filtra por etiqueta o suscríbete al feed RSS.
 
+<Update label="2026-12-16" description="Claves API creadas por miembros del equipo" tags={["API"]}>
+Cambio incompatible: una clave API que un miembro del equipo crea en una cuenta de equipo solo llega a las rutas del catálogo de herramientas del agente, con los permisos del rol del miembro, igual que una app conectada. Cualquier otra ruta responde `403 AGENT_ROUTE_CLOSED`; para esa ruta, usa una clave API creada por el titular de la cuenta. [Permisos](/es/agents/reference/permissions)
+</Update>
+
+<Update label="2026-12-15" description="Alquiler ilimitado de bandwidth" tags={["Bandwidth", "API"]}>
+Mantén bandwidth en una dirección sin fecha de fin. Cada día siguiente se compra al precio de tu cuenta y se cobra de tu saldo unos 10 minutos antes de que termine el pagado, hasta que canceles el alquiler o se acabe el saldo. Elige de 1 a 100 000 de bandwidth al día, y pausa, reanuda o cancela un alquiler en el panel o mediante la API. [Iniciar alquiler ilimitado](/es/api-reference/bandwidth/start-unlimited-rental)
+</Update>
+
+<Update label="2026-12-14" description="API de Energy Broadcaster" tags={["Broadcaster", "API"]}>
+Crea, lista, cambia, pausa y elimina tus URL de Energy Broadcaster mediante la API: son los mismos broadcasters que en la página Broadcast de tu panel. Una clave API o una app conectada necesita el permiso `broadcaster`. [Descripción general de Energy Broadcaster](/es/api-reference/broadcast/overview)
+</Update>
+
+<Update label="2026-12-14" description="Costo de activación en cotizaciones y webhooks de pedidos" tags={["Energy", "Bandwidth", "API"]}>
+Pasa `target_address` a `GET /energy/quote/me` o `GET /bandwidth/quote/me`: si la dirección aún no existe en la cadena, `activation_cost_trx` muestra lo que cuesta activarla además de `total_trx`. El webhook `order.updated` también incluye el costo de activación del pedido. [Calcular precio](/es/api-reference/energy/quote)
+</Update>
+
+<Update label="2026-12-14" description="Reintentos seguros para Smart Mode, Auto-Bandwidth y Recarga automática" tags={["Smart Mode", "Auto-Bandwidth", "Auto-Refill", "API"]}>
+Envía un encabezado `Idempotency-Key` al activar Smart Mode o crear una suscripción de Auto-Bandwidth o una regla de Recarga automática: un reintento con la misma clave y el mismo cuerpo devuelve la primera respuesta en lugar de crear una segunda. [Activar](/es/api-reference/smart-mode/activate)
+</Update>
+
+<Update label="2026-12-13" description="Gráfico del precio de la energía" tags={["Energy"]}>
+La página de precios ahora muestra en un gráfico cómo cambia el precio público de la energía: velas o línea, intervalos de 5 minutos a 1 semana, el volumen de pedidos de energía pagados y la zona horaria de tu dispositivo. Desplázate hacia atrás para ver el historial. [Precio de la energía](https://tronrental.com/es/price)
+</Update>
+
+<Update label="2026-12-11" description="Smart Mode: elige el volumen de la garantía de bandwidth" tags={["Smart Mode", "Bandwidth", "API"]}>
+Con la BW Guarantee activada, elige cuánto bandwidth mantiene Smart Mode en la dirección, de 350 a 5 000 unidades: 350 cubre una transferencia de USDT y 700 cubre dos seguidas. La tarifa diaria depende del volumen; en la API, pasa `bw_amount` a Activar. [Activar](/es/api-reference/smart-mode/activate)
+</Update>
+
+<Update label="2026-12-10" description="URL de webhook en dominios de prueba y de TronRental rechazadas" tags={["API"]}>
+Cambio incompatible: una URL de webhook en un dominio de ejemplo o de prueba, como `example.com` o un nombre bajo `.test`, `.localhost` o `.internal`, o en un dominio de TronRental se rechaza con `422` al guardarla. Una URL así guardada antes no recibe entregas. [Webhooks: descripción general](/es/api-reference/webhooks/overview)
+</Update>
+
+<Update label="2026-12-09" description="id de evento de webhook y reintentos durante hasta 8 horas" tags={["API"]}>
+Cada entrega de webhook lleva un `id` de evento, también en el encabezado `X-Webhook-Id`; un reintento del mismo evento tiene el mismo `id`, así que es fácil descartar un duplicado. Sin respuesta, o ante un `5xx`, `408` o `429`, un evento se reintenta durante hasta unas 8 horas; cualquier otro `3xx` o `4xx` es definitivo. Cambio incompatible: una URL con un puerto distinto del predeterminado, `80`, `443` o `1024`–`65535` fuera de los puertos de servicios conocidos se rechaza con `422` al guardarla y no recibe nada. [Webhooks: descripción general](/es/api-reference/webhooks/overview)
+</Update>
+
+<Update label="2026-12-08" description="Paquetes de Transferencias: una tarifa diaria por dirección" tags={["Transfer Packages"]}>
+La tarifa diaria de los Paquetes de Transferencias se cobra por dirección, no por paquete: todos tus paquetes en una dirección pagan juntos una transferencia cada 24 horas, del paquete activo más antiguo que aún tenga transferencias. Un paquete comprado para una dirección donde ya tienes un paquete activo empieza con todas sus transferencias. [Vision general de Paquetes de Transferencias](/es/api-reference/transfer-packages/overview)
+</Update>
+
 <Update label="2026-11-18" description="Claves API tras recargas de 100 TRX" tags={["API"]}>
 Cambio incompatible: una nueva clave API se emite cuando las recargas de tu cuenta suman al menos 100 TRX. Por debajo, `POST /auth/api-keys` responde `403 API_KEY_DEPOSIT_REQUIRED` con el importe que falta en `missing_trx`. El total cuenta todas las recargas acreditadas, así que gastar el saldo no te quita la clave. [Autenticacion](/es/authentication)
 </Update>
@@ -16,6 +56,8 @@ Pausa todos tus paquetes de una dirección mientras no envía transferencias: el
 
 <Update label="2026-11-18" description="Mover Paquetes de Transferencias a una nueva dirección" tags={["Transfer Packages", "API"]}>
 Cuando cambia la billetera que envía tus transferencias, mueve todos tus paquetes de la dirección antigua a la nueva con todas sus transferencias restantes. El traslado es gratuito y sin límite de frecuencia, y tu webhook recibe `package.moved`. [Mover paquetes](/es/api-reference/transfer-packages/move)
+
+Desde 2026-12-08: la nueva dirección ya puede tener paquetes tuyos en uso; las transferencias movidas se suman a ellos.
 </Update>
 
 <Update label="2026-11-17" description="Precios más bajos en los planes de Node API" tags={["Node API"]}>
@@ -120,6 +162,8 @@ Después de confirmar un retiro en el panel, tienes 20 segundos para cancelarlo,
 
 <Update label="2026-09-11" description="Webhooks: configuración en el panel y entregas firmadas" tags={["API"]}>
 Tu URL de webhook ahora es una por cuenta y se configura en el panel, donde también encuentras el secreto de firma. Cada entrega lleva un encabezado `X-Webhook-Signature` y un campo `timestamp` y se realiza en hasta 3 intentos. Cambio incompatible: `POST /webhooks/configure` llamado con una clave API devuelve HTTP 403 `FORBIDDEN_SESSION_TYPE`. [Configurar webhook](/es/api-reference/webhooks/configure)
+
+Desde 2026-12-09: un evento que no recibió un `2xx` se reintenta durante hasta unas 8 horas.
 </Update>
 
 <Update label="2026-09-10" description="Energy Broadcaster" tags={["Broadcaster"]}>

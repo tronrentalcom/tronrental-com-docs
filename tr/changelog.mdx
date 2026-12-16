@@ -6,6 +6,46 @@ rss: true
 
 TronRental web sitesindeki, kontrol panelinizdeki ve API'deki yeni özellikler ve değişiklikler. Etikete göre filtreleyebilir veya RSS akışına abone olabilirsiniz.
 
+<Update label="2026-12-16" description="Ekip üyelerinin oluşturduğu API anahtarları" tags={["API"]}>
+Uyumluluğu bozan değişiklik: bir ekip üyesinin ekip hesabında oluşturduğu API anahtarı, bağlı bir uygulama gibi yalnızca ajan araç kataloğundaki rotalara ve yalnızca üyenin rolünün izinleriyle erişir. Diğer her rota `403 AGENT_ROUTE_CLOSED` yanıtı döner; böyle bir rota için hesap sahibinin oluşturduğu bir API anahtarı kullanın. [İzinler](/tr/agents/reference/permissions)
+</Update>
+
+<Update label="2026-12-15" description="Süresiz bant genişliği kiralama" tags={["Bandwidth", "API"]}>
+Bir adreste bant genişliğini bitiş tarihi olmadan tutun. Her sonraki gün, ödenmiş gün bitmeden yaklaşık 10 dakika önce hesabınızın fiyatıyla satın alınır ve bakiyenizden düşülür; bu, kiralamayı iptal edene veya bakiye bitene kadar sürer. Günde 1 ile 100.000 arasında bant genişliği seçin; kiralamayı kontrol panelinde veya API üzerinden duraklatın, sürdürün ya da iptal edin. [Süresiz Kiralamayı Başlat](/tr/api-reference/bandwidth/start-unlimited-rental)
+</Update>
+
+<Update label="2026-12-14" description="Energy Broadcaster API" tags={["Broadcaster", "API"]}>
+Energy Broadcaster URL'lerinizi API üzerinden oluşturun, listeleyin, değiştirin, duraklatın ve silin: bunlar kontrol panelinizdeki Broadcast sayfasındaki broadcaster'ların aynısıdır. API anahtarının veya bağlı uygulamanın `broadcaster` iznine ihtiyacı vardır. [Energy Broadcaster Genel Bakış](/tr/api-reference/broadcast/overview)
+</Update>
+
+<Update label="2026-12-14" description="Fiyat hesaplarında ve sipariş webhook'larında etkinleştirme maliyeti" tags={["Energy", "Bandwidth", "API"]}>
+`GET /energy/quote/me` veya `GET /bandwidth/quote/me` çağrısına `target_address` gönderin: adres zincirde henüz yoksa `activation_cost_trx`, onu etkinleştirmenin `total_trx` üzerine ne kadar tuttuğunu gösterir. `order.updated` webhook'u da siparişin etkinleştirme maliyetini taşır. [Fiyat hesapla](/tr/api-reference/energy/quote)
+</Update>
+
+<Update label="2026-12-14" description="Smart Mode, Auto-Bandwidth ve Otomatik Dolum için güvenli yeniden denemeler" tags={["Smart Mode", "Auto-Bandwidth", "Auto-Refill", "API"]}>
+Smart Mode'u etkinleştirirken veya bir Auto-Bandwidth aboneliği ya da Otomatik Dolum kuralı oluştururken `Idempotency-Key` başlığı gönderin: aynı anahtar ve aynı gövdeyle yapılan yeniden deneme, ikincisini oluşturmak yerine ilk yanıtı döndürür. [Etkinlestir](/tr/api-reference/smart-mode/activate)
+</Update>
+
+<Update label="2026-12-13" description="Enerji fiyat grafiği" tags={["Energy"]}>
+Fiyat sayfası artık herkese açık enerji fiyatının zaman içindeki değişimini grafikle gösteriyor: mum veya çizgi, 5 dakikadan 1 haftaya kadar zaman dilimleri, ödenmiş enerji siparişlerinin hacmi ve cihazınızın saat dilimi. Geçmiş için geriye kaydırın. [Enerji fiyatı](https://tronrental.com/tr/price)
+</Update>
+
+<Update label="2026-12-11" description="Smart Mode: bant genişliği garantisi miktarını seçin" tags={["Smart Mode", "Bandwidth", "API"]}>
+BW Guarantee açıkken Smart Mode'un adreste ne kadar bant genişliği tutacağını 350 ile 5.000 birim arasında seçin: 350 bir USDT transferine, 700 art arda iki transfere yeter. Günlük ücret miktara göre değişir; API'de Etkinleştir çağrısına `bw_amount` gönderin. [Etkinlestir](/tr/api-reference/smart-mode/activate)
+</Update>
+
+<Update label="2026-12-10" description="Test ve TronRental alan adlarındaki webhook URL'leri reddediliyor" tags={["API"]}>
+Uyumluluğu bozan değişiklik: `example.com` ya da `.test`, `.localhost` veya `.internal` altındaki bir ad gibi örnek veya test alan adındaki ya da bir TronRental alan adındaki webhook URL'si kaydedilirken `422` ile reddedilir. Daha önce kaydedilmiş böyle bir URL gönderim almaz. [Webhook'lara genel bakış](/tr/api-reference/webhooks/overview)
+</Update>
+
+<Update label="2026-12-09" description="Webhook olay id'si ve 8 saate kadar yeniden denemeler" tags={["API"]}>
+Her webhook gönderimi bir olay `id`'si taşır; aynısı `X-Webhook-Id` başlığında da bulunur. Aynı olayın yeniden denemesi aynı `id` ile gelir, bu yüzden tekrarı ayıklamak kolaydır. Yanıt yoksa veya `5xx`, `408` ya da `429` gelirse olay yaklaşık 8 saate kadar yeniden denenir; diğer her `3xx` veya `4xx` kesindir. Uyumluluğu bozan değişiklik: portu varsayılan, `80`, `443` ya da bilinen servis portları dışındaki `1024`–`65535` olmayan bir URL kaydedilirken `422` ile reddedilir ve hiçbir şey almaz. [Webhook'lara genel bakış](/tr/api-reference/webhooks/overview)
+</Update>
+
+<Update label="2026-12-08" description="Transfer Paketleri: adres başına tek günlük ücret" tags={["Transfer Packages"]}>
+Transfer Paketlerinin günlük ücreti paket başına değil, adres başına alınır: bir adresteki tüm paketleriniz birlikte her 24 saatte bir transfer öder; bu transfer, hâlâ transferi kalan en eski aktif paketten düşülür. Zaten aktif paketinizin olduğu bir adres için satın alınan paket, tüm transferleriyle başlar. [Transfer Paketleri Genel Bakis](/tr/api-reference/transfer-packages/overview)
+</Update>
+
 <Update label="2026-11-18" description="100 TRX yüklemeden sonra API anahtarları" tags={["API"]}>
 Uyumluluğu bozan değişiklik: yeni bir API anahtarı, hesabınıza yapılan yüklemelerin toplamı en az 100 TRX olduğunda verilir. Bunun altında `POST /auth/api-keys`, eksik tutarı `missing_trx` içinde vererek `403 API_KEY_DEPOSIT_REQUIRED` yanıtı döner. Toplam, şimdiye kadar yatırılan tüm yüklemeleri sayar; bu yüzden bakiyeyi harcamak anahtarı geri almaz. [Kimlik Dogrulama](/tr/authentication)
 </Update>
@@ -16,6 +56,8 @@ Bir adres transfer göndermediği sürece o adresteki tüm paketlerinizi durakla
 
 <Update label="2026-11-18" description="Transfer Paketlerini yeni bir adrese taşıma" tags={["Transfer Packages", "API"]}>
 Transferlerinizi gönderen cüzdan değiştiğinde, tüm paketlerinizi kalan transferleriyle birlikte eski adresten yenisine taşıyın. Taşıma ücretsizdir ve sıklık sınırı yoktur; webhook'unuz `package.moved` alır. [Paketleri Taşı](/tr/api-reference/transfer-packages/move)
+
+2026-12-08 tarihinden itibaren: yeni adreste zaten çalışan paketleriniz olabilir; taşınan transferler onlara eklenir.
 </Update>
 
 <Update label="2026-11-17" description="Node API planlarında daha düşük fiyatlar" tags={["Node API"]}>
@@ -120,6 +162,8 @@ Kontrol panelinde bir çekimi onayladıktan sonra iptal etmek için 20 saniyeniz
 
 <Update label="2026-09-11" description="Webhook'lar: kontrol panelinden ayarlanır, imzalı gönderimler" tags={["API"]}>
 Webhook URL'niz artık hesap başına bir tanedir ve imzalama anahtarını da bulduğunuz kontrol panelinden ayarlanır. Her gönderim bir `X-Webhook-Signature` başlığı ve bir `timestamp` alanı taşır ve en fazla 3 denemeyle yapılır. Geriye dönük uyumsuz değişiklik: API anahtarıyla çağrılan `POST /webhooks/configure`, HTTP 403 `FORBIDDEN_SESSION_TYPE` döndürür. [Webhook yapılandırma](/tr/api-reference/webhooks/configure)
+
+2026-12-09 tarihinden itibaren: `2xx` almayan bir olay yaklaşık 8 saate kadar yeniden denenir.
 </Update>
 
 <Update label="2026-09-10" description="Energy Broadcaster" tags={["Broadcaster"]}>

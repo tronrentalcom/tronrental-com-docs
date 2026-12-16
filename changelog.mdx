@@ -6,6 +6,46 @@ rss: true
 
 New features and changes across the TronRental website, your dashboard and the API. Filter by tag or subscribe to the RSS feed.
 
+<Update label="2026-12-16" description="API keys created by team members" tags={["API"]}>
+Breaking change: an API key that a team member creates on a team account reaches only the routes of the agent tools catalog, with the permissions of the member's role, the same as a connected app. Any other route answers `403 AGENT_ROUTE_CLOSED`; for such a route, use an API key created by the account owner. [Permissions](/agents/reference/permissions)
+</Update>
+
+<Update label="2026-12-15" description="Unlimited bandwidth rental" tags={["Bandwidth", "API"]}>
+Keep bandwidth on an address with no end date. Each next day is bought at your account's price and charged to your balance about 10 minutes before the paid one ends, until you cancel the rental or the balance runs out. Choose from 1 to 100,000 bandwidth a day, and pause, resume or cancel a rental in the dashboard or through the API. [Start Unlimited Rental](/api-reference/bandwidth/start-unlimited-rental)
+</Update>
+
+<Update label="2026-12-14" description="Energy Broadcaster API" tags={["Broadcaster", "API"]}>
+Create, list, change, pause and delete your Energy Broadcaster URLs through the API: the same broadcasters as on the Broadcast page of your dashboard. An API key or a connected app needs the `broadcaster` scope. [Energy Broadcaster Overview](/api-reference/broadcast/overview)
+</Update>
+
+<Update label="2026-12-14" description="Activation cost in quotes and order webhooks" tags={["Energy", "Bandwidth", "API"]}>
+Pass `target_address` to `GET /energy/quote/me` or `GET /bandwidth/quote/me`: if the address does not exist on-chain yet, `activation_cost_trx` shows what activating it costs on top of `total_trx`. The `order.updated` webhook carries the activation cost of the order as well. [Quote Price](/api-reference/energy/quote)
+</Update>
+
+<Update label="2026-12-14" description="Safe retries for Smart Mode, Auto-Bandwidth and Auto-Refill" tags={["Smart Mode", "Auto-Bandwidth", "Auto-Refill", "API"]}>
+Send an `Idempotency-Key` header when you activate Smart Mode or create an Auto-Bandwidth subscription or an Auto-Refill rule: a retry with the same key and the same body returns the first response instead of creating a second one. [Activate](/api-reference/smart-mode/activate)
+</Update>
+
+<Update label="2026-12-13" description="Energy price chart" tags={["Energy"]}>
+The Price page now charts the public energy price over time: candles or a line, timeframes from 5 minutes to 1 week, the volume of paid energy orders and your device's time zone. Scroll back for the history. [Energy price](https://tronrental.com/en/price)
+</Update>
+
+<Update label="2026-12-11" description="Smart Mode: choose the bandwidth guarantee volume" tags={["Smart Mode", "Bandwidth", "API"]}>
+With BW Guarantee on, choose how much bandwidth Smart Mode keeps on the address, from 350 to 5,000 units: 350 covers one USDT transfer, 700 covers two in a row. The daily fee follows the volume; in the API, pass `bw_amount` to Activate. [Activate](/api-reference/smart-mode/activate)
+</Update>
+
+<Update label="2026-12-10" description="Webhook URLs on test and TronRental domains refused" tags={["API"]}>
+Breaking change: a webhook URL on an example or test domain, such as `example.com` or a name under `.test`, `.localhost` or `.internal`, or on a TronRental domain is refused with `422` when you save it. Such a URL saved earlier receives no deliveries. [Webhooks Overview](/api-reference/webhooks/overview)
+</Update>
+
+<Update label="2026-12-09" description="Webhook event id and retries for up to 8 hours" tags={["API"]}>
+Every webhook delivery carries an event `id`, also in the `X-Webhook-Id` header; a retry of the same event has the same `id`, so a repeat is easy to drop. After no answer, a `5xx`, `408` or `429`, an event is retried for up to about 8 hours; any other `3xx` or `4xx` is final. Breaking change: a URL with a port other than the default, `80`, `443` or `1024`–`65535` outside well-known service ports is refused with `422` when saved and receives nothing. [Webhooks Overview](/api-reference/webhooks/overview)
+</Update>
+
+<Update label="2026-12-08" description="Transfer Packages: one daily fee per address" tags={["Transfer Packages"]}>
+The daily fee of Transfer Packages is charged per address, not per package: all your packages on one address pay one transfer every 24 hours together, from the oldest active package that still has transfers left. A package bought for an address where you already have an active package starts with all its transfers. [Transfer Packages Overview](/api-reference/transfer-packages/overview)
+</Update>
+
 <Update label="2026-11-18" description="API keys after top-ups of 100 TRX" tags={["API"]}>
 Breaking change: a new API key is issued once your account's top-ups total at least 100 TRX. Below that, `POST /auth/api-keys` answers `403 API_KEY_DEPOSIT_REQUIRED` with the amount still missing in `missing_trx`. The total counts every top-up ever credited, so spending the balance does not take a key away. [Authentication](/authentication)
 </Update>
@@ -16,6 +56,8 @@ Pause all your packages on an address while it sends no transfers: the daily cha
 
 <Update label="2026-11-18" description="Move Transfer Packages to a new address" tags={["Transfer Packages", "API"]}>
 When the wallet that sends your transfers changes, move all your packages from the old address to the new one with all their remaining transfers. The move is free with no limit on how often, and your webhook receives `package.moved`. [Move Packages](/api-reference/transfer-packages/move)
+
+Since 2026-12-08: the new address may already hold working packages of yours; the moved transfers are added to them.
 </Update>
 
 <Update label="2026-11-17" description="Lower prices for Node API plans" tags={["Node API"]}>
@@ -120,6 +162,8 @@ After you confirm a withdrawal in the dashboard, you have 20 seconds to cancel i
 
 <Update label="2026-09-11" description="Webhooks: set up in the dashboard, signed deliveries" tags={["API"]}>
 Your webhook URL is now one per account and is set in the dashboard, where you also find the signing secret. Each delivery carries an `X-Webhook-Signature` header and a `timestamp` field and is made in up to 3 attempts. Breaking change: `POST /webhooks/configure` called with an API key returns HTTP 403 `FORBIDDEN_SESSION_TYPE`. [Configure webhooks](/api-reference/webhooks/configure)
+
+Since 2026-12-09: an event that did not get a `2xx` is retried for up to about 8 hours.
 </Update>
 
 <Update label="2026-09-10" description="Energy Broadcaster" tags={["Broadcaster"]}>

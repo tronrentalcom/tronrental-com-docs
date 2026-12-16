@@ -2,6 +2,66 @@
 
 What's new in TronRental. The same log, with tag filters and an RSS feed, is published at https://docs.tronrental.com/changelog.
 
+## 2026-12-16 · API keys created by team members
+
+Tags: API
+
+Breaking change: an API key that a team member creates on a team account reaches only the routes of the agent tools catalog, with the permissions of the member's role, the same as a connected app. Any other route answers `403 AGENT_ROUTE_CLOSED`; for such a route, use an API key created by the account owner. [Permissions](https://docs.tronrental.com/agents/reference/permissions)
+
+## 2026-12-15 · Unlimited bandwidth rental
+
+Tags: Bandwidth, API
+
+Keep bandwidth on an address with no end date. Each next day is bought at your account's price and charged to your balance about 10 minutes before the paid one ends, until you cancel the rental or the balance runs out. Choose from 1 to 100,000 bandwidth a day, and pause, resume or cancel a rental in the dashboard or through the API. [Start Unlimited Rental](https://docs.tronrental.com/api-reference/bandwidth/start-unlimited-rental)
+
+## 2026-12-14 · Energy Broadcaster API
+
+Tags: Broadcaster, API
+
+Create, list, change, pause and delete your Energy Broadcaster URLs through the API: the same broadcasters as on the Broadcast page of your dashboard. An API key or a connected app needs the `broadcaster` scope. [Energy Broadcaster Overview](https://docs.tronrental.com/api-reference/broadcast/overview)
+
+## 2026-12-14 · Activation cost in quotes and order webhooks
+
+Tags: Energy, Bandwidth, API
+
+Pass `target_address` to `GET /energy/quote/me` or `GET /bandwidth/quote/me`: if the address does not exist on-chain yet, `activation_cost_trx` shows what activating it costs on top of `total_trx`. The `order.updated` webhook carries the activation cost of the order as well. [Quote Price](https://docs.tronrental.com/api-reference/energy/quote)
+
+## 2026-12-14 · Safe retries for Smart Mode, Auto-Bandwidth and Auto-Refill
+
+Tags: Smart Mode, Auto-Bandwidth, Auto-Refill, API
+
+Send an `Idempotency-Key` header when you activate Smart Mode or create an Auto-Bandwidth subscription or an Auto-Refill rule: a retry with the same key and the same body returns the first response instead of creating a second one. [Activate](https://docs.tronrental.com/api-reference/smart-mode/activate)
+
+## 2026-12-13 · Energy price chart
+
+Tags: Energy
+
+The Price page now charts the public energy price over time: candles or a line, timeframes from 5 minutes to 1 week, the volume of paid energy orders and your device's time zone. Scroll back for the history. [Energy price](https://tronrental.com/en/price)
+
+## 2026-12-11 · Smart Mode: choose the bandwidth guarantee volume
+
+Tags: Smart Mode, Bandwidth, API
+
+With BW Guarantee on, choose how much bandwidth Smart Mode keeps on the address, from 350 to 5,000 units: 350 covers one USDT transfer, 700 covers two in a row. The daily fee follows the volume; in the API, pass `bw_amount` to Activate. [Activate](https://docs.tronrental.com/api-reference/smart-mode/activate)
+
+## 2026-12-10 · Webhook URLs on test and TronRental domains refused
+
+Tags: API
+
+Breaking change: a webhook URL on an example or test domain, such as `example.com` or a name under `.test`, `.localhost` or `.internal`, or on a TronRental domain is refused with `422` when you save it. Such a URL saved earlier receives no deliveries. [Webhooks Overview](https://docs.tronrental.com/api-reference/webhooks/overview)
+
+## 2026-12-09 · Webhook event id and retries for up to 8 hours
+
+Tags: API
+
+Every webhook delivery carries an event `id`, also in the `X-Webhook-Id` header; a retry of the same event has the same `id`, so a repeat is easy to drop. After no answer, a `5xx`, `408` or `429`, an event is retried for up to about 8 hours; any other `3xx` or `4xx` is final. Breaking change: a URL with a port other than the default, `80`, `443` or `1024`–`65535` outside well-known service ports is refused with `422` when saved and receives nothing. [Webhooks Overview](https://docs.tronrental.com/api-reference/webhooks/overview)
+
+## 2026-12-08 · Transfer Packages: one daily fee per address
+
+Tags: Transfer Packages
+
+The daily fee of Transfer Packages is charged per address, not per package: all your packages on one address pay one transfer every 24 hours together, from the oldest active package that still has transfers left. A package bought for an address where you already have an active package starts with all its transfers. [Transfer Packages Overview](https://docs.tronrental.com/api-reference/transfer-packages/overview)
+
 ## 2026-11-18 · API keys after top-ups of 100 TRX
 
 Tags: API
@@ -19,6 +79,8 @@ Pause all your packages on an address while it sends no transfers: the daily cha
 Tags: Transfer Packages, API
 
 When the wallet that sends your transfers changes, move all your packages from the old address to the new one with all their remaining transfers. The move is free with no limit on how often, and your webhook receives `package.moved`. [Move Packages](https://docs.tronrental.com/api-reference/transfer-packages/move)
+
+Since 2026-12-08: the new address may already hold working packages of yours; the moved transfers are added to them.
 
 ## 2026-11-17 · Lower prices for Node API plans
 
@@ -175,6 +237,8 @@ Tags: Energy, API
 Tags: API
 
 Your webhook URL is now one per account and is set in the dashboard, where you also find the signing secret. Each delivery carries an `X-Webhook-Signature` header and a `timestamp` field and is made in up to 3 attempts. Breaking change: `POST /webhooks/configure` called with an API key returns HTTP 403 `FORBIDDEN_SESSION_TYPE`. [Configure webhooks](https://docs.tronrental.com/api-reference/webhooks/configure)
+
+Since 2026-12-09: an event that did not get a `2xx` is retried for up to about 8 hours.
 
 ## 2026-09-10 · Energy Broadcaster
 

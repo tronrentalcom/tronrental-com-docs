@@ -6,6 +6,46 @@ rss: true
 
 TronRental 网站、控制台和 API 的新功能与变更。可按标签筛选，或订阅 RSS 源。
 
+<Update label="2026-12-16" description="团队成员创建的 API 密钥" tags={["API"]}>
+破坏性变更：团队成员在团队账户上创建的 API 密钥只能访问智能体工具目录中的路由，且只具有该成员角色的权限，与已连接的应用相同。其他任何路由都返回 `403 AGENT_ROUTE_CLOSED`；访问这类路由请使用账户所有者创建的 API 密钥。 [权限](/zh/agents/reference/permissions)
+</Update>
+
+<Update label="2026-12-15" description="无限期带宽租赁" tags={["Bandwidth", "API"]}>
+让地址上的带宽保持供应，没有结束日期。每个下一天在已付费的一天结束前约 10 分钟按您账户的价格购买，并从余额中扣款，直到您取消租赁或余额不足。每天可选 1 至 100,000 带宽，并可在控制台或通过 API 暂停、恢复或取消租赁。 [开始无限期租赁](/zh/api-reference/bandwidth/start-unlimited-rental)
+</Update>
+
+<Update label="2026-12-14" description="Energy Broadcaster API" tags={["Broadcaster", "API"]}>
+通过 API 创建、列出、修改、暂停和删除您的 Energy Broadcaster URL，与控制台 Broadcast 页面上的广播器相同。API 密钥或已连接的应用需要 `broadcaster` 权限范围。 [Energy Broadcaster 概述](/zh/api-reference/broadcast/overview)
+</Update>
+
+<Update label="2026-12-14" description="价格估算和订单 Webhook 中的激活费用" tags={["Energy", "Bandwidth", "API"]}>
+向 `GET /energy/quote/me` 或 `GET /bandwidth/quote/me` 传入 `target_address`：如果该地址尚未在链上存在，`activation_cost_trx` 会显示在 `total_trx` 之外激活它的费用。`order.updated` Webhook 也会带上订单的激活费用。 [价格估算](/zh/api-reference/energy/quote)
+</Update>
+
+<Update label="2026-12-14" description="Smart Mode、Auto-Bandwidth 和自动补充的安全重试" tags={["Smart Mode", "Auto-Bandwidth", "Auto-Refill", "API"]}>
+激活 Smart Mode、创建 Auto-Bandwidth 订阅或自动补充规则时，请发送 `Idempotency-Key` 请求头：使用相同密钥和相同请求体的重试会返回第一次的响应，而不会再创建一个。 [激活](/zh/api-reference/smart-mode/activate)
+</Update>
+
+<Update label="2026-12-13" description="能量价格图表" tags={["Energy"]}>
+价格页面现在以图表展示公开能量价格的变化：K 线或折线，时间周期从 5 分钟到 1 周，显示已付款能量订单的成交量，并使用您设备的时区。向后滚动即可查看历史。 [能量价格](https://tronrental.com/zh/price)
+</Update>
+
+<Update label="2026-12-11" description="Smart Mode：选择带宽保障额度" tags={["Smart Mode", "Bandwidth", "API"]}>
+开启 BW Guarantee 后，可选择 Smart Mode 在地址上保持多少带宽，从 350 到 5,000 单位：350 足够一笔 USDT 转账，700 足够连续两笔。每日费用随额度变化；在 API 中向激活接口传入 `bw_amount`。 [激活](/zh/api-reference/smart-mode/activate)
+</Update>
+
+<Update label="2026-12-10" description="拒绝测试域名和 TronRental 域名上的 Webhook URL" tags={["API"]}>
+破坏性变更：位于示例或测试域名（如 `example.com`，或 `.test`、`.localhost`、`.internal` 下的名称）或 TronRental 域名上的 Webhook URL，在保存时会以 `422` 拒绝。此前保存的此类 URL 不会再收到推送。 [Webhook 概览](/zh/api-reference/webhooks/overview)
+</Update>
+
+<Update label="2026-12-09" description="Webhook 事件 id 与最长 8 小时的重试" tags={["API"]}>
+每次 Webhook 推送都带有事件 `id`，也在 `X-Webhook-Id` 请求头中；同一事件的重试使用相同的 `id`，因此很容易丢弃重复。没有响应、返回 `5xx`、`408` 或 `429` 时，事件会重试最长约 8 小时；其他任何 `3xx` 或 `4xx` 均为最终结果。破坏性变更：端口不是默认端口、`80`、`443`，也不在 `1024`–`65535`（不含知名服务端口）范围内的 URL，保存时以 `422` 拒绝，且收不到任何推送。 [Webhook 概览](/zh/api-reference/webhooks/overview)
+</Update>
+
+<Update label="2026-12-08" description="转账套餐：每个地址只收一份每日费用" tags={["Transfer Packages"]}>
+转账套餐的每日费用按地址收取，而不是按套餐：您在同一地址上的所有套餐每 24 小时合计支付一笔转账，从仍有剩余转账的最早的有效套餐中扣除。为已有有效套餐的地址购买的新套餐，从全部转账次数开始。 [转账套餐概述](/zh/api-reference/transfer-packages/overview)
+</Update>
+
 <Update label="2026-11-18" description="充值累计 100 TRX 后可创建 API 密钥" tags={["API"]}>
 破坏性变更：账户充值累计达到 100 TRX 后才会签发新的 API 密钥。未达到时，`POST /auth/api-keys` 返回 `403 API_KEY_DEPOSIT_REQUIRED`，`missing_trx` 中给出还需充值的金额。累计金额计入所有曾经到账的充值，因此花掉余额不会收回密钥。[身份验证](/zh/authentication)
 </Update>
@@ -16,6 +56,8 @@ TronRental 网站、控制台和 API 的新功能与变更。可按标签筛选�
 
 <Update label="2026-11-18" description="将转账套餐迁移到新地址" tags={["Transfer Packages", "API"]}>
 发送转账的钱包更换后，可将旧地址上的全部套餐连同剩余转账次数迁移到新地址。迁移免费且不限次数，Webhook 会收到 `package.moved`。[迁移套餐](/zh/api-reference/transfer-packages/move)
+
+自 2026-12-08 起：新地址上可以已有您正在使用的套餐，迁移过来的转账会加到这些套餐中。
 </Update>
 
 <Update label="2026-11-17" description="Node API 套餐降价" tags={["Node API"]}>
@@ -120,6 +162,8 @@ Energy Broadcaster 现在不再只服务于 USDT：其他 TRC-20 代币的转账
 
 <Update label="2026-09-11" description="Webhook：在控制台设置，带签名的推送" tags={["API"]}>
 每个账户使用单一的 Webhook URL，在控制台中设置，签名密钥也在那里查看。每次推送都带有 `X-Webhook-Signature` 请求头和 `timestamp` 字段，最多尝试 3 次。不兼容变更：使用 API 密钥调用 `POST /webhooks/configure` 会返回 HTTP 403 `FORBIDDEN_SESSION_TYPE`。[配置 Webhook](/zh/api-reference/webhooks/configure)
+
+自 2026-12-09 起：未收到 `2xx` 的事件会重试最长约 8 小时。
 </Update>
 
 <Update label="2026-09-10" description="Energy Broadcaster" tags={["Broadcaster"]}>
