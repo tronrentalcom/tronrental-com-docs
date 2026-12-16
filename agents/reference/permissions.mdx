@@ -36,6 +36,8 @@ Until the account's top-ups total 100 TRX, the consent screen grants `view` and 
 
 On the consent screen you choose which account the app works on: your own or a team account where you manage API keys. A team member can grant only the permissions their role has, cannot grant `staking` or `node_api_plan`, and cannot remove the daily cap (`OAUTH_UNCAPPED_OWNER_ONLY`).
 
+An API key that a team member creates on a team account is held to the same catalog: it can call only the routes in the [tools reference](/agents/reference/tools), withdrawal routes included, and only with the permissions of the member's role. Any other route answers `403 AGENT_ROUTE_CLOSED`. For such a route, use an API key created by the account owner.
+
 ## API key or connected app
 
 | | Connected app (OAuth) | API key |
