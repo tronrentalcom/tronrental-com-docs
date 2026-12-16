@@ -62,6 +62,48 @@ Tags: Transfer Packages
 
 The daily fee of Transfer Packages is charged per address, not per package: all your packages on one address pay one transfer every 24 hours together, from the oldest active package that still has transfers left. A package bought for an address where you already have an active package starts with all its transfers. [Transfer Packages Overview](https://docs.tronrental.com/api-reference/transfer-packages/overview)
 
+## 2026-12-07 · Energy Broadcaster: allowed sender addresses
+
+Tags: Broadcaster
+
+List your wallets' addresses in the broadcaster settings, up to 100, and only transactions from them get energy; a transaction from any other address is rejected and nothing is charged. With the list empty, any address can use the broadcaster, as before. [Energy Broadcaster](https://docs.tronrental.com/resources/energy-broadcaster)
+
+## 2026-11-27 · Withdrawal amounts in whole SUN
+
+Tags: Withdrawals, API
+
+Breaking change: the withdrawal amount `amount_trx` takes at most 6 decimal places (1 SUN). A finer amount is refused with `422` before anything is charged, instead of being rounded; trailing zeros are fine. This applies to TRX and USDT withdrawals. [Withdrawals](https://docs.tronrental.com/api-reference/account/withdrawals)
+
+## 2026-11-27 · Auto-Refill rules: 10 TRX for a new account
+
+Tags: Auto-Refill, API
+
+Breaking change: creating an energy or bandwidth Auto-Refill rule needs at least 10 TRX on the balance, unless the account has ever deposited 10 TRX in total. Otherwise the request is refused with `402 INSUFFICIENT_BALANCE` and `required_trx`, and no rule is created. [Create Energy Rule](https://docs.tronrental.com/api-reference/auto-refill/create-energy-rule)
+
+## 2026-11-25 · Transfer Packages: switch BW Guarantee on a bought package
+
+Tags: Transfer Packages, Bandwidth, API
+
+Turn BW Guarantee on or off for an active or paused package. Turning it on charges the guarantee fee for the transfers left; turning it off refunds that fee and takes the bandwidth back. Asking for the state the package already has changes nothing, so a retry is safe. [Switch BW Guarantee](https://docs.tronrental.com/api-reference/transfer-packages/set-bw)
+
+## 2026-11-25 · Transfer Packages: name and archive wallets
+
+Tags: Transfer Packages, API
+
+Give each wallet of your Transfer Packages a name of up to 50 characters, move a wallet whose packages are all closed to the archive and restore it later, and list your packages page by page with the archive kept apart. [List Packages by Page](https://docs.tronrental.com/api-reference/transfer-packages/list-page)
+
+## 2026-11-20 · AI agents over MCP
+
+Tags: API
+
+Connect Claude, ChatGPT, Claude Code, Cursor or any other MCP client to your account at `https://mcp.tronrental.com/mcp`. It signs in with TronRental, with nothing to install and no API key to copy, and can quote and buy energy and bandwidth, run subscriptions and create invoices. You approve each connection, choose its permissions and set its daily spending cap. [Connect an AI agent](https://tronrental.com/en/mcp)
+
+## 2026-11-19 · Auto-renewing bandwidth rental retired
+
+Tags: Bandwidth, API
+
+Breaking change: the auto-renewing bandwidth rental is retired. `POST /bandwidth/rentals`, `GET /bandwidth/rentals` and the rental cancel endpoint answer `404`. To keep bandwidth on an address, use Auto-Bandwidth. [Auto Bandwidth Overview](https://docs.tronrental.com/api-reference/auto-bandwidth/overview)
+
 ## 2026-11-18 · API keys after top-ups of 100 TRX
 
 Tags: API

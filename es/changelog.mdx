@@ -46,6 +46,34 @@ Cada entrega de webhook lleva un `id` de evento, también en el encabezado `X-We
 La tarifa diaria de los Paquetes de Transferencias se cobra por dirección, no por paquete: todos tus paquetes en una dirección pagan juntos una transferencia cada 24 horas, del paquete activo más antiguo que aún tenga transferencias. Un paquete comprado para una dirección donde ya tienes un paquete activo empieza con todas sus transferencias. [Vision general de Paquetes de Transferencias](/es/api-reference/transfer-packages/overview)
 </Update>
 
+<Update label="2026-12-07" description="Energy Broadcaster: direcciones de remitente permitidas" tags={["Broadcaster"]}>
+Indica en los ajustes del broadcaster las direcciones de tus billeteras, hasta 100, y solo las transacciones desde ellas recibirán energía; una transacción desde cualquier otra dirección se rechaza y no se cobra nada. Con la lista vacía, cualquier dirección puede usar el broadcaster, como antes. [Energy Broadcaster](/es/resources/energy-broadcaster)
+</Update>
+
+<Update label="2026-11-27" description="Importes de retiro en SUN enteros" tags={["Withdrawals", "API"]}>
+Cambio incompatible: el importe del retiro `amount_trx` admite como máximo 6 decimales (1 SUN). Un importe más fino se rechaza con `422` antes de cobrar nada, en lugar de redondearse; los ceros finales no afectan. Se aplica a retiros de TRX y de USDT. [Retiros](/es/api-reference/account/withdrawals)
+</Update>
+
+<Update label="2026-11-27" description="Reglas de Recarga automática: 10 TRX para una cuenta nueva" tags={["Auto-Refill", "API"]}>
+Cambio incompatible: crear una regla de Recarga automática de energía o de bandwidth requiere al menos 10 TRX de saldo, salvo que la cuenta haya depositado alguna vez 10 TRX en total. Si no, la solicitud se rechaza con `402 INSUFFICIENT_BALANCE` y `required_trx`, y no se crea ninguna regla. [Crear regla de energía](/es/api-reference/auto-refill/create-energy-rule)
+</Update>
+
+<Update label="2026-11-25" description="Paquetes de Transferencias: activar la BW Guarantee en un paquete comprado" tags={["Transfer Packages", "Bandwidth", "API"]}>
+Activa o desactiva la BW Guarantee de un paquete activo o en pausa. Activarla cobra la tarifa de la garantía por las transferencias restantes; desactivarla la reembolsa y retira el bandwidth. Pedir el estado que el paquete ya tiene no cambia nada, así que un reintento es seguro. [Garantía BW del paquete](/es/api-reference/transfer-packages/set-bw)
+</Update>
+
+<Update label="2026-11-25" description="Paquetes de Transferencias: nombrar y archivar billeteras" tags={["Transfer Packages", "API"]}>
+Pon a cada billetera de tus Paquetes de Transferencias un nombre de hasta 50 caracteres, archiva una billetera cuyos paquetes estén todos cerrados y restáurala después, y lista tus paquetes por páginas con el archivo aparte. [Listar paquetes por páginas](/es/api-reference/transfer-packages/list-page)
+</Update>
+
+<Update label="2026-11-20" description="Agentes de IA mediante MCP" tags={["API"]}>
+Conecta Claude, ChatGPT, Claude Code, Cursor o cualquier otro cliente MCP a tu cuenta en `https://mcp.tronrental.com/mcp`. Inicia sesión con TronRental, sin instalar nada ni copiar una clave API, y puede calcular precios y comprar energía y bandwidth, gestionar suscripciones y crear facturas. Tú apruebas cada conexión, eliges sus permisos y fijas su límite de gasto diario. [Conectar un agente de IA](https://tronrental.com/es/mcp)
+</Update>
+
+<Update label="2026-11-19" description="Se retira el alquiler de bandwidth con renovación automática" tags={["Bandwidth", "API"]}>
+Cambio incompatible: se retira el alquiler de bandwidth con renovación automática. `POST /bandwidth/rentals`, `GET /bandwidth/rentals` y la cancelación del alquiler responden `404`. Para mantener bandwidth en una dirección, usa Auto-Bandwidth. [Descripción general de Bandwidth automático](/es/api-reference/auto-bandwidth/overview)
+</Update>
+
 <Update label="2026-11-18" description="Claves API tras recargas de 100 TRX" tags={["API"]}>
 Cambio incompatible: una nueva clave API se emite cuando las recargas de tu cuenta suman al menos 100 TRX. Por debajo, `POST /auth/api-keys` responde `403 API_KEY_DEPOSIT_REQUIRED` con el importe que falta en `missing_trx`. El total cuenta todas las recargas acreditadas, así que gastar el saldo no te quita la clave. [Autenticacion](/es/authentication)
 </Update>

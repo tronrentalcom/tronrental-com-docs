@@ -46,6 +46,34 @@ TronRental 网站、控制台和 API 的新功能与变更。可按标签筛选�
 转账套餐的每日费用按地址收取，而不是按套餐：您在同一地址上的所有套餐每 24 小时合计支付一笔转账，从仍有剩余转账的最早的有效套餐中扣除。为已有有效套餐的地址购买的新套餐，从全部转账次数开始。 [转账套餐概述](/zh/api-reference/transfer-packages/overview)
 </Update>
 
+<Update label="2026-12-07" description="Energy Broadcaster：允许的发送地址" tags={["Broadcaster"]}>
+在广播器设置中列出您钱包的地址，最多 100 个，之后只有来自这些地址的交易才会获得能量；来自其他任何地址的交易会被拒绝，且不收取任何费用。列表为空时，与以前一样，任何地址都可以使用该广播器。 [Energy Broadcaster](/zh/resources/energy-broadcaster)
+</Update>
+
+<Update label="2026-11-27" description="提现金额精确到整 SUN" tags={["Withdrawals", "API"]}>
+破坏性变更：提现金额 `amount_trx` 最多 6 位小数（1 SUN）。更精细的金额会在任何扣款之前以 `422` 拒绝，而不再被四舍五入；末尾的零不受影响。此规则适用于 TRX 和 USDT 提现。 [提现](/zh/api-reference/account/withdrawals)
+</Update>
+
+<Update label="2026-11-27" description="自动补充规则：新账户需要 10 TRX" tags={["Auto-Refill", "API"]}>
+破坏性变更：创建能量或带宽自动补充规则时，余额至少需要 10 TRX，除非账户累计充值曾达到 10 TRX。否则请求会以 `402 INSUFFICIENT_BALANCE` 和 `required_trx` 拒绝，且不会创建规则。 [创建能量规则](/zh/api-reference/auto-refill/create-energy-rule)
+</Update>
+
+<Update label="2026-11-25" description="转账套餐：为已购套餐切换 BW Guarantee" tags={["Transfer Packages", "Bandwidth", "API"]}>
+为有效或已暂停的套餐开启或关闭 BW Guarantee。开启时按剩余转账次数收取保证费用；关闭时退还该费用并收回带宽。请求套餐已处于的状态不会做任何更改，因此重试是安全的。 [切换带宽保证](/zh/api-reference/transfer-packages/set-bw)
+</Update>
+
+<Update label="2026-11-25" description="转账套餐：为钱包命名并归档" tags={["Transfer Packages", "API"]}>
+为转账套餐的每个钱包设置最多 50 个字符的名称，将所有套餐都已结束的钱包移入归档并可随时恢复，还可以分页列出套餐，归档单独显示。 [分页列出套餐](/zh/api-reference/transfer-packages/list-page)
+</Update>
+
+<Update label="2026-11-20" description="通过 MCP 连接 AI 智能体" tags={["API"]}>
+将 Claude、ChatGPT、Claude Code、Cursor 或任何其他 MCP 客户端通过 `https://mcp.tronrental.com/mcp` 连接到您的账户。它通过 TronRental 登录，无需安装任何东西，也无需复制 API 密钥，可以估算价格、购买能量和带宽、管理订阅并创建账单。每个连接都由您批准，由您选择其权限并设置每日支出上限。 [连接 AI 智能体](https://tronrental.com/zh/mcp)
+</Update>
+
+<Update label="2026-11-19" description="自动续订带宽租赁已停用" tags={["Bandwidth", "API"]}>
+破坏性变更：自动续订的带宽租赁已停用。`POST /bandwidth/rentals`、`GET /bandwidth/rentals` 和取消租赁的接口返回 `404`。要在地址上保持带宽，请使用 Auto-Bandwidth。 [自动带宽概述](/zh/api-reference/auto-bandwidth/overview)
+</Update>
+
 <Update label="2026-11-18" description="充值累计 100 TRX 后可创建 API 密钥" tags={["API"]}>
 破坏性变更：账户充值累计达到 100 TRX 后才会签发新的 API 密钥。未达到时，`POST /auth/api-keys` 返回 `403 API_KEY_DEPOSIT_REQUIRED`，`missing_trx` 中给出还需充值的金额。累计金额计入所有曾经到账的充值，因此花掉余额不会收回密钥。[身份验证](/zh/authentication)
 </Update>

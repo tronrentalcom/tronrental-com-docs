@@ -46,6 +46,34 @@ Her webhook gönderimi bir olay `id`'si taşır; aynısı `X-Webhook-Id` başlı
 Transfer Paketlerinin günlük ücreti paket başına değil, adres başına alınır: bir adresteki tüm paketleriniz birlikte her 24 saatte bir transfer öder; bu transfer, hâlâ transferi kalan en eski aktif paketten düşülür. Zaten aktif paketinizin olduğu bir adres için satın alınan paket, tüm transferleriyle başlar. [Transfer Paketleri Genel Bakis](/tr/api-reference/transfer-packages/overview)
 </Update>
 
+<Update label="2026-12-07" description="Energy Broadcaster: izin verilen gönderici adresleri" tags={["Broadcaster"]}>
+Broadcaster ayarlarında cüzdanlarınızın adreslerini, en fazla 100 tane, listeleyin; enerjiyi yalnızca bu adreslerden gelen işlemler alır. Başka bir adresten gelen işlem reddedilir ve hiçbir ücret alınmaz. Liste boşsa, eskisi gibi her adres broadcaster'ı kullanabilir. [Energy Broadcaster](/tr/resources/energy-broadcaster)
+</Update>
+
+<Update label="2026-11-27" description="Çekim tutarları tam SUN olarak" tags={["Withdrawals", "API"]}>
+Uyumluluğu bozan değişiklik: çekim tutarı `amount_trx` en fazla 6 ondalık basamak (1 SUN) kabul eder. Daha hassas bir tutar yuvarlanmak yerine, herhangi bir ücret alınmadan önce `422` ile reddedilir; sondaki sıfırlar sorun değildir. Kural TRX ve USDT çekimleri için geçerlidir. [Cekimler](/tr/api-reference/account/withdrawals)
+</Update>
+
+<Update label="2026-11-27" description="Otomatik Dolum kuralları: yeni hesap için 10 TRX" tags={["Auto-Refill", "API"]}>
+Uyumluluğu bozan değişiklik: enerji veya bant genişliği için Otomatik Dolum kuralı oluşturmak, hesap toplamda hiç 10 TRX yatırmadıysa bakiyede en az 10 TRX gerektirir. Aksi halde istek `402 INSUFFICIENT_BALANCE` ve `required_trx` ile reddedilir ve kural oluşturulmaz. [Enerji Kuralı Oluştur](/tr/api-reference/auto-refill/create-energy-rule)
+</Update>
+
+<Update label="2026-11-25" description="Transfer Paketleri: satın alınmış pakette BW Guarantee'yi açıp kapatın" tags={["Transfer Packages", "Bandwidth", "API"]}>
+Aktif veya duraklatılmış bir pakette BW Guarantee'yi açın ya da kapatın. Açmak, kalan transferler için garanti ücretini tahsil eder; kapatmak bu ücreti iade eder ve bant genişliğini geri alır. Paketin zaten sahip olduğu durumu istemek hiçbir şeyi değiştirmez, bu yüzden yeniden deneme güvenlidir. [Paket BW Garantisi](/tr/api-reference/transfer-packages/set-bw)
+</Update>
+
+<Update label="2026-11-25" description="Transfer Paketleri: cüzdanlara ad verin ve arşivleyin" tags={["Transfer Packages", "API"]}>
+Transfer Paketlerinizin her cüzdanına en fazla 50 karakterlik bir ad verin, tüm paketleri kapanmış bir cüzdanı arşive taşıyıp sonra geri getirin ve paketlerinizi arşiv ayrı olmak üzere sayfa sayfa listeleyin. [Paketleri Sayfa Sayfa Listele](/tr/api-reference/transfer-packages/list-page)
+</Update>
+
+<Update label="2026-11-20" description="MCP üzerinden yapay zekâ ajanları" tags={["API"]}>
+Claude, ChatGPT, Claude Code, Cursor veya başka bir MCP istemcisini `https://mcp.tronrental.com/mcp` adresinden hesabınıza bağlayın. İstemci TronRental ile giriş yapar; hiçbir şey kurmanız veya API anahtarı kopyalamanız gerekmez. Fiyat hesaplayabilir, enerji ve bant genişliği satın alabilir, abonelikleri yönetebilir ve fatura oluşturabilir. Her bağlantıyı siz onaylar, izinlerini seçer ve günlük harcama sınırını belirlersiniz. [Bir yapay zekâ ajanı bağlayın](https://tronrental.com/tr/mcp)
+</Update>
+
+<Update label="2026-11-19" description="Otomatik yenilenen bant genişliği kiralama kaldırıldı" tags={["Bandwidth", "API"]}>
+Uyumluluğu bozan değişiklik: otomatik yenilenen bant genişliği kiralama kaldırıldı. `POST /bandwidth/rentals`, `GET /bandwidth/rentals` ve kiralama iptali `404` yanıtı döner. Bir adreste bant genişliği tutmak için Auto-Bandwidth kullanın. [Otomatik Bandwidth Genel Bakış](/tr/api-reference/auto-bandwidth/overview)
+</Update>
+
 <Update label="2026-11-18" description="100 TRX yüklemeden sonra API anahtarları" tags={["API"]}>
 Uyumluluğu bozan değişiklik: yeni bir API anahtarı, hesabınıza yapılan yüklemelerin toplamı en az 100 TRX olduğunda verilir. Bunun altında `POST /auth/api-keys`, eksik tutarı `missing_trx` içinde vererek `403 API_KEY_DEPOSIT_REQUIRED` yanıtı döner. Toplam, şimdiye kadar yatırılan tüm yüklemeleri sayar; bu yüzden bakiyeyi harcamak anahtarı geri almaz. [Kimlik Dogrulama](/tr/authentication)
 </Update>

@@ -46,6 +46,34 @@ Every webhook delivery carries an event `id`, also in the `X-Webhook-Id` header;
 The daily fee of Transfer Packages is charged per address, not per package: all your packages on one address pay one transfer every 24 hours together, from the oldest active package that still has transfers left. A package bought for an address where you already have an active package starts with all its transfers. [Transfer Packages Overview](/api-reference/transfer-packages/overview)
 </Update>
 
+<Update label="2026-12-07" description="Energy Broadcaster: allowed sender addresses" tags={["Broadcaster"]}>
+List your wallets' addresses in the broadcaster settings, up to 100, and only transactions from them get energy; a transaction from any other address is rejected and nothing is charged. With the list empty, any address can use the broadcaster, as before. [Energy Broadcaster](/resources/energy-broadcaster)
+</Update>
+
+<Update label="2026-11-27" description="Withdrawal amounts in whole SUN" tags={["Withdrawals", "API"]}>
+Breaking change: the withdrawal amount `amount_trx` takes at most 6 decimal places (1 SUN). A finer amount is refused with `422` before anything is charged, instead of being rounded; trailing zeros are fine. This applies to TRX and USDT withdrawals. [Withdrawals](/api-reference/account/withdrawals)
+</Update>
+
+<Update label="2026-11-27" description="Auto-Refill rules: 10 TRX for a new account" tags={["Auto-Refill", "API"]}>
+Breaking change: creating an energy or bandwidth Auto-Refill rule needs at least 10 TRX on the balance, unless the account has ever deposited 10 TRX in total. Otherwise the request is refused with `402 INSUFFICIENT_BALANCE` and `required_trx`, and no rule is created. [Create Energy Rule](/api-reference/auto-refill/create-energy-rule)
+</Update>
+
+<Update label="2026-11-25" description="Transfer Packages: switch BW Guarantee on a bought package" tags={["Transfer Packages", "Bandwidth", "API"]}>
+Turn BW Guarantee on or off for an active or paused package. Turning it on charges the guarantee fee for the transfers left; turning it off refunds that fee and takes the bandwidth back. Asking for the state the package already has changes nothing, so a retry is safe. [Switch BW Guarantee](/api-reference/transfer-packages/set-bw)
+</Update>
+
+<Update label="2026-11-25" description="Transfer Packages: name and archive wallets" tags={["Transfer Packages", "API"]}>
+Give each wallet of your Transfer Packages a name of up to 50 characters, move a wallet whose packages are all closed to the archive and restore it later, and list your packages page by page with the archive kept apart. [List Packages by Page](/api-reference/transfer-packages/list-page)
+</Update>
+
+<Update label="2026-11-20" description="AI agents over MCP" tags={["API"]}>
+Connect Claude, ChatGPT, Claude Code, Cursor or any other MCP client to your account at `https://mcp.tronrental.com/mcp`. It signs in with TronRental, with nothing to install and no API key to copy, and can quote and buy energy and bandwidth, run subscriptions and create invoices. You approve each connection, choose its permissions and set its daily spending cap. [Connect an AI agent](https://tronrental.com/en/mcp)
+</Update>
+
+<Update label="2026-11-19" description="Auto-renewing bandwidth rental retired" tags={["Bandwidth", "API"]}>
+Breaking change: the auto-renewing bandwidth rental is retired. `POST /bandwidth/rentals`, `GET /bandwidth/rentals` and the rental cancel endpoint answer `404`. To keep bandwidth on an address, use Auto-Bandwidth. [Auto Bandwidth Overview](/api-reference/auto-bandwidth/overview)
+</Update>
+
 <Update label="2026-11-18" description="API keys after top-ups of 100 TRX" tags={["API"]}>
 Breaking change: a new API key is issued once your account's top-ups total at least 100 TRX. Below that, `POST /auth/api-keys` answers `403 API_KEY_DEPOSIT_REQUIRED` with the amount still missing in `missing_trx`. The total counts every top-up ever credited, so spending the balance does not take a key away. [Authentication](/authentication)
 </Update>
