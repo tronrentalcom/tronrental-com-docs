@@ -36,6 +36,8 @@ Hasta que las recargas de la cuenta sumen 100 TRX, la pantalla de consentimiento
 
 En la pantalla de consentimiento eliges en qué cuenta trabaja la app: la tuya o una cuenta de equipo donde gestionas claves API. Un miembro del equipo solo puede conceder los permisos que tiene su rol, no puede conceder `staking` ni `node_api_plan` y no puede quitar el límite diario (`OAUTH_UNCAPPED_OWNER_ONLY`).
 
+Una clave API que un miembro del equipo crea en una cuenta de equipo está sujeta al mismo catálogo: solo puede llamar a las rutas de la [referencia de herramientas](/es/agents/reference/tools), incluidas las de retiro, y solo con los permisos del rol del miembro. Cualquier otra ruta responde `403 AGENT_ROUTE_CLOSED`. Para una ruta así, usa una clave API creada por el propietario de la cuenta.
+
 ## Clave API o app conectada
 
 | | App conectada (OAuth) | Clave API |

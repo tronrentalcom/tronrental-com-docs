@@ -72,6 +72,7 @@ Standart biçimde, `detail.error.code` altında döndürülür:
 | `ACCOUNT_BLOCKED` | `403` | Bu hesap için API erişimi engellendi |
 | `FORBIDDEN` | `403` | Anahtarda bu uç noktanın gerektirdiği kapsam yok ya da isteğin IP'si anahtarın izin listesinde değil |
 | `NODE_API_KEY_ONLY` | `403` | Bu API'ye bir Node API anahtarı gönderildi — bu anahtar yalnızca `node.tronrental.com` adresinde çalışır |
+| `AGENT_ROUTE_CLOSED` | `403` | Rota [araç kataloğunda](/tr/agents/reference/tools) değil. Bağlı bir uygulamaya (OAuth) ve bir ekip üyesinin ekip hesabında oluşturduğu API anahtarına döner. Katalogdaki bir rotayı çağırın veya hesap sahibinin oluşturduğu bir API anahtarı kullanın |
 | `API_KEY_DEPOSIT_REQUIRED` | `403` | Yeni bir API anahtarı için toplam 100 TRX yükleme gerekir. Anahtar oluşturulurken ve bu nedenle kapatılmış bir anahtar açılırken döner. `error.required_trx` eşiği, `error.missing_trx` yüklenmesi gereken kalan tutarı gösterir (TRX, metin olarak) — bkz. [Kimlik Doğrulama](/tr/authentication) |
 | `INSUFFICIENT_BALANCE` | `402` | Bu işlem için hesap bakiyesi yetersiz |
 | `PRICE_CHANGED` | `409` | Sipariş, gönderdiğiniz `max_price_trx` değerinden pahalı. Hiçbir ücret alınmadı — yeni bir fiyat teklifi alın ve tekrar deneyin |
