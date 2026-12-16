@@ -1,0 +1,263 @@
+---
+title: "Registro de alterações"
+description: "Novidades da TronRental: aluguel de energia e largura de banda, automação, pagamentos, saques, staking e a API"
+rss: true
+---
+
+Novos recursos e mudanças no site da TronRental, no seu painel e na API. Filtre por tag ou assine o feed RSS.
+
+<Update label="2026-12-16" description="Chaves de API criadas por membros da equipe" tags={["API"]}>
+Mudança incompatível: uma chave de API que um membro da equipe cria em uma conta de equipe só alcança as rotas do catálogo de ferramentas do agente, com as permissões da função do membro, assim como um app conectado. Qualquer outra rota responde `403 AGENT_ROUTE_CLOSED`; para essa rota, use uma chave de API criada pelo titular da conta. [Permissões](/pt/agents/reference/permissions)
+</Update>
+
+<Update label="2026-12-15" description="Aluguel ilimitado de largura de banda" tags={["Bandwidth", "API"]}>
+Mantenha largura de banda em um endereço sem data de término. Cada dia seguinte é comprado ao preço da sua conta e cobrado do seu saldo cerca de 10 minutos antes de o dia pago terminar, até você cancelar o aluguel ou o saldo acabar. Escolha de 1 a 100.000 de largura de banda por dia e pause, retome ou cancele um aluguel no painel ou pela API. [Iniciar aluguel ilimitado](/pt/api-reference/bandwidth/start-unlimited-rental)
+</Update>
+
+<Update label="2026-12-14" description="API do Energy Broadcaster" tags={["Broadcaster", "API"]}>
+Crie, liste, altere, pause e exclua suas URLs do Energy Broadcaster pela API: são os mesmos broadcasters da página Broadcast do seu painel. Uma chave de API ou um app conectado precisa do escopo `broadcaster`. [Visão Geral do Energy Broadcaster](/pt/api-reference/broadcast/overview)
+</Update>
+
+<Update label="2026-12-14" description="Custo de ativação nas cotações e nos webhooks de pedidos" tags={["Energy", "Bandwidth", "API"]}>
+Passe `target_address` para `GET /energy/quote/me` ou `GET /bandwidth/quote/me`: se o endereço ainda não existe na rede, `activation_cost_trx` mostra quanto custa ativá-lo além de `total_trx`. O webhook `order.updated` também traz o custo de ativação do pedido. [Calcular preço](/pt/api-reference/energy/quote)
+</Update>
+
+<Update label="2026-12-14" description="Novas tentativas seguras para Smart Mode, Auto-Bandwidth e Recarga automática" tags={["Smart Mode", "Auto-Bandwidth", "Auto-Refill", "API"]}>
+Envie um cabeçalho `Idempotency-Key` ao ativar o Smart Mode ou criar uma assinatura de Auto-Bandwidth ou uma regra de Recarga automática: uma nova tentativa com a mesma chave e o mesmo corpo retorna a primeira resposta em vez de criar uma segunda. [Ativar](/pt/api-reference/smart-mode/activate)
+</Update>
+
+<Update label="2026-12-13" description="Gráfico do preço da energia" tags={["Energy"]}>
+A página de preços agora mostra em um gráfico como o preço público da energia muda: velas ou linha, intervalos de 5 minutos a 1 semana, o volume de pedidos de energia pagos e o fuso horário do seu dispositivo. Role para trás para ver o histórico. [Preço da energia](https://tronrental.com/pt/price)
+</Update>
+
+<Update label="2026-12-11" description="Smart Mode: escolha o volume da garantia de largura de banda" tags={["Smart Mode", "Bandwidth", "API"]}>
+Com o BW Guarantee ativado, escolha quanta largura de banda o Smart Mode mantém no endereço, de 350 a 5.000 unidades: 350 cobre uma transferência de USDT e 700 cobre duas seguidas. A taxa diária acompanha o volume; na API, passe `bw_amount` para Ativar. [Ativar](/pt/api-reference/smart-mode/activate)
+</Update>
+
+<Update label="2026-12-10" description="URLs de webhook em domínios de teste e da TronRental recusadas" tags={["API"]}>
+Mudança incompatível: uma URL de webhook em um domínio de exemplo ou de teste, como `example.com` ou um nome sob `.test`, `.localhost` ou `.internal`, ou em um domínio da TronRental é recusada com `422` ao ser salva. Uma URL assim salva antes não recebe entregas. [Webhooks — visão geral](/pt/api-reference/webhooks/overview)
+</Update>
+
+<Update label="2026-12-09" description="id de evento do webhook e novas tentativas por até 8 horas" tags={["API"]}>
+Cada entrega de webhook traz um `id` de evento, também no cabeçalho `X-Webhook-Id`; uma nova tentativa do mesmo evento tem o mesmo `id`, então é fácil descartar uma repetição. Sem resposta, ou diante de um `5xx`, `408` ou `429`, um evento é tentado de novo por até cerca de 8 horas; qualquer outro `3xx` ou `4xx` é final. Mudança incompatível: uma URL com porta diferente da padrão, `80`, `443` ou `1024`–`65535` fora das portas de serviços conhecidos é recusada com `422` ao ser salva e não recebe nada. [Webhooks — visão geral](/pt/api-reference/webhooks/overview)
+</Update>
+
+<Update label="2026-12-08" description="Pacotes de Transferência: uma taxa diária por endereço" tags={["Transfer Packages"]}>
+A taxa diária dos Pacotes de Transferência é cobrada por endereço, não por pacote: todos os seus pacotes em um endereço pagam juntos uma transferência a cada 24 horas, do pacote ativo mais antigo que ainda tem transferências. Um pacote comprado para um endereço onde você já tem um pacote ativo começa com todas as suas transferências. [Visão Geral dos Pacotes de Transferência](/pt/api-reference/transfer-packages/overview)
+</Update>
+
+<Update label="2026-12-07" description="Energy Broadcaster: endereços de remetente permitidos" tags={["Broadcaster"]}>
+Informe nas configurações do broadcaster os endereços das suas carteiras, até 100, e só as transações vindas deles recebem energia; uma transação de qualquer outro endereço é rejeitada e nada é cobrado. Com a lista vazia, qualquer endereço pode usar o broadcaster, como antes. [Energy Broadcaster](/pt/resources/energy-broadcaster)
+</Update>
+
+<Update label="2026-11-27" description="Valores de saque em SUN inteiros" tags={["Withdrawals", "API"]}>
+Mudança incompatível: o valor do saque `amount_trx` aceita no máximo 6 casas decimais (1 SUN). Um valor mais fino é recusado com `422` antes de qualquer cobrança, em vez de ser arredondado; zeros à direita não atrapalham. Vale para saques de TRX e de USDT. [Saques](/pt/api-reference/account/withdrawals)
+</Update>
+
+<Update label="2026-11-27" description="Regras de Recarga automática: 10 TRX para uma conta nova" tags={["Auto-Refill", "API"]}>
+Mudança incompatível: criar uma regra de Recarga automática de energia ou de largura de banda exige pelo menos 10 TRX de saldo, a menos que a conta já tenha depositado 10 TRX no total. Caso contrário, a solicitação é recusada com `402 INSUFFICIENT_BALANCE` e `required_trx`, e nenhuma regra é criada. [Criar regra de energia](/pt/api-reference/auto-refill/create-energy-rule)
+</Update>
+
+<Update label="2026-11-25" description="Pacotes de Transferência: ligar o BW Guarantee em um pacote comprado" tags={["Transfer Packages", "Bandwidth", "API"]}>
+Ligue ou desligue o BW Guarantee de um pacote ativo ou pausado. Ligar cobra a taxa da garantia pelas transferências restantes; desligar reembolsa essa taxa e retira a largura de banda. Pedir o estado que o pacote já tem não muda nada, então uma nova tentativa é segura. [Garantia BW do pacote](/pt/api-reference/transfer-packages/set-bw)
+</Update>
+
+<Update label="2026-11-25" description="Pacotes de Transferência: nomear e arquivar carteiras" tags={["Transfer Packages", "API"]}>
+Dê a cada carteira dos seus Pacotes de Transferência um nome de até 50 caracteres, arquive uma carteira cujos pacotes estejam todos encerrados e restaure-a depois, e liste seus pacotes por página com o arquivo à parte. [Listar Pacotes por Página](/pt/api-reference/transfer-packages/list-page)
+</Update>
+
+<Update label="2026-11-20" description="Agentes de IA via MCP" tags={["API"]}>
+Conecte Claude, ChatGPT, Claude Code, Cursor ou qualquer outro cliente MCP à sua conta em `https://mcp.tronrental.com/mcp`. Ele entra com a TronRental, sem instalar nada nem copiar uma chave de API, e pode calcular preços e comprar energia e largura de banda, gerenciar assinaturas e criar faturas. Você aprova cada conexão, escolhe suas permissões e define seu limite de gasto diário. [Conectar um agente de IA](https://tronrental.com/pt/mcp)
+</Update>
+
+<Update label="2026-11-19" description="Aluguel de largura de banda com renovação automática encerrado" tags={["Bandwidth", "API"]}>
+Mudança incompatível: o aluguel de largura de banda com renovação automática foi encerrado. `POST /bandwidth/rentals`, `GET /bandwidth/rentals` e o cancelamento do aluguel respondem `404`. Para manter largura de banda em um endereço, use o Auto-Bandwidth. [Visão Geral do Bandwidth automático](/pt/api-reference/auto-bandwidth/overview)
+</Update>
+
+<Update label="2026-11-18" description="Chaves de API após recargas de 100 TRX" tags={["API"]}>
+Mudança incompatível: uma nova chave de API é emitida quando as recargas da sua conta somam pelo menos 100 TRX. Abaixo disso, `POST /auth/api-keys` responde `403 API_KEY_DEPOSIT_REQUIRED` com o valor que falta em `missing_trx`. O total conta todas as recargas já creditadas, então gastar o saldo não tira a chave. [Autenticação](/pt/authentication)
+</Update>
+
+<Update label="2026-11-18" description="Pausar Pacotes de Transferência" tags={["Transfer Packages", "API"]}>
+Pause todos os seus pacotes de um endereço enquanto ele não envia transferências: a cobrança diária para, e as transferências restantes são mantidas sem limite de tempo. Retome-os quando precisar do endereço de novo; seu webhook recebe `package.paused` e `package.resumed`. [Pausar Pacotes](/pt/api-reference/transfer-packages/pause)
+</Update>
+
+<Update label="2026-11-18" description="Mover Pacotes de Transferência para um novo endereço" tags={["Transfer Packages", "API"]}>
+Quando a carteira que envia suas transferências muda, mova todos os seus pacotes do endereço antigo para o novo com todas as transferências restantes. A mudança é gratuita e sem limite de frequência, e seu webhook recebe `package.moved`. [Mover Pacotes](/pt/api-reference/transfer-packages/move)
+
+Desde 2026-12-08: o novo endereço já pode ter pacotes seus em uso; as transferências movidas são somadas a eles.
+</Update>
+
+<Update label="2026-11-17" description="Preços menores nos planos do Node API" tags={["Node API"]}>
+Os planos do Node API e o excedente de cota agora custam menos. Os preços atuais estão sempre na página de planos e no catálogo de planos da API. [Planos e cobrança](/pt/node-api/plans)
+</Update>
+
+<Update label="2026-11-16" description="Saques e recargas no chat do assistente de IA" tags={["Withdrawals", "Payments"]}>
+Peça ao assistente de IA para sacar TRX ou USDT e ele preenche um cartão de saque: confira o endereço e o valor e confirme com seu código 2FA ou passkey no próprio cartão; o código nunca chega à IA. Pergunte como recarregar e o cartão mostra seu endereço de depósito com o QR code. [Assistente de IA](https://tronrental.com/pt/ai-assistant)
+</Update>
+
+<Update label="2026-11-16" description="Eventos de webhook para saques" tags={["Withdrawals", "API"]}>
+Seu webhook agora recebe `withdrawal.completed` quando um saque do seu saldo é enviado e `withdrawal.failed` quando ele é recusado e o valor volta ao seu saldo, quer você o tenha pedido pela API, no site ou no bot do Telegram. [Webhooks — visão geral](/pt/api-reference/webhooks/overview)
+</Update>
+
+<Update label="2026-11-16" description="Sem limite de regras de Recarga automática e assinaturas de Auto-Bandwidth" tags={["Auto-Refill", "Auto-Bandwidth"]}>
+Uma conta agora pode ter qualquer número de regras de Recarga automática e assinaturas de Auto-Bandwidth, ativas ou pausadas; o limite anterior de 20 acabou. [Visão Geral da Recarga automática](/pt/api-reference/auto-refill/overview)
+</Update>
+
+<Update label="2026-11-13" description="Assistente de IA" tags={["Energy", "Bandwidth"]}>
+Pergunte ao assistente de IA da TronRental sobre os preços atuais de energia e largura de banda, verifique um endereço e veja quanto você economiza em transferências de USDT. Ele prepara um cartão para pedir energia ou largura de banda ou para ativar Auto-Bandwidth, Recarga automática, Smart Mode ou o Energy Broadcaster, e nada é comprado nem ativado até você apertar o botão no cartão. Sem conta você pode fazer perguntas, verificar endereços e receber uma fatura para pagar. [Assistente de IA](https://tronrental.com/pt/ai-assistant)
+</Update>
+
+<Update label="2026-11-13" description="API do Auto-Bandwidth" tags={["Auto-Bandwidth", "API"]}>
+Gerencie o Auto-Bandwidth pela API: crie, altere, pause e exclua assinaturas, obtenha uma cotação antes de assinar e adicione os contratos dos seus próprios tokens TRC-20. [Visão Geral do Bandwidth automático](/pt/api-reference/auto-bandwidth/overview)
+</Update>
+
+<Update label="2026-11-13" description="Por que um pedido falhou e o que foi reembolsado" tags={["Energy", "Bandwidth", "API"]}>
+Um pedido com falha agora diz o motivo: `fail_reason` nos seus pedidos e no webhook `order.updated` informa o que deu errado e se vale a pena tentar de novo, e `refunded_trx` mostra o valor devolvido ao seu saldo. [Obter pedido](/pt/api-reference/orders/get-order)
+</Update>
+
+<Update label="2026-11-11" description="Recuperar antes um pedido de largura de banda" tags={["Bandwidth", "API"]}>
+Recupere a largura de banda de um pedido assim que o endereço fizer a transferência para a qual ela foi alugada, sem esperar o fim do prazo, com `POST /orders/{order_id}/reclaim`. O tempo não usado não é reembolsado, e chamadas repetidas são seguras. [Recuperar pedido](/pt/api-reference/orders/reclaim-order)
+</Update>
+
+<Update label="2026-11-09" description="Preço máximo nas compras de energia" tags={["Energy", "API"]}>
+`POST /energy/buy` aceita um `max_price_trx` opcional: passe o `total_trx` da cotação, e um pedido que custaria mais é recusado com `409 PRICE_CHANGED` antes de qualquer cobrança. A cotação de energia é arredondada ao SUN exatamente como o pedido é cobrado, e o cabeçalho `Idempotency-Key` torna seguras as novas tentativas de uma compra. [Comprar Energia](/pt/api-reference/energy/buy-energy)
+</Update>
+
+<Update label="2026-11-03" description="Webhooks para todos os pedidos, ativações e faturas" tags={["API"]}>
+`order.updated` agora chega para cada pedido de energia e largura de banda da sua conta, feito pela API, no site, no bot do Telegram ou pela Recarga automática; o campo `source` os diferencia. Os novos eventos `activation.updated` e `invoice.updated` informam ativações de endereço concluídas e mudanças de status das faturas. [Webhooks — visão geral](/pt/api-reference/webhooks/overview)
+</Update>
+
+<Update label="2026-11-03" description="Smart Mode: desligar após a próxima transferência" tags={["Smart Mode", "API"]}>
+O Smart Mode pode atender só a próxima transferência de USDT de um endereço e depois se pausar sozinho; retome-o quando precisar de novo. Na API, passe `stop_after_transfer: true` para Ativar. [Ativar](/pt/api-reference/smart-mode/activate)
+</Update>
+
+<Update label="2026-10-30" description="Energy Broadcaster para tokens TRC-20, swaps e chamadas de contrato" tags={["Broadcaster"]}>
+O Energy Broadcaster agora atende mais do que USDT: transferências de outros tokens TRC-20, swaps na SunSwap e chamadas a outros contratos inteligentes recebem energia e largura de banda, e transferências de TRX recebem largura de banda. O custo de cada chamada é calculado a partir da sua simulação; tokens, swaps e chamadas de contrato menos comuns são atendidos dentro dos limites da sua conta e podem ser desativados nas configurações do broadcaster. A proteção contra revert opcional pode impedir o envio de uma chamada que falharia. [Energy Broadcaster](https://tronrental.com/pt/energy-broadcaster)
+</Update>
+
+<Update label="2026-10-29" description="Cadastro confirmado com um código por e-mail" tags={["API"]}>
+As novas contas registradas com um endereço de e-mail são confirmadas com um código de 6 dígitos enviado a esse endereço. Mudança incompatível para scripts que fazem o cadastro pela API: `POST /auth/register` agora responde `requires_email_code: true` em vez de retornar tokens, e a conta é criada por `POST /auth/email-code/verify`. As contas existentes não são afetadas. [Autenticação](/pt/authentication)
+</Update>
+
+<Update label="2026-10-29" description="Aluguel de largura de banda a partir de 5 minutos" tags={["Bandwidth", "API"]}>
+Alugue largura de banda por qualquer prazo de 5 a 59 minutos, com desconto sobre a tarifa por hora, e não apenas por uma hora ou um dia. O novo endpoint de cotação retorna o valor exato, e o parâmetro opcional `max_price_trx` recusa uma compra cujo preço mudou depois da cotação. [Calcular preço de bandwidth](/pt/api-reference/bandwidth/quote)
+</Update>
+
+<Update label="2026-10-28" description="Energia e largura de banda a partir de 1 unidade" tags={["Energy", "Bandwidth", "API"]}>
+O pedido mínimo agora é de 1 unidade de energia ou de largura de banda, abaixo do mínimo habitual do mercado: no site, na API, no bot do Telegram e nas regras da Recarga automática. As faturas e a Compra Instantânea de energia continuam começando em 32.000. [Comprar Energia](/pt/api-reference/energy/buy-energy)
+</Update>
+
+<Update label="2026-10-28" description="Auto-Bandwidth" tags={["Auto-Bandwidth"]}>
+Ative o Auto-Bandwidth para um endereço e as transferências de saída dele recebem largura de banda, de modo que a rede não queime TRX com isso. Funciona com USDT, TRX, USDD e qualquer token TRC-20, aguarda enquanto a largura de banda diária gratuita do endereço for suficiente e é cobrado por dia mais por transferência que usou a nossa largura de banda. [Auto-Bandwidth](https://tronrental.com/pt/auto-bandwidth)
+</Update>
+
+<Update label="2026-10-27" description="Chaves de API com o escopo withdraw confirmadas com 2FA" tags={["API", "Withdrawals"]}>
+Ativar o escopo `withdraw` em uma chave de API, alterar a lista de IPs permitidos dessa chave e regenerá-la agora são confirmados com seu código 2FA ou passkey. As chaves emitidas antes continuam funcionando. [Listar escopos de chaves de API](/pt/api-reference/account/api-key-scopes)
+</Update>
+
+<Update label="2026-10-20" description="Novas tentativas seguras para saques" tags={["Withdrawals", "API"]}>
+`POST /account/withdrawal` aceita um cabeçalho opcional `Idempotency-Key`: uma requisição repetida com a mesma chave retorna o primeiro saque em vez de criar um segundo. Com o cabeçalho, a pausa entre saques é de 5 segundos em vez de 60. [Saques](/pt/api-reference/account/withdrawals)
+</Update>
+
+<Update label="2026-10-19" description="Node API" tags={["Node API"]}>
+Acesso por assinatura à API HTTP e gRPC da TRON em `node.tronrental.com`: planos com cotas mensais, um plano de teste de 7 dias, renovação automática e chaves de API gerenciadas no seu painel. [Node API](https://tronrental.com/pt/node-api)
+</Update>
+
+<Update label="2026-10-16" description="Pacotes de Transferência: no mínimo 2 transferências por pacote" tags={["Transfer Packages", "API"]}>
+Mudança incompatível: `POST /transfer-packages/buy` e `POST /transfer-packages/buy-invoice` rejeitam `package_size: 1` com HTTP 422. Um pacote contém de 2 a 10.000 transferências; uma única transferência é comprada com `single_transfer: true`. [Comprar Pacote](/pt/api-reference/transfer-packages/buy)
+</Update>
+
+<Update label="2026-10-16" description="Webhooks dos Pacotes de Transferência" tags={["Transfer Packages", "API"]}>
+O webhook do proprietário do pacote agora recebe 4 eventos: `package.transfer` para cada transferência, com o saldo restante, `package.completed`, `package.activated` e `package.expired`. A notificação do Telegram sobre a última transferência de um pacote agora também chega. [Webhooks — visão geral](/pt/api-reference/webhooks/overview)
+</Update>
+
+<Update label="2026-10-13" description="Recarga automática de energia e largura de banda" tags={["Auto-Refill", "Energy", "Bandwidth", "API"]}>
+Defina um limiar para um endereço: quando a energia ou a largura de banda disponível dele cair abaixo desse nível, fazemos a recarga automaticamente a partir do seu saldo. As regras são gerenciadas no painel, no bot do Telegram e pela API, e cada recarga aparece nos seus pedidos. [Recarga automática](https://tronrental.com/pt/auto-refill)
+</Update>
+
+<Update label="2026-09-24" description="Análise de taxas" tags={["Energy"]}>
+A análise de taxas gratuita mostra quanto qualquer endereço TRON gastou em transferências em 7 dias, 30 dias, um ano ou em todo o período e quanto custaria alugar energia em vez disso, com um link compartilhável do relatório. Sem cadastro e sem conectar carteira. [Análise de taxas](https://tronrental.com/pt/fee-savings-analyzer)
+</Update>
+
+<Update label="2026-09-21" description="Cancele um saque em até 20 segundos" tags={["Withdrawals", "API"]}>
+Depois de confirmar um saque no painel, você tem 20 segundos para cancelá-lo, e o valor total, incluindo a taxa, volta para o seu saldo. Na API, os saques mostram os status `scheduled`, `processing` e `cancelled`. [Saques](/pt/api-reference/account/withdrawals)
+</Update>
+
+<Update label="2026-09-14" description="Cotação do preço da energia" tags={["Energy", "API"]}>
+`GET /energy/quote` retorna o total exato para um volume: o aluguel mais a taxa fixa, em TRX e USD. Com uma chave de API usa o seu preço personalizado; sem chave, o preço de mercado. [Calcular preço](/pt/api-reference/energy/quote)
+</Update>
+
+<Update label="2026-09-11" description="Webhooks: configuração no painel e entregas assinadas" tags={["API"]}>
+A URL do seu webhook agora é uma por conta e é definida no painel, onde você também encontra o segredo de assinatura. Cada entrega leva um cabeçalho `X-Webhook-Signature` e um campo `timestamp` e é feita em até 3 tentativas. Mudança incompatível: `POST /webhooks/configure` chamado com uma chave de API retorna HTTP 403 `FORBIDDEN_SESSION_TYPE`. [Configurar webhook](/pt/api-reference/webhooks/configure)
+
+Desde 2026-12-09: um evento que não recebeu um `2xx` é tentado de novo por até cerca de 8 horas.
+</Update>
+
+<Update label="2026-09-10" description="Energy Broadcaster" tags={["Broadcaster"]}>
+Cole a URL do seu broadcaster no TronLink, no TokenPocket ou no seu próprio código uma única vez, e as suas transferências de USDT recebem energia e largura de banda automaticamente, pagas com o seu saldo TronRental em vez de queimar TRX. Você decide se uma transferência é bloqueada ou enviada normalmente quando o saldo acaba. [Energy Broadcaster](https://tronrental.com/pt/energy-broadcaster)
+</Update>
+
+<Update label="2026-09-03" description="Registro de requisições da chave de API" tags={["API"]}>
+Abra uma chave de API no painel para ver as requisições dela dos últimos 7 dias: método, caminho, status, latência e IP. A lista de chaves também mostra quantas requisições cada chave fez em 7 dias e quando foi usada pela última vez. [Autenticação](/pt/authentication)
+</Update>
+
+<Update label="2026-08-13" description="Histórico do saldo" tags={["API", "Payments"]}>
+Cada alteração do seu saldo (pedidos, reembolsos, depósitos, saques, recompensas de staking) aparece na aba Histórico completo dos seus pedidos e em `GET /account/history`. Um pedido também mostra o custo de ativação do endereço destinatário quando ele precisou ser ativado. [Histórico de Saldo](/pt/api-reference/account/history)
+</Update>
+
+<Update label="2026-08-06" description="Ativação de um endereço já ativo" tags={["API"]}>
+Ativar um endereço que já está ativo na blockchain não falha mais: a API responde HTTP 200 com `status: "already_activated"` e nada é cobrado. [Ativar Endereço](/pt/api-reference/energy/activate-address)
+</Update>
+
+<Update label="2026-08-03" description="Compre largura de banda para qualquer endereço sem conta" tags={["Bandwidth", "Payments"]}>
+A página Comprar largura de banda TRON aluga largura de banda para qualquer endereço sem cadastro: pague a fatura em TRX ou USDT, ou com o seu saldo, por 1 hora ou 1 dia. Uma fatura também pode combinar energia e largura de banda. [Comprar largura de banda TRON](https://tronrental.com/pt/buy-tron-bandwidth)
+</Update>
+
+<Update label="2026-08-02" description="Saques em USDT" tags={["Withdrawals", "API"]}>
+Saque o seu saldo em USDT: você recebe exatamente o valor em USDT que informar, e a taxa de câmbio fica travada enquanto você confirma. Na API, passe `currency: "USDT"` para `POST /account/withdrawal`. [Saques](/pt/api-reference/account/withdrawals)
+</Update>
+
+<Update label="2026-08-02" description="Staking a partir do seu saldo" tags={["Staking"]}>
+Faça staking de TRX direto do seu saldo TronRental, a partir de 1 TRX e sem carteira: escolha a capitalização automática ou recompensas simples que você resgata para o seu saldo. [Staking de TRX](https://tronrental.com/pt/staking)
+</Update>
+
+<Update label="2026-03-14" description="Webhooks" tags={["API"]}>
+Defina uma URL de webhook no painel e receba atualizações de status dos pedidos feitos pela API.
+
+Desde 2026-11-03: para cada pedido da conta, onde quer que tenha sido feito, além de eventos de ativações e faturas. [Webhooks — visão geral](/pt/api-reference/webhooks/overview)
+</Update>
+
+<Update label="2026-02-27" description="Pacotes de Transferência" tags={["Transfer Packages", "Bandwidth"]}>
+Pacotes pré-pagos de transferências USDT: compre um pacote para um endereço, e cada transferência USDT feita a partir dele usa 1 transferência do pacote. O BW Guarantee opcional delega largura de banda também para as transferências. [Visão Geral dos Pacotes de Transferência](/pt/api-reference/transfer-packages/overview)
+</Update>
+
+<Update label="2026-02-27" description="API de largura de banda" tags={["Bandwidth", "API"]}>
+Compre largura de banda para qualquer endereço TRON pela API, por 1 hora ou 1 dia.
+
+Desde 2026-10-29: também por qualquer prazo de 5 a 59 minutos. [Comprar bandwidth](/pt/api-reference/bandwidth/buy-bandwidth)
+</Update>
+
+<Update label="2026-02-27" description="Lista de IPs permitidos para chaves de API" tags={["API"]}>
+Limite uma chave de API a uma lista de endereços IP no painel; as requisições de outros endereços são rejeitadas. [Autenticação](/pt/authentication)
+</Update>
+
+<Update label="2026-02-23" description="API de saques" tags={["Withdrawals", "API"]}>
+Saque TRX do seu saldo para qualquer endereço TRON pela API.
+
+Desde 2026-08-02: USDT também. [Saques](/pt/api-reference/account/withdrawals)
+</Update>
+
+<Update label="2026-02-22" description="Smart Mode" tags={["Smart Mode"]}>
+Energia automática para transferências USDT: conecte um endereço, e cada transferência USDT feita a partir dele recebe energia sem pedidos separados.
+
+Desde 2026-02-27: o BW Guarantee opcional delega largura de banda também para as transferências. [Visão Geral do Smart Mode](/pt/api-reference/smart-mode/overview)
+</Update>
+
+<Update label="2026-02-20" description="Faturas" tags={["Energy", "API"]}>
+Compre energia para qualquer endereço sem conta: crie uma fatura, pague-a de qualquer carteira, e a energia é delegada depois que o pagamento chega. [Criar Fatura](/pt/api-reference/invoices/create-invoice)
+</Update>
+
+<Update label="2026-02-10" description="Lançamento da TronRental" tags={["Energy", "Bandwidth", "Payments", "API"]}>
+Alugue energia e largura de banda TRON para qualquer endereço para reduzir as taxas de transferência de USDT: saldo da conta com depósitos, preços em tempo real e os mesmos recursos no site e pela API. [TronRental](https://tronrental.com/pt)
+</Update>
