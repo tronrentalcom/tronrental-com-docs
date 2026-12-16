@@ -1,0 +1,216 @@
+---
+title: "इतिहास और इवेंट"
+description: "/v1 के तहत पते और कॉन्ट्रैक्ट का इतिहास, TRC-20 ट्रांसफ़र, और ट्रांज़ैक्शन व ब्लॉक इवेंट"
+---
+
+## यह क्या है
+
+नोड मेथड वाले उसी होस्ट पर और उसी कुंजी के साथ, Node API आम TRON `/v1` प्रारूप के इतिहास और इवेंट
+पाथ का जवाब देता है। इस प्रारूप के लिए लिखा गया क्लाइंट होस्ट और कुंजी बदलने के बाद काम करता है।
+
+| पाथ | क्या लौटाता है |
+|---|---|
+| `GET /v1/accounts/{address}/transactions/trc20` | किसी पते से और पते पर TRC-20 ट्रांसफ़र |
+| `GET /v1/accounts/{address}/transactions` | किसी पते के ट्रांज़ैक्शन: जो उसने भेजे और जो उसे भेजे गए |
+| `GET /v1/contracts/{address}/transactions` | किसी कॉन्ट्रैक्ट को भेजे गए ट्रांज़ैक्शन — उसकी कॉल |
+| `GET /v1/transactions/{id}/events` | किसी ट्रांज़ैक्शन के इवेंट (लॉग) |
+| `GET /v1/blocks/{number}/events` | किसी ब्लॉक के इवेंट |
+| `GET /v1/blocks/latest/events` | सबसे नए ब्लॉक के इवेंट |
+
+- केवल `GET`; दूसरे HTTP मेथड को `405 method_not_allowed` मिलता है।
+- `{address}` base58 (`T…`) या hex (`41…`, `0x41…`) में होता है।
+- कुंजी, हर मेथड की तरह, `TRON-PRO-API-KEY` हेडर में या पाथ में जाती है:
+  `https://node.tronrental.com/<YOUR_KEY>/v1/accounts/{address}/transactions`।
+- दूसरे `/v1/...` पाथ — उदाहरण के लिए `/v1/accounts/{address}` या `/v1/contracts/{address}/events` —
+  नहीं दिए जाते और उन्हें `404 not_found` मिलता है।
+- `GET /healthcheck` बिना कुंजी के `200 {"ok": true}` लौटाता है: TronWeb का `isConnected()` इसे कॉल
+  करता है।
+
+```bash
+curl -s 'https://node.tronrental.com/v1/accounts/TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t/transactions/trc20?limit=20&only_to=true' \
+  -H 'TRON-PRO-API-KEY: <YOUR_KEY>' --compressed
+```
+
+## कितना पीछे तक
+
+| डेटा | कब से उपलब्ध |
+|---|---|
+| किसी पते के आउटगोइंग ट्रांज़ैक्शन और आउटगोइंग TRC-20 ट्रांसफ़र | नेटवर्क की शुरुआत से |
+| किसी पते के इनकमिंग ट्रांज़ैक्शन, किसी कॉन्ट्रैक्ट की कॉल | 2026-05-01 00:00 UTC |
+| किसी पते के इनकमिंग TRC-20 ट्रांसफ़र | 2026-06-01 00:00 UTC |
+| `…/transactions` के ऐसे पेज जिनमें आंतरिक ट्रांज़ैक्शन वाली कॉन्ट्रैक्ट कॉल हो | 2026-10-08 07:32:42 UTC (ब्लॉक 86,924,000) |
+| किसी ट्रांज़ैक्शन या ब्लॉक के इवेंट | कोई भी ब्लॉक |
+
+हर तारीख से नया इतिहास सामान्य रूप से दिया जाता है; तारीख से ऊपर के आख़िरी पेज में भी `fingerprint`
+होता है, और जो कॉल उससे नीचे पढ़ती, उसे `400` मिलता है, जो बताता है कि क्या भेजना है:
+
+```json
+{
+  "success": false,
+  "error": "incoming transfers before 2026-06-01 are not available yet: pass only_from=true, or min_timestamp >= 1780272000000",
+  "statusCode": 400
+}
+```
+
+- `only_from=true` के साथ किसी पते की आउटगोइंग तरफ़ नेटवर्क की शुरुआत तक पढ़ी जाती है।
+- 2026-10-08 से पहले की ऐसी कॉन्ट्रैक्ट कॉल, जिन्होंने TRX या टोकन आगे भेजे हो सकते हैं (आंतरिक
+  ट्रांज़ैक्शन), उनके बिना दिखाने के बजाय अस्वीकार कर दी जाती हैं। USDT कॉन्ट्रैक्ट की कॉल का जवाब
+  हमेशा दिया जाता है: वह किसी दूसरे कॉन्ट्रैक्ट को कॉल नहीं करता।
+
+## पैरामीटर
+
+इतिहास — तीनों `…/transactions` पाथ:
+
+| पैरामीटर | अर्थ |
+|---|---|
+| `limit` | प्रति पेज आइटम, 1–200। डिफ़ॉल्ट 20 |
+| `fingerprint` | अगला पेज कहाँ से शुरू होता है: पिछले पेज का `meta.fingerprint` |
+| `order_by` | `block_timestamp,desc` (डिफ़ॉल्ट, सबसे नए पहले) या `block_timestamp,asc` |
+| `min_timestamp`, `max_timestamp` | मिलीसेकंड में सीमाएँ। `0` का अर्थ है कोई सीमा नहीं |
+| `only_confirmed`, `only_unconfirmed` | `true` — केवल सॉलिडिफ़ाइड ब्लॉक, या केवल उनसे ऊपर के ब्लॉक। दोनों एक साथ नहीं |
+| `only_to`, `only_from` | केवल खाते: केवल इनकमिंग, या केवल आउटगोइंग |
+| `contract_address` | केवल TRC-20 इतिहास: एक टोकन के ट्रांसफ़र |
+
+`search_internal` स्वीकार किया जाता है और उसका कोई असर नहीं होता। किसी कॉन्ट्रैक्ट के `…/transactions`
+की एक ही तरफ़ होती है — जो उसे भेजा गया — इसलिए वहाँ `only_to` और `only_from` लागू नहीं होते।
+
+इवेंट: `limit` (1–200, डिफ़ॉल्ट 20), `fingerprint`, `only_confirmed` या `only_unconfirmed`।
+
+## पेजिनेशन
+
+जिस पेज के बाद और डेटा है, उसमें `meta.fingerprint` और `meta.links.next` होते हैं — नए `fingerprint`
+के साथ वही URL (और आपकी कुंजी, अगर आपने उसे पाथ में रखा है)। आख़िरी पेज में इनमें से कोई नहीं होता।
+
+इतिहास की एक कॉल इंडेक्स का एक सीमित हिस्सा पढ़ती है। इसलिए कोई पेज `limit` से छोटा, या पूरी तरह खाली भी
+लौट सकता है, और फिर भी उसमें `next` हो सकता है। `next` के गायब होने तक उसके पीछे चलते रहें; `next` वाला
+खाली पेज अंत नहीं है।
+
+```python
+import requests
+
+URL = "https://node.tronrental.com/v1/accounts/{}/transactions/trc20"
+HEADERS = {"TRON-PRO-API-KEY": "<YOUR_KEY>"}
+
+def incoming_usdt(address, since_ms):
+    url = URL.format(address)
+    params = {"only_to": "true", "min_timestamp": since_ms, "limit": 200,
+              "contract_address": "TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t"}
+    while url:
+        page = requests.get(url, params=params, headers=HEADERS).json()
+        yield from page["data"]
+        url, params = page.get("meta", {}).get("links", {}).get("next"), None
+```
+
+## जवाब
+
+### TRC-20 ट्रांसफ़र
+
+```json
+{
+  "data": [
+    {
+      "transaction_id": "8f0c…",
+      "token_info": {
+        "symbol": "USDT",
+        "address": "TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t",
+        "decimals": 6,
+        "name": "Tether USD"
+      },
+      "block_timestamp": 1796149026000,
+      "from": "TXa…",
+      "to": "TQb…",
+      "type": "Transfer",
+      "value": "1500000"
+    }
+  ],
+  "success": true,
+  "meta": {
+    "at": 1796282340623,
+    "page_size": 1,
+    "fingerprint": "…",
+    "links": { "next": "https://node.tronrental.com/v1/accounts/…/transactions/trc20?fingerprint=…" }
+  }
+}
+```
+
+- केवल `Transfer` इवेंट; `Approval` इस इतिहास में नहीं है।
+- `value` टोकन की सबसे छोटी इकाइयों में एक स्ट्रिंग है; इसे `10^decimals` से भाग दें।
+- `block_timestamp` और `meta.at` मिलीसेकंड में हैं। पते base58 में हैं।
+
+### ट्रांज़ैक्शन
+
+हर आइटम वैसा ट्रांज़ैक्शन है जैसा नोड उसे रखता है — `txID`, `raw_data`, `raw_data_hex`,
+`signature`, `ret` — और उसकी रसीद के फ़ील्ड: `blockNumber`, `block_timestamp` (ms), `net_usage`,
+`net_fee`, `energy_usage`, `energy_fee`, `energy_usage_total`, `internal_transactions`, और
+`ret[0].fee` में शुल्क। `raw_data` के भीतर के पते hex में हैं, जैसे नोड उन्हें देता है।
+
+- विफल ट्रांज़ैक्शन (`REVERT`, `OUT_OF_ENERGY`) शामिल हैं।
+- `/v1/contracts/{address}/transactions` में `blockNumber` और `block_timestamp` स्ट्रिंग हैं और
+  `ret[0]` में `fee` नहीं होता, जैसा इस प्रारूप के क्लाइंट उम्मीद करते हैं।
+- आंतरिक ट्रांज़ैक्शन: `internal_tx_id`, `from_address`, `to_address`, और `data` जिसमें `note`,
+  `rejected` और `call_value` हों (TRX `_` के तहत, TRC-10 टोकन अपनी id के तहत; केवल तभी मौजूद जब कोई
+  मूल्य स्थानांतरित हुआ हो)।
+
+### इवेंट
+
+```json
+{
+  "block_number": 78000000,
+  "block_timestamp": 1764000000000,
+  "caller_contract_address": "TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t",
+  "contract_address": "TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t",
+  "event_index": 0,
+  "event_name": "Transfer",
+  "event": "Transfer(address indexed from, address indexed to, uint256 value)",
+  "result": { "0": "0x…", "1": "0x…", "2": "1500000", "from": "0x…", "to": "0x…", "value": "1500000" },
+  "result_type": { "from": "address", "to": "address", "value": "uint256" },
+  "transaction_id": "8f0c…"
+}
+```
+
+- सबसे नए पहले: ब्लॉक का आख़िरी ट्रांज़ैक्शन, और उसके भीतर आख़िरी लॉग।
+- `_unconfirmed: true` सॉलिडिफ़ाइड हेड से ऊपर के इवेंट को चिह्नित करता है।
+- अज्ञात ट्रांज़ैक्शन, बिना इवेंट वाला ब्लॉक, या ऐसा ब्लॉक जो अभी बना ही नहीं: खाली `data` के साथ
+  `200`।
+- लॉग चेन पर मौजूद कॉन्ट्रैक्ट के ABI से डिकोड किए जाते हैं। जिस कॉन्ट्रैक्ट का ABI नहीं है, उसके आम
+  इवेंट (`Transfer`, `Approval`, `Swap`, `Sync` और दूसरे) उनके मानक सिग्नेचर से डिकोड किए जाते हैं;
+  जिस लॉग का नाम तय नहीं हो सकता, वह `event_name: ""` और खाली `result` के साथ आता है।
+
+TronWeb के साथ केवल `fullHost` और कुंजी सेट करें: उसके इवेंट मेथड इन्हीं पाथ को उसी होस्ट पर कॉल करते
+हैं।
+
+```javascript
+const { TronWeb } = require('tronweb');
+
+const tronWeb = new TronWeb({
+  fullHost: 'https://node.tronrental.com',
+  headers: { 'TRON-PRO-API-KEY': '<YOUR_KEY>' },
+});
+
+const events = await tronWeb.event.getEventsByTransactionID(txId);
+```
+
+## लागत और सीमाएँ
+
+| कॉल | WU | प्रति सेकंड सीमा |
+|---|---|---|
+| TRC-20 इतिहास | पढ़े गए इंडेक्स के हर 100 MB पर 1 WU, कम से कम जवाब के आकार जितना — आमतौर पर कुछ WU, अधिकतम 20 | रीड (प्रति सेकंड WU) |
+| किसी पते या कॉन्ट्रैक्ट के ट्रांज़ैक्शन | इंडेक्स रीड, और साथ में हर ट्रांज़ैक्शन के लिए उतना जितना `gettransactionbyid` और `gettransactioninfobyid` पर आपका लगता — 20 का एक पेज लगभग 40 WU और उससे ऊपर | रीड (प्रति सेकंड WU) |
+| किसी ट्रांज़ैक्शन के इवेंट | `gettransactioninfobyid` की तरह — रसीद के आकार के हिसाब से | रीड (प्रति सेकंड WU) |
+| किसी ब्लॉक के इवेंट | `gettransactioninfobyblocknum` की तरह: ताज़ा ब्लॉक (हेड से 20 के भीतर) 2 WU, पुराना आकार के हिसाब से | ब्लॉक कॉल |
+
+`X-Node-API-WU` हेडर हर कॉल की कीमत बताता है। गलत पैरामीटर पर `400` अधिकतम 1 WU का होता है। देखें
+[कोटा इकाइयाँ](/hi/node-api/quota-units)।
+
+## त्रुटियाँ
+
+| स्टेटस | बॉडी या `code` | अर्थ | क्या करें |
+|---|---|---|---|
+| `400` | `{"success": false, "error": "…", "statusCode": 400}` | गलत पैरामीटर, किसी दूसरी क्वेरी का `fingerprint`, या ऐसी तारीख जहाँ तक इतिहास अभी नहीं पहुँचता | `error` पढ़ें और रिक्वेस्ट ठीक करें |
+| `503` | `index_unavailable` | इंडेक्स व्यस्त है, चेन के बराबर आ रहा है, या पता एक कॉल के लिए बहुत व्यस्त है (`min_timestamp`/`max_timestamp` को संकरा करें) | कुछ सेकंड में दोबारा कोशिश करें |
+| `503` | `node_behind` | ट्रांज़ैक्शन: नोड अभी पेज के किसी ब्लॉक तक नहीं पहुँचा | दोबारा कोशिश करें |
+| `503` | `degraded` | डिग्रेडेड मोड में पुराने ब्लॉकों का इतिहास और इवेंट नहीं दिए जाते | बाद में दोबारा कोशिश करें |
+| `502` | `node_error` | पेज बनते समय नोड ने जवाब नहीं दिया | दोबारा कोशिश करें |
+
+बाकी हर अस्वीकृति — कुंजी, प्लान, सीमाएँ — नोड मेथड जैसी ही है: देखें
+[सीमाएँ और त्रुटियाँ](/hi/node-api/errors)।

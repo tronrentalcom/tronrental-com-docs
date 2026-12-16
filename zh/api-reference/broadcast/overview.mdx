@@ -1,0 +1,40 @@
+---
+title: Energy Broadcaster 概述
+description: "通过 API 创建和管理广播 URL"
+---
+
+## Energy Broadcaster API
+
+这些端点用于创建和管理您的 [Energy Broadcaster](/zh/resources/energy-broadcaster) URL——与控制台 [Broadcast](https://tronrental.com/dashboard/broadcast) 页面上的 broadcaster 相同。broadcaster 的作用、覆盖范围以及每项设置的含义，请参阅该指南。
+
+每个 broadcaster 都有一个保密的 slug，其 URL 为 `https://<slug>.tronrental.vip`。该 URL 相当于密码：任何拿到它的人都能消耗您的余额。
+
+| 端点 | 作用 |
+|---|---|
+| [`POST /v1/broadcast/slugs`](/zh/api-reference/broadcast/create-slug) | 创建 broadcaster |
+| [`GET /v1/broadcast/slugs`](/zh/api-reference/broadcast/list-slugs) | 列出您的 broadcaster |
+| [`GET /v1/broadcast/slugs/quota`](/zh/api-reference/broadcast/get-quota) | 您已有多少个，以及能否再创建一个 |
+| [`PATCH /v1/broadcast/slugs/{slug_id}`](/zh/api-reference/broadcast/update-slug) | 修改设置、暂停或恢复 |
+| [`DELETE /v1/broadcast/slugs/{slug_id}`](/zh/api-reference/broadcast/delete-slug) | 永久删除 broadcaster |
+
+### 访问权限
+
+API 密钥或[已连接应用](/zh/agents/overview)需要 `broadcaster` 权限才能创建、列出、修改或删除 broadcaster；没有该权限时，这些端点返回 `403 FORBIDDEN`。新密钥默认不包含此权限——请在 [Dashboard → API](https://tronrental.com/dashboard/api) 中为密钥开启。[获取配额](/zh/api-reference/broadcast/get-quota)不需要额外权限。
+
+这些端点始终作用于您自己的账户：`X-Account-Id` 请求头会被忽略。
+
+### 密钥只能看到一次 slug
+
+API 密钥或已连接应用只能在它自己发起的创建请求的响应中看到 slug——请当时就保存 `slug` 或 `node_url`。在列表和更新的响应中，`slug` 会被隐藏为 `••••••••••••••`，`node_url` 为 `https://••••••••••••••.tronrental.vip`。使用同一个 `Idempotency-Key` 从同一个密钥重试创建请求，会再次返回完整的 slug。在网站登录后，您可以看到所有 slug。
+
+### 删除密钥会删除其 broadcaster
+
+用 API 密钥创建的 broadcaster 与该密钥同生共死。**删除密钥或重新生成其密钥值，会删除它创建的所有 broadcaster**：它们的 URL 立即失效，使用它们的钱包将失去节点。已连接应用同理——应用断开连接时，它创建的 broadcaster 会被删除。冻结密钥不会影响其 broadcaster，在网站上创建的 broadcaster 不与任何密钥绑定。
+
+### 暂停或删除
+
+使用 `"is_active": false` 调用[更新](/zh/api-reference/broadcast/update-slug)会暂停 broadcaster：其 URL 停止响应，直到您再次设置 `"is_active": true`。[删除](/zh/api-reference/broadcast/delete-slug)是永久性的——已删除的 broadcaster 无法恢复。
+
+### 限制
+
+一个账户同时可持有的 broadcaster 数量有限（已暂停的也计入），而账户创建第一个 broadcaster 时需要满足最低余额。[获取配额](/zh/api-reference/broadcast/get-quota)会返回这两个数值。

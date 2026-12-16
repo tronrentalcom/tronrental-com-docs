@@ -21,12 +21,14 @@ Akilli Mod, izlenen bir adresten yapilan her giden USDT transferi icin otomatik 
 | Gunluk abonelik | 3,0 TRX/gun |
 | USDT transfer basina | 2,7 TRX x carpan |
 | BW Garantisi (istege bagli) | +0,3 TRX/transfer |
+| BW Garantisi, günlük | 350 bandwidth için 0,3 TRX/gün; diğer hacimler — `bw_amount × price_sun_1d / 1 000 000` TRX, `price_sun_1d` [Bandwidth fiyatları](/tr/api-reference/bandwidth/get-prices) içinde |
 
 Transfer carpani, halihazirda USDT bulunan adresler icin `1` (65K enerji) ve ilk kez alici olanlar icin `2` (131K enerji) seklindedir.
 
 <Tip>
   **BW Garantisi** (varsayilan olarak etkin), islemin bant genisligi maliyetini karsilamak icin 350 bant genisligi devreder.
   Bu olmadan, gonderenin ~0,35 TRX degerinde bant genisligi veya donmus TRX'e ihtiyaci vardir.
+  Hacim, [Etkinleştir](/tr/api-reference/smart-mode/activate) içindeki `bw_amount` (350–5000) alanıdır: 350 tam bir transferi, 700 art arda ikisini karşılar.
 </Tip>
 
 <Info>

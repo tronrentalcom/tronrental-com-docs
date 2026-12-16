@@ -54,6 +54,13 @@ yanıtının maliyeti kadar tutar: 1 WU. Daha eski bloklar ve makbuzları formü
 Aralıklar (`getblockbylimitnext`, `getblockbylatestnum`) her zaman yanıtın tamamı üzerinden formüle
 göre ücretlendirilir ve çağrı başına en fazla 10 blok döndürür.
 
+## Geçmiş ve olaylar
+
+`/v1` yolları okudukları veriye göre ölçülür. TRC-20 geçmişi, okunan her 100 MB indeks için 1 WU tutar
+(en az yanıt boyutunun verdiği kadar) — genellikle birkaç WU, çağrı başına en fazla 20. Bir işlem
+sayfası, her işlem için `gettransactionbyid` ve `gettransactioninfobyid` çağrılarının tutacağı kadarını
+ekler. Olaylar, okundukları makbuzlar kadar tutar. Bkz. [Geçmiş ve olaylar](/tr/node-api/history#maliyet-ve-limitler).
+
 ## Ölçülmüş örnekler
 
 | Çağrı | Yanıt | WU |

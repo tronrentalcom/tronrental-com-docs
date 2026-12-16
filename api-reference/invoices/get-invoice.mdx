@@ -18,15 +18,23 @@ Returns details and current status of an invoice.
 
 Returns the full invoice object including `status`, `payment_address`, `price_trx`, `price_usdt`, `tx_hash`, and timestamps.
 
+For an `underpaid` invoice, `paid_amount` and `paid_currency` show the payment that arrived short, and
+`topup_until` says until when the rest can be sent — two hours after that payment. `topup_until` is
+`null` for any other status.
+
 ### Invoice statuses
 
 | Status | Description |
 |--------|-------------|
 | `pending` | Waiting for payment |
-| `paid` | Payment received, delegation in progress |
-| `delegated` | Energy successfully delegated |
-| `expired` | No payment received before expiration |
-| `failed` | Delegation failed (payment refunded) |
+| `paid` | Paid in full; delivery is in progress |
+| `underpaid` | Less than the price arrived. Send the rest to the same `payment_address` before `topup_until` and the invoice becomes `paid`; nothing is delivered until then |
+| `delegated` | The resource was delegated to `target_address` |
+| `reclaiming` | The rental has ended and the resource is being taken back |
+| `reclaimed` | The rental ended and the resource was taken back |
+| `reclaim_failed` | Taking the resource back failed |
+| `expired` | No payment arrived before `expires_at` |
+| `failed` | A payment arrived but nothing could be delivered — for example, it came too late; a refund is owed to the sender, and `error_message` says why |
 
 ### Example
 

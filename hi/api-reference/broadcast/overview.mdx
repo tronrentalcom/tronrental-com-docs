@@ -1,0 +1,40 @@
+---
+title: Energy Broadcaster अवलोकन
+description: "API से ब्रॉडकास्ट URL बनाएँ और प्रबंधित करें"
+---
+
+## Energy Broadcaster API
+
+ये एंडपॉइंट आपके [Energy Broadcaster](/hi/resources/energy-broadcaster) URL बनाते और प्रबंधित करते हैं — वही broadcaster जो डैशबोर्ड के [Broadcast](https://tronrental.com/dashboard/broadcast) पेज पर हैं। broadcaster क्या करता है, क्या कवर करता है और हर सेटिंग का क्या मतलब है, यह उसी गाइड में बताया गया है।
+
+हर broadcaster का एक गुप्त slug होता है, और उसका URL `https://<slug>.tronrental.vip` है। URL पासवर्ड की तरह है: जिसके पास यह है, वह आपका बैलेंस खर्च कर सकता है।
+
+| एंडपॉइंट | क्या करता है |
+|---|---|
+| [`POST /v1/broadcast/slugs`](/hi/api-reference/broadcast/create-slug) | broadcaster बनाता है |
+| [`GET /v1/broadcast/slugs`](/hi/api-reference/broadcast/list-slugs) | आपके broadcaster की सूची |
+| [`GET /v1/broadcast/slugs/quota`](/hi/api-reference/broadcast/get-quota) | आपके पास कितने हैं और क्या आप एक और बना सकते हैं |
+| [`PATCH /v1/broadcast/slugs/{slug_id}`](/hi/api-reference/broadcast/update-slug) | सेटिंग्स बदलें, रोकें या फिर शुरू करें |
+| [`DELETE /v1/broadcast/slugs/{slug_id}`](/hi/api-reference/broadcast/delete-slug) | broadcaster को स्थायी रूप से हटाएँ |
+
+### पहुँच
+
+broadcaster बनाने, उनकी सूची देखने, उन्हें बदलने या हटाने के लिए API कुंजी या [कनेक्टेड ऐप](/hi/agents/overview) के पास `broadcaster` स्कोप होना चाहिए; इसके बिना ये एंडपॉइंट `403 FORBIDDEN` लौटाते हैं। नई कुंजियों को यह स्कोप डिफ़ॉल्ट रूप से नहीं मिलता — इसे [Dashboard → API](https://tronrental.com/dashboard/api) में कुंजी के लिए चालू करें। [कोटा देखें](/hi/api-reference/broadcast/get-quota) के लिए किसी अतिरिक्त स्कोप की ज़रूरत नहीं है।
+
+ये एंडपॉइंट हमेशा आपके अपने खाते पर काम करते हैं: `X-Account-Id` हेडर अनदेखा किया जाता है।
+
+### कुंजी slug को एक ही बार देखती है
+
+API कुंजी या कनेक्टेड ऐप slug को केवल अपने ही बनाने के अनुरोध की प्रतिक्रिया में देखता है — `slug` या `node_url` उसी समय सहेज लें। सूची और अपडेट की प्रतिक्रियाओं में `slug` `••••••••••••••` के रूप में और `node_url` `https://••••••••••••••.tronrental.vip` के रूप में छिपा हुआ आता है। उसी कुंजी से उसी `Idempotency-Key` के साथ बनाने का अनुरोध दोहराने पर पूरा slug फिर से मिलता है। वेबसाइट पर साइन इन करके आप सभी slug देख सकते हैं।
+
+### कुंजी हटाने से उसके broadcaster भी हट जाते हैं
+
+API कुंजी से बनाया गया broadcaster तब तक रहता है जब तक वह कुंजी रहती है। **कुंजी हटाने या उसका सीक्रेट दोबारा बनाने से उसके बनाए सभी broadcaster हट जाते हैं**: उनके URL तुरंत काम करना बंद कर देते हैं, और उन्हें इस्तेमाल करने वाले वॉलेट अपना नोड खो देते हैं। कनेक्टेड ऐप के साथ भी यही होता है — ऐप का कनेक्शन हटाने पर उसके बनाए broadcaster हट जाते हैं। कुंजी को फ़्रीज़ करने से उसके broadcaster पर कोई असर नहीं पड़ता, और वेबसाइट पर बनाए गए broadcaster किसी कुंजी से जुड़े नहीं होते।
+
+### रोकें या हटाएँ
+
+`"is_active": false` के साथ [अपडेट](/hi/api-reference/broadcast/update-slug) broadcaster को रोक देता है: उसका URL तब तक जवाब नहीं देता जब तक आप फिर से `"is_active": true` नहीं भेजते। [हटाना](/hi/api-reference/broadcast/delete-slug) स्थायी है — हटाया गया broadcaster वापस नहीं लाया जा सकता।
+
+### सीमाएँ
+
+एक खाते में एक समय में सीमित संख्या में broadcaster हो सकते हैं, रुके हुए भी गिने जाते हैं, और खाते के पहले broadcaster के लिए न्यूनतम बैलेंस चाहिए। [कोटा देखें](/hi/api-reference/broadcast/get-quota) दोनों संख्याएँ लौटाता है।

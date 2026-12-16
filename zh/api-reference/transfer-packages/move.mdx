@@ -14,7 +14,7 @@ description: "把您的转账套餐迁移到新的 TRON 地址"
 - 如果新地址尚未在 TRON 网络上激活，将由您的账户出资激活，与[购买](/zh/api-reference/transfer-packages/buy)时相同。
 - 响应之后，来自旧地址的转账不再获得服务，也不再计入套餐。
 
-新地址上必须**没有任何账户的转账套餐**，也**没有处于活跃状态的智能模式**。
+如果您账户的套餐已在新地址上运行，迁移过来的转账次数会叠加到其中，就像为该地址再[购买](/zh/api-reference/transfer-packages/buy)一个套餐一样。新地址上必须**没有其他账户的套餐**、**没有您已暂停的套餐**，也**没有处于活跃状态的智能模式**。
 
 <Warning>
   **该调用约 15 秒或更久后返回**——请把客户端超时设为 60 秒。系统会先停止向旧地址供应，并统计已从该地址发出的转账。响应之后从旧地址发出的转账将得不到能量。请等到响应后再切换钱包。
@@ -114,10 +114,11 @@ curl -X POST https://api.tronrental.com/v1/transfer-packages/move \
 | `ADDRESS_NOT_ALLOWED` | `400` | 套餐不能迁移到此地址 |
 | `CONTRACT_ADDRESS_NOT_SUPPORTED` | `400` | `new_address` 是智能合约，而不是钱包 |
 | `PACKAGE_NOT_FOUND` | `404` | 您的账户在 `address` 上没有活跃或已暂停的套餐 |
-| `PACKAGE_NOT_SETTLED` | `400` | `address` 上有套餐仍在激活中——请稍后重试 |
+| `PACKAGE_NOT_SETTLED` | `400` | `address` 或 `new_address` 上有套餐仍在激活中——请稍后重试 |
 | `ADDRESS_SHARED` | `400` | 另一个账户在 `address` 上有活跃套餐 |
 | `SMART_MODE_ACTIVE` | `400` | `address` 或 `new_address` 上的智能模式处于活跃状态——请先将其关闭 |
-| `ADDRESS_TAKEN` | `409` | `new_address` 上已有转账套餐 |
+| `ADDRESS_TAKEN` | `409` | `new_address` 上有其他账户的套餐 |
+| `ADDRESS_PAUSED` | `400` | 您在 `new_address` 上的套餐已暂停——请先[恢复](/zh/api-reference/transfer-packages/resume) |
 | `MOVE_AFTER_PAUSE` | `409` | 部分套餐只能在暂停 15 分钟后迁移——请先[暂停](/zh/api-reference/transfer-packages/pause)，等待 15 分钟，再迁移 |
 | `INSUFFICIENT_BALANCE` | `402` | `new_address` 需要激活，而您的余额不足以支付 |
 
@@ -133,7 +134,7 @@ curl -X POST https://api.tronrental.com/v1/transfer-packages/move \
 
 | 代码 | 状态 | 套餐所在位置 |
 |------|--------|------|
-| `ADDRESS_TAKEN` | `409` | 在**旧**地址上处于暂停：迁移过程中 `new_address` 上出现了另一个套餐。消息以 "stay paused on the old address; resume them there" 结尾。请在旧地址上恢复它们，或把它们迁移到其他地址 |
+| `ADDRESS_TAKEN`、`ADDRESS_PAUSED`、`PACKAGE_NOT_SETTLED` | 同上 | 在**旧**地址上处于暂停：迁移过程中 `new_address` 上出现了其他账户的套餐、您在那里的套餐被暂停，或那里的新套餐仍在激活中。消息以 "stay paused on the old address; resume them there" 结尾。请在旧地址上恢复它们，或重新迁移 |
 | `MOVED_PAUSED` | 取决于原因的状态 | 在**新**地址上处于暂停：迁移已成功，但无法在新地址上启动供应。请用 `new_address` [恢复](/zh/api-reference/transfer-packages/resume) |
 
 当该地址上的另一项操作插入其间时，`ADDRESS_BUSY` 和 `MOVE_AFTER_PAUSE` 也可能在这一步出现。此时套餐在旧地址上处于暂停；请重复迁移以带走它们——它们到达新地址时为暂停状态。

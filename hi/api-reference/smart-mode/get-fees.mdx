@@ -22,6 +22,14 @@ description: "वर्तमान Smart Mode मूल्य निर्ध�
   TRX में प्रति ट्रांसफर BW Guarantee शुल्क
 </ResponseField>
 
+<ResponseField name="bw_day_price_sun" type="string">
+  BW Guarantee की एक bandwidth इकाई की दैनिक कीमत, SUN में। 350 के अलावा किसी मात्रा का दैनिक शुल्क `bw_amount × bw_day_price_sun / 1 000 000` TRX है।
+</ResponseField>
+
+<ResponseField name="bw_base_day_fee_trx" type="string">
+  350 bandwidth पर BW Guarantee का दैनिक शुल्क, TRX में
+</ResponseField>
+
 ### उदाहरण
 
 ```bash
@@ -33,6 +41,8 @@ curl https://api.tronrental.com/v1/smart-mode/fees \
 {
   "subscription_fee_trx": "3.0",
   "transfer_fee_trx": "2.7",
-  "bw_fee_trx": "0.3"
+  "bw_fee_trx": "0.3",
+  "bw_day_price_sun": "630",
+  "bw_base_day_fee_trx": "0.3"
 }
 ```

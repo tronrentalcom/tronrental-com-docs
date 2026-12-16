@@ -21,12 +21,14 @@ Smart Mode автоматически предоставляет энергию 
 | Ежедневная подписка | 3.0 TRX/день |
 | За перевод USDT | 2.7 TRX × множитель |
 | BW Guarantee (опционально) | +0.3 TRX/перевод |
+| BW Guarantee, сутки | 0.3 TRX/день за 350 bandwidth; другие объёмы — `bw_amount × price_sun_1d / 1 000 000` TRX, `price_sun_1d` из [Цен bandwidth](/ru/api-reference/bandwidth/get-prices) |
 
 Множитель за перевод равен `1` для адресов, которые уже содержат USDT (65K энергии), и `2` для первого получения USDT (131K энергии).
 
 <Tip>
   **BW Guarantee** (включена по умолчанию) делегирует 350 bandwidth для покрытия стоимости bandwidth транзакции.
   Без неё отправителю потребуется ~0.35 TRX в виде bandwidth или застейканного TRX.
+  Объём — `bw_amount` (350–5000) в [Активации](/ru/api-reference/smart-mode/activate): 350 хватает ровно на один перевод, 700 — на два подряд.
 </Tip>
 
 <Info>

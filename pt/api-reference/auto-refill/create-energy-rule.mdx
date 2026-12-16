@@ -32,6 +32,20 @@ A requisição apenas cria a regra — ela mesma não compra nada. Exige o escop
   Um nome próprio para a regra, até 100 caracteres. Opcional.
 </ParamField>
 
+### Cabeçalhos
+
+<ParamField header="Idempotency-Key" type="string">
+  Opcional, até 64 caracteres. Uma repetição com a mesma chave e o mesmo corpo retorna a resposta
+  original em vez de criar uma segunda regra. Depois de uma requisição bem-sucedida, a mesma chave com outro corpo
+  retorna `422 IDEMPOTENCY_KEY_REUSED`. Depois de uma recusa, nada é criado e a chave fica livre de novo:
+  repita com ela.
+
+  Enquanto a primeira requisição com a chave ainda está em execução, uma repetição recebe
+  `409 IDEMPOTENT_REQUEST_IN_PROGRESS`: aguarde alguns segundos e repita com a mesma chave. Se a chave
+  não puder ser verificada, a requisição é recusada com `503 IDEMPOTENCY_UNAVAILABLE` antes de qualquer
+  ação: repita com a mesma chave. Uma chave é mantida por 24 horas; depois disso, conta como uma nova requisição.
+</ParamField>
+
 ### Resposta
 
 A nova regra — com os mesmos campos de [Listar regras de energia](/pt/api-reference/auto-refill/list-energy-rules) — mais dois campos sobre o estado atual do endereço:
@@ -124,6 +138,7 @@ console.log(await resp.json());
 |--------|------|------|
 | `400` | `INVALID_ADDRESS` | `target_address` não é um endereço TRON válido |
 | `400` | `CONTRACT_ADDRESS_NOT_SUPPORTED` | `target_address` é um contrato inteligente |
+| `402` | `INSUFFICIENT_BALANCE` | Uma conta nova precisa de pelo menos 10 TRX de saldo (`required_trx`) para criar uma regra; uma conta que já depositou 10 TRX no total não é verificada. Nenhuma regra foi criada |
 | `403` | `FORBIDDEN` | A chave de API não tem o escopo `buy_energy` |
 | `409` | `AUTOREFILL_ADDRESS_TAKEN` | A sua conta já tem uma regra de energia para este endereço — edite-a |
 | `422` | — | Um campo está ausente ou fora do intervalo, ou `duration` não é `"1h"` |
@@ -169,5 +184,5 @@ Um erro de validação vem no formato do framework, com `detail` como array:
 ```
 
 <Tip>
-Repetir uma criação após um timeout é seguro. Se a primeira requisição foi processada, a repetição retorna `409 AUTOREFILL_ADDRESS_TAKEN` em vez de criar uma segunda regra; [liste as suas regras](/pt/api-reference/auto-refill/list-energy-rules) para obter o `id` dela.
+Repetir uma criação após um timeout é seguro. Se a primeira requisição foi processada, a repetição retorna `409 AUTOREFILL_ADDRESS_TAKEN` em vez de criar uma segunda regra; [liste as suas regras](/pt/api-reference/auto-refill/list-energy-rules) para obter o `id` dela. Com a mesma `Idempotency-Key`, a repetição retorna a resposta original em vez do `409`.
 </Tip>

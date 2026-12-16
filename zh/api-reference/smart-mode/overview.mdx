@@ -21,12 +21,14 @@ description: "每笔 USDT 转账自动提供能量"
 | 每日订阅费 | 3.0 TRX/天 |
 | 每笔 USDT 转账 | 2.7 TRX × 倍数 |
 | 带宽保障（可选） | +0.3 TRX/笔 |
+| 带宽保障，日费 | 350 bandwidth 为 0.3 TRX/天；其他容量 — `bw_amount × price_sun_1d / 1 000 000` TRX，`price_sun_1d` 见[带宽价格](/zh/api-reference/bandwidth/get-prices) |
 
 转账倍数：已持有 USDT 的地址（65K 能量）为 `1`，首次接收的地址（131K 能量）为 `2`。
 
 <Tip>
   **带宽保障**（默认启用）会委托 350 带宽来覆盖交易的带宽费用。
   如不启用，发送方需要约 0.35 TRX 的带宽或冻结的 TRX。
+  容量为[激活](/zh/api-reference/smart-mode/activate)中的 `bw_amount`（350–5000）：350 恰好够一次转账，700 — 连续两次。
 </Tip>
 
 <Info>

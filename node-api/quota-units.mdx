@@ -54,6 +54,13 @@ its receipts **2 WU**, whatever their size. A block that has not been produced y
 Ranges (`getblockbylimitnext`, `getblockbylatestnum`) are always charged by the formula, on the whole
 answer, and return at most 10 blocks per call.
 
+## History and events
+
+The `/v1` paths are weighed by what they read. TRC-20 history costs 1 WU per 100 MB of index read
+(at least what its answer size gives) — usually a few WU, at most 20 per call. A page of transactions
+adds, for each transaction, what `gettransactionbyid` and `gettransactioninfobyid` would cost. Events
+cost what the receipts they are read from cost. See [History and events](/node-api/history#cost-and-limits).
+
 ## Measured examples
 
 | Call | Answer | WU |

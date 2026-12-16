@@ -1,0 +1,99 @@
+---
+title: Detener o reanudar un alquiler ilimitado
+api: PATCH /v1/bandwidth/unlimited/{rental_id}
+description: "Detén los cobros diarios de un alquiler ilimitado de ancho de banda o reanúdalos"
+---
+
+## Detener o reanudar un alquiler ilimitado
+
+Detiene o reanuda un alquiler ilimitado de ancho de banda. Requiere el alcance `buy_bandwidth`.
+
+- **Detener** (`"status": "paused"`): no se compran más días. **El día ya pagado no se reembolsa**: su ancho de banda se queda en la dirección hasta que termine ese día. Un alquiler detenido conserva su dirección: un depósito no lo reanuda, y la dirección solo queda libre para un nuevo alquiler después de que lo [canceles](/es/api-reference/bandwidth/cancel-unlimited-rental).
+- **Reanudar** (`"status": "active"`): si el día pagado sigue en curso, el siguiente se compra cuando termine; si ya terminó, nuestra próxima comprobación compra un día, normalmente en menos de un minuto. Reanudar nunca compra un segundo día dentro de uno pagado. También borra `stopped_reason`, así que un alquiler en `paused` tras 5 días fallidos o detenido por falta de saldo se reanuda igual.
+
+Mientras se compra un día (`charging: true` en la lista), la solicitud puede devolver `409 AUTOREFILL_IN_PROGRESS`; vuelve a intentarlo en un minuto.
+
+### Parámetros de ruta
+
+<ParamField path="rental_id" type="number" required>
+  ID del alquiler: el `id` de Iniciar o Listar alquileres ilimitados
+</ParamField>
+
+### Cuerpo de la solicitud
+
+<ParamField body="status" type="string" required>
+  `paused` para detener el alquiler, `active` para reanudarlo
+</ParamField>
+
+### Respuesta
+
+El alquiler actualizado: el mismo objeto que en [Listar alquileres ilimitados](/es/api-reference/bandwidth/list-unlimited-rentals). Tras detenerlo, `status` es `paused` y `next_charge_at` es `null`.
+
+### Ejemplo
+
+<CodeGroup>
+```bash cURL
+curl -X PATCH https://api.tronrental.com/v1/bandwidth/unlimited/27 \
+  -H "X-API-Key: your_api_key" \
+  -H "Content-Type: application/json" \
+  -d '{"status": "paused"}'
+```
+
+```python Python
+import requests
+
+resp = requests.patch(
+    "https://api.tronrental.com/v1/bandwidth/unlimited/27",
+    headers={"X-API-Key": "your_api_key"},
+    json={"status": "paused"},
+)
+print(resp.json())
+```
+
+```javascript JavaScript
+const resp = await fetch("https://api.tronrental.com/v1/bandwidth/unlimited/27", {
+  method: "PATCH",
+  headers: { "X-API-Key": "your_api_key", "Content-Type": "application/json" },
+  body: JSON.stringify({ status: "paused" }),
+});
+console.log(await resp.json());
+```
+</CodeGroup>
+
+```json Response
+{
+  "id": 27,
+  "target_address": "TYourRecipientAddress1234567890abc",
+  "label": "Payouts",
+  "volume": 350,
+  "status": "paused",
+  "stopped_reason": null,
+  "next_charge_at": null,
+  "charging": false,
+  "charges_count": 3,
+  "total_spent_trx": "1.261500",
+  "last_charge_at": "2026-12-17T09:00:12.114503Z",
+  "created_at": "2026-12-15T09:10:41.802980Z",
+  "price_per_day_trx": "0.4205"
+}
+```
+
+### Errores
+
+| Estado | Código | Cuándo |
+|--------|------|------|
+| `403` | `FORBIDDEN` | La clave de API no tiene el alcance `buy_bandwidth` |
+| `404` | `NOT_FOUND` | No hay ningún alquiler con este ID en tu cuenta, o está cancelado |
+| `409` | `AUTOREFILL_IN_PROGRESS` | Se está comprando un día ahora mismo; vuelve a intentarlo en un minuto |
+| `422` | — | Falta `status` o no es ni `active` ni `paused` |
+
+```json
+{
+  "detail": {
+    "error": {
+      "code": "AUTOREFILL_IN_PROGRESS",
+      "message": "A refill is in progress for this rule; try again in a minute"
+    }
+  }
+}
+```

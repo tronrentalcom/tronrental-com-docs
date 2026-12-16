@@ -1,0 +1,71 @@
+---
+title: कोटा देखें
+api: GET /v1/broadcast/slugs/quota
+description: "आपके पास कितने ब्रॉडकास्ट URL हैं, और क्या आप एक और बना सकते हैं"
+---
+
+## कोटा देखें
+
+लौटाता है कि आपके खाते में सीमा के मुकाबले कितने broadcaster हैं, और क्या [ब्रॉडकास्ट URL बनाएँ](/hi/api-reference/broadcast/create-slug) अभी नया स्वीकार करेगा। कोई भी API कुंजी इसे कॉल कर सकती है — `broadcaster` स्कोप की ज़रूरत नहीं है।
+
+### रिस्पॉन्स
+
+<ResponseField name="limit" type="number">
+  खाता एक समय में अधिकतम कितने broadcaster रख सकता है
+</ResponseField>
+
+<ResponseField name="used" type="number">
+  अभी कितने हैं। रुका हुआ गिना जाता है; हटाया गया नहीं
+</ResponseField>
+
+<ResponseField name="can_create" type="boolean">
+  क्या बनाने का अनुरोध अभी पास होगा
+</ResponseField>
+
+<ResponseField name="reason" type="string | null">
+  क्यों नहीं, उस त्रुटि कोड के रूप में जो बनाने का अनुरोध लौटाएगा: `RELAYER_SLUG_LIMIT_REACHED` — आपके पास `limit` broadcaster हैं, पहले एक हटाएँ; `RELAYER_MIN_BALANCE` — खाते ने कभी broadcaster नहीं बनाया, और उसका बैलेंस `min_balance_trx` से कम है। `can_create` `true` होने पर `null`
+</ResponseField>
+
+<ResponseField name="min_balance_trx" type="string">
+  खाते का पहला broadcaster बनाने के लिए ज़रूरी बैलेंस, TRX में। खाता एक बना ले, तो बैलेंस फिर नहीं जाँचा जाता
+</ResponseField>
+
+<Note>
+  इस कॉल और बनाने के अनुरोध के बीच जवाब पुराना हो सकता है; बनाने का अनुरोध फिर से जाँचता है और अंतिम निर्णय उसी का होता है।
+</Note>
+
+### उदाहरण
+
+<CodeGroup>
+```bash cURL
+curl https://api.tronrental.com/v1/broadcast/slugs/quota \
+  -H "X-API-Key: your_api_key"
+```
+
+```python Python
+import requests
+
+resp = requests.get(
+    "https://api.tronrental.com/v1/broadcast/slugs/quota",
+    headers={"X-API-Key": "your_api_key"},
+)
+print(resp.json())
+```
+
+```javascript JavaScript
+const resp = await fetch("https://api.tronrental.com/v1/broadcast/slugs/quota", {
+  headers: { "X-API-Key": "your_api_key" },
+});
+console.log(await resp.json());
+```
+</CodeGroup>
+
+```json Response
+{
+  "limit": 3,
+  "used": 1,
+  "can_create": true,
+  "reason": null,
+  "min_balance_trx": "10"
+}
+```

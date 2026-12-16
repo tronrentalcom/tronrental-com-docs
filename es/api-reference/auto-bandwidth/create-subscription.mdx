@@ -48,6 +48,20 @@ La solicitud en sí no cobra nada, pero tu saldo debe cubrir las primeras 24 hor
   Pausar la suscripción después de la siguiente transferencia de su token.
 </ParamField>
 
+### Cabeceras
+
+<ParamField header="Idempotency-Key" type="string">
+  Opcional, hasta 64 caracteres. Un reintento con la misma clave y el mismo cuerpo devuelve la
+  respuesta original en lugar de crear una segunda suscripción. Tras una solicitud exitosa, la misma clave con otro cuerpo
+  devuelve `422 IDEMPOTENCY_KEY_REUSED`. Tras un rechazo, no se crea nada y la clave vuelve a quedar libre:
+  reintente con ella.
+
+  Mientras la primera solicitud con la clave sigue en curso, un reintento recibe
+  `409 IDEMPOTENT_REQUEST_IN_PROGRESS`: espere unos segundos y reintente con la misma clave. Si no se
+  puede comprobar la clave, la solicitud se rechaza con `503 IDEMPOTENCY_UNAVAILABLE` antes de hacer
+  nada: reintente con la misma clave. Una clave se conserva 24 horas; después cuenta como una solicitud nueva.
+</ParamField>
+
 ### Respuesta
 
 La nueva suscripción, con los mismos campos que en [Listar suscripciones](/es/api-reference/auto-bandwidth/list-subscriptions). Justo después de crearla, `delegated_bw` es `0` y `paid_until` es `null`: la primera delegación llega en unos segundos.
@@ -169,5 +183,5 @@ console.log(await resp.json());
 ```
 
 <Tip>
-Reintentar una creación tras agotarse el tiempo de espera es seguro. Si la primera solicitud se completó, el reintento devuelve `409 AUTO_BW_ADDRESS_TAKEN` en lugar de crear una segunda suscripción; [lista tus suscripciones](/es/api-reference/auto-bandwidth/list-subscriptions) para obtener su `id`.
+Reintentar una creación tras agotarse el tiempo de espera es seguro. Si la primera solicitud se completó, el reintento devuelve `409 AUTO_BW_ADDRESS_TAKEN` en lugar de crear una segunda suscripción; [lista tus suscripciones](/es/api-reference/auto-bandwidth/list-subscriptions) para obtener su `id`. Con la misma `Idempotency-Key`, el reintento devuelve la respuesta original en lugar del `409`.
 </Tip>

@@ -43,7 +43,7 @@ description: "Node API 每秒限制、拒绝代码、降级模式和重试"
 | `403` | `no_plan` | 账户没有 Node API 套餐 | 购买套餐 |
 | `403` | `plan_expired` | 订阅未生效：续费未支付、订阅已结束或试用已结束 | 充值或购买套餐 |
 | `403` | `account_blocked` | 账户的 API 访问已被暂停 | 联系客服 |
-| `404` | `not_found` | 不是节点方法的路径：位于 `/wallet/*` 和 `/walletsolidity/*` 之外（例如 `/v1/...` 或 `/jsonrpc`），或方法名包含字母和数字以外的字符 | 检查路径 |
+| `404` | `not_found` | 不是 Node API 提供的路径：位于 `/wallet/*`、`/walletsolidity/*` 以及[历史与事件](/zh/node-api/history)中所列路径之外，或方法名包含字母和数字以外的字符 | 检查路径 |
 | `404` | `method_not_found` | 节点没有这个方法。方法名区分大小写，与 java-tron 一致：`getaccount`，但 `getReward`。消耗 0 WU | 检查拼写 |
 | `405` | `method_not_allowed` | 使用了 `GET` 或 `POST` 以外的 HTTP 方法 | 使用 `GET` 或 `POST` |
 | `413` | `body_too_large` | 请求体超过 512 KB | 发送更小的请求体 |
@@ -60,6 +60,8 @@ description: "Node API 每秒限制、拒绝代码、降级模式和重试"
 | `503` | `busy` | 2 秒内没有可用的节点连接 | 等待 `Retry-After` |
 | `503` | `no_node` | 当前没有可用节点 | 等待 `Retry-After` |
 | `503` | `no_snapshot` | 服务当前无法校验密钥 | 等待 `Retry-After` |
+
+历史与事件路径对错误参数以其自身格式返回 `400`，并另外增加两个代码：`index_unavailable` 和 `node_behind`——参见[历史与事件](/zh/node-api/history#错误)。
 
 通过 gRPC 时，相同的代码位于 `x-node-api-reason` 尾部元数据中，并以 gRPC 状态代替 HTTP 状态——参见 [gRPC](/zh/node-api/grpc)。
 

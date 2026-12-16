@@ -50,7 +50,7 @@ Refusals are not charged and carry no `X-Node-API-WU`, except `method_not_found`
 | `403` | `no_plan` | The account has no Node API plan | Buy a plan |
 | `403` | `plan_expired` | The subscription is not active: the renewal is unpaid, the subscription has ended, or the trial is over | Top up or buy a plan |
 | `403` | `account_blocked` | API access for the account is suspended | Contact support |
-| `404` | `not_found` | Not a node method path: outside `/wallet/*` and `/walletsolidity/*` (for example `/v1/...` or `/jsonrpc`), or a method name with characters other than letters and digits | Check the path |
+| `404` | `not_found` | Not a path Node API serves: outside `/wallet/*`, `/walletsolidity/*` and the paths in [History and events](/node-api/history), or a method name with characters other than letters and digits | Check the path |
 | `404` | `method_not_found` | The node has no such method. Method names are case-sensitive, as in java-tron: `getaccount`, but `getReward`. Costs 0 WU | Check the spelling |
 | `405` | `method_not_allowed` | An HTTP method other than `GET` or `POST` | Use `GET` or `POST` |
 | `413` | `body_too_large` | The request body is above 512 KB | Send a smaller body |
@@ -67,6 +67,9 @@ Refusals are not charged and carry no `X-Node-API-WU`, except `method_not_found`
 | `503` | `busy` | No free connection to the node within 2 seconds | Wait `Retry-After` |
 | `503` | `no_node` | No node is available right now | Wait `Retry-After` |
 | `503` | `no_snapshot` | The service cannot check keys right now | Wait `Retry-After` |
+
+The history and events paths answer a bad parameter with `400` in their own format and add two
+codes, `index_unavailable` and `node_behind` — see [History and events](/node-api/history#errors).
 
 Over gRPC the same codes come in the `x-node-api-reason` trailing metadata, with a gRPC status instead
 of the HTTP one — see [gRPC](/node-api/grpc).

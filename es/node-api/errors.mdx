@@ -51,7 +51,7 @@ Los rechazos no se cobran y no llevan `X-Node-API-WU`, salvo `method_not_found`,
 | `403` | `no_plan` | La cuenta no tiene un plan de Node API | Contrata un plan |
 | `403` | `plan_expired` | La suscripción no está activa: la renovación está impagada, la suscripción ha terminado o la prueba ha finalizado | Recarga o contrata un plan |
 | `403` | `account_blocked` | El acceso a la API está suspendido para la cuenta | Contacta con soporte |
-| `404` | `not_found` | No es una ruta de método del nodo: fuera de `/wallet/*` y `/walletsolidity/*` (por ejemplo `/v1/...` o `/jsonrpc`), o un nombre de método con caracteres que no son letras ni dígitos | Comprueba la ruta |
+| `404` | `not_found` | No es una ruta que sirva Node API: fuera de `/wallet/*`, `/walletsolidity/*` y las rutas de [Historial y eventos](/es/node-api/history), o un nombre de método con caracteres que no son letras ni dígitos | Comprueba la ruta |
 | `404` | `method_not_found` | El nodo no tiene ese método. Los nombres de los métodos distinguen mayúsculas y minúsculas, como en java-tron: `getaccount`, pero `getReward`. Cuesta 0 WU | Comprueba la ortografía |
 | `405` | `method_not_allowed` | Un método HTTP distinto de `GET` o `POST` | Usa `GET` o `POST` |
 | `413` | `body_too_large` | El cuerpo de la solicitud supera los 512 KB | Envía un cuerpo más pequeño |
@@ -68,6 +68,9 @@ Los rechazos no se cobran y no llevan `X-Node-API-WU`, salvo `method_not_found`,
 | `503` | `busy` | No hubo una conexión libre con el nodo en 2 segundos | Espera `Retry-After` |
 | `503` | `no_node` | No hay ningún nodo disponible en este momento | Espera `Retry-After` |
 | `503` | `no_snapshot` | El servicio no puede comprobar las claves en este momento | Espera `Retry-After` |
+
+Las rutas de historial y eventos responden a un parámetro incorrecto con `400` en su propio formato y
+añaden dos códigos, `index_unavailable` y `node_behind` — consulta [Historial y eventos](/es/node-api/history#errores).
 
 Por gRPC, los mismos códigos llegan en los metadatos finales `x-node-api-reason`, con un estado gRPC
 en lugar del HTTP — consulta [gRPC](/es/node-api/grpc).

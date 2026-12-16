@@ -1,0 +1,216 @@
+---
+title: "История и события"
+description: "История адресов и контрактов, переводы TRC-20, события транзакций и блоков под /v1"
+---
+
+## Что это
+
+На том же хосте и с тем же ключом, что и методы ноды, Node API отвечает на пути истории и событий
+общепринятого формата TRON `/v1`. Клиент, написанный под этот формат, заработает, если сменить хост и
+ключ.
+
+| Путь | Что возвращает |
+|---|---|
+| `GET /v1/accounts/{address}/transactions/trc20` | Переводы TRC-20 с адреса и на адрес |
+| `GET /v1/accounts/{address}/transactions` | Транзакции адреса: отправленные им и отправленные ему |
+| `GET /v1/contracts/{address}/transactions` | Транзакции, отправленные контракту, — его вызовы |
+| `GET /v1/transactions/{id}/events` | События (логи) транзакции |
+| `GET /v1/blocks/{number}/events` | События блока |
+| `GET /v1/blocks/latest/events` | События последнего блока |
+
+- Только `GET`; другие HTTP-методы получают `405 method_not_allowed`.
+- `{address}` — в base58 (`T…`) или hex (`41…`, `0x41…`).
+- Ключ передаётся в заголовке `TRON-PRO-API-KEY` или в пути, как для любого метода:
+  `https://node.tronrental.com/<YOUR_KEY>/v1/accounts/{address}/transactions`.
+- Другие пути `/v1/...` — например, `/v1/accounts/{address}` или `/v1/contracts/{address}/events` —
+  не обслуживаются и получают `404 not_found`.
+- `GET /healthcheck` отвечает `200 {"ok": true}` без ключа: его вызывает `isConnected()` в TronWeb.
+
+```bash
+curl -s 'https://node.tronrental.com/v1/accounts/TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t/transactions/trc20?limit=20&only_to=true' \
+  -H 'TRON-PRO-API-KEY: <YOUR_KEY>' --compressed
+```
+
+## Насколько глубоко
+
+| Данные | Доступны с |
+|---|---|
+| Исходящие транзакции и исходящие переводы TRC-20 адреса | Начала сети |
+| Входящие транзакции адреса, вызовы контракта | 2026-05-01 00:00 UTC |
+| Входящие переводы TRC-20 адреса | 2026-06-01 00:00 UTC |
+| Страницы `…/transactions` с вызовом контракта, у которого есть внутренние транзакции | 2026-10-08 07:32:42 UTC (блок 86,924,000) |
+| События транзакции или блока | Любого блока |
+
+История новее каждой даты отдаётся как обычно; последняя страница выше даты по-прежнему несёт
+`fingerprint`, а вызов, который читал бы ниже неё, получает `400` с подсказкой, что передать:
+
+```json
+{
+  "success": false,
+  "error": "incoming transfers before 2026-06-01 are not available yet: pass only_from=true, or min_timestamp >= 1780272000000",
+  "statusCode": 400
+}
+```
+
+- С `only_from=true` исходящая сторона адреса читается до начала сети.
+- Вызовы контрактов до 2026-10-08, которые могли передать TRX или токены дальше (внутренние
+  транзакции), отклоняются, а не показываются без них. На вызовы контракта USDT ответ есть всегда: он
+  не вызывает другие контракты.
+
+## Параметры
+
+История — три пути `…/transactions`:
+
+| Параметр | Значение |
+|---|---|
+| `limit` | Элементов на странице, 1–200. По умолчанию 20 |
+| `fingerprint` | Откуда начинается следующая страница: `meta.fingerprint` предыдущей страницы |
+| `order_by` | `block_timestamp,desc` (по умолчанию, сначала новые) или `block_timestamp,asc` |
+| `min_timestamp`, `max_timestamp` | Границы в миллисекундах. `0` — без границы |
+| `only_confirmed`, `only_unconfirmed` | `true` — только солидифицированные блоки или только блоки выше них. Не оба сразу |
+| `only_to`, `only_from` | Только для аккаунтов: только входящие или только исходящие |
+| `contract_address` | Только для истории TRC-20: переводы одного токена |
+
+`search_internal` принимается и ни на что не влияет. У `…/transactions` контракта одна сторона — то,
+что ему отправили, — поэтому `only_to` и `only_from` там не применяются.
+
+События: `limit` (1–200, по умолчанию 20), `fingerprint`, `only_confirmed` или `only_unconfirmed`.
+
+## Пагинация
+
+Страница, за которой есть продолжение, несёт `meta.fingerprint` и `meta.links.next` — тот же URL с
+новым `fingerprint` (и вашим ключом, если вы передали его в пути). У последней страницы нет ни того, ни
+другого.
+
+Один вызов истории читает ограниченную часть индекса. Поэтому страница может прийти короче `limit` или
+даже пустой и всё равно нести `next`. Переходите по `next`, пока он не исчезнет; пустая страница с
+`next` — это не конец.
+
+```python
+import requests
+
+URL = "https://node.tronrental.com/v1/accounts/{}/transactions/trc20"
+HEADERS = {"TRON-PRO-API-KEY": "<YOUR_KEY>"}
+
+def incoming_usdt(address, since_ms):
+    url = URL.format(address)
+    params = {"only_to": "true", "min_timestamp": since_ms, "limit": 200,
+              "contract_address": "TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t"}
+    while url:
+        page = requests.get(url, params=params, headers=HEADERS).json()
+        yield from page["data"]
+        url, params = page.get("meta", {}).get("links", {}).get("next"), None
+```
+
+## Ответы
+
+### Переводы TRC-20
+
+```json
+{
+  "data": [
+    {
+      "transaction_id": "8f0c…",
+      "token_info": {
+        "symbol": "USDT",
+        "address": "TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t",
+        "decimals": 6,
+        "name": "Tether USD"
+      },
+      "block_timestamp": 1796149026000,
+      "from": "TXa…",
+      "to": "TQb…",
+      "type": "Transfer",
+      "value": "1500000"
+    }
+  ],
+  "success": true,
+  "meta": {
+    "at": 1796282340623,
+    "page_size": 1,
+    "fingerprint": "…",
+    "links": { "next": "https://node.tronrental.com/v1/accounts/…/transactions/trc20?fingerprint=…" }
+  }
+}
+```
+
+- Только события `Transfer`; `Approval` в эту историю не входит.
+- `value` — строка в минимальных единицах токена; делите на `10^decimals`.
+- `block_timestamp` и `meta.at` — в миллисекундах. Адреса — в base58.
+
+### Транзакции
+
+Каждый элемент — транзакция в том виде, в каком её хранит нода, — `txID`, `raw_data`, `raw_data_hex`,
+`signature`, `ret` — плюс поля из её квитанции: `blockNumber`, `block_timestamp` (мс),
+`net_usage`, `net_fee`, `energy_usage`, `energy_fee`, `energy_usage_total`, `internal_transactions`,
+и комиссия в `ret[0].fee`. Адреса внутри `raw_data` — в hex, как их отдаёт нода.
+
+- Неуспешные транзакции (`REVERT`, `OUT_OF_ENERGY`) включаются.
+- В `/v1/contracts/{address}/transactions` поля `blockNumber` и `block_timestamp` — строки, а в
+  `ret[0]` нет `fee`, как и ожидают клиенты этого формата.
+- Внутренняя транзакция: `internal_tx_id`, `from_address`, `to_address` и
+  `data` с `note`, `rejected` и `call_value` (TRX под ключом `_`, токен TRC-10 под своим id; есть
+  только если значение было передано).
+
+### События
+
+```json
+{
+  "block_number": 78000000,
+  "block_timestamp": 1764000000000,
+  "caller_contract_address": "TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t",
+  "contract_address": "TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t",
+  "event_index": 0,
+  "event_name": "Transfer",
+  "event": "Transfer(address indexed from, address indexed to, uint256 value)",
+  "result": { "0": "0x…", "1": "0x…", "2": "1500000", "from": "0x…", "to": "0x…", "value": "1500000" },
+  "result_type": { "from": "address", "to": "address", "value": "uint256" },
+  "transaction_id": "8f0c…"
+}
+```
+
+- Сначала новые: последняя транзакция блока, а внутри неё — последний лог.
+- `_unconfirmed: true` отмечает событие выше солидифицированной головы.
+- Неизвестная транзакция, блок без событий или ещё не созданный блок: `200` с пустым
+  `data`.
+- Логи декодируются по ABI контракта из сети. Для контракта без ABI распространённые события
+  (`Transfer`, `Approval`, `Swap`, `Sync` и другие) декодируются по стандартной сигнатуре; лог, который
+  не удаётся опознать, приходит с `event_name: ""` и пустым `result`.
+
+В TronWeb задайте только `fullHost` и ключ: его методы событий вызывают эти пути на том же хосте.
+
+```javascript
+const { TronWeb } = require('tronweb');
+
+const tronWeb = new TronWeb({
+  fullHost: 'https://node.tronrental.com',
+  headers: { 'TRON-PRO-API-KEY': '<YOUR_KEY>' },
+});
+
+const events = await tronWeb.event.getEventsByTransactionID(txId);
+```
+
+## Стоимость и лимиты
+
+| Вызов | WU | Лимит в секунду |
+|---|---|---|
+| История TRC-20 | 1 WU за 100 MB прочитанного индекса, но не меньше, чем по размеру ответа, — обычно несколько WU, не больше 20 | Чтение (WU/s) |
+| Транзакции адреса или контракта | Чтение индекса плюс для каждой транзакции столько, сколько стоили бы вам `gettransactionbyid` и `gettransactioninfobyid`, — страница из 20 стоит около 40 WU и больше | Чтение (WU/s) |
+| События транзакции | Как `gettransactioninfobyid` — по размеру квитанции | Чтение (WU/s) |
+| События блока | Как `gettransactioninfobyblocknum`: свежий блок (в пределах 20 от головы) — 2 WU, более старый — по размеру | Блоковые запросы |
+
+Заголовок `X-Node-API-WU` сообщает стоимость каждого вызова. `400` из-за неверных параметров стоит не
+больше 1 WU. См. [Единицы квоты](/ru/node-api/quota-units).
+
+## Ошибки
+
+| Статус | Тело или `code` | Значение | Что делать |
+|---|---|---|---|
+| `400` | `{"success": false, "error": "…", "statusCode": 400}` | Неверный параметр, `fingerprint` от другого запроса или дата, до которой история ещё не доходит | Прочитайте `error` и исправьте запрос |
+| `503` | `index_unavailable` | Индекс занят, догоняет сеть, или адрес слишком активен для одного вызова (сузьте `min_timestamp`/`max_timestamp`) | Повторите через несколько секунд |
+| `503` | `node_behind` | Транзакции: нода ещё не дошла до блока из страницы | Повторите |
+| `503` | `degraded` | История и события старых блоков не отдаются в режиме деградации | Повторите позже |
+| `502` | `node_error` | Нода не ответила, пока собиралась страница | Повторите |
+
+Все остальные отказы — по ключу, тарифу, лимитам — такие же, как у методов ноды: см.
+[Лимиты и ошибки](/ru/node-api/errors).

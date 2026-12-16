@@ -48,6 +48,19 @@ The request itself charges nothing, but your balance must cover the first 24 hou
   Pause the subscription after the next transfer of its token.
 </ParamField>
 
+### Headers
+
+<ParamField header="Idempotency-Key" type="string">
+  Optional, up to 64 characters. A retry with the same key and the same body returns the original
+  response instead of creating a second subscription. After a successful request, the same key with a different body returns
+  `422 IDEMPOTENCY_KEY_REUSED`. After a refusal, nothing was created and the key is free again: retry with it.
+
+  While the first request with the key is still running, a retry gets
+  `409 IDEMPOTENT_REQUEST_IN_PROGRESS`: wait a few seconds and retry with the same key. If the key
+  cannot be checked, the request is refused with `503 IDEMPOTENCY_UNAVAILABLE` before anything is
+  done: retry with the same key. A key is kept for 24 hours; after that it counts as a new request.
+</ParamField>
+
 ### Response
 
 The new subscription, with the same fields as in [List Subscriptions](/api-reference/auto-bandwidth/list-subscriptions). Right after creation `delegated_bw` is `0` and `paid_until` is `null`: the first delegation follows within seconds.
@@ -169,5 +182,5 @@ console.log(await resp.json());
 ```
 
 <Tip>
-Retrying a create after a timeout is safe. If the first request went through, the retry returns `409 AUTO_BW_ADDRESS_TAKEN` instead of making a second subscription; [list your subscriptions](/api-reference/auto-bandwidth/list-subscriptions) to get its `id`.
+Retrying a create after a timeout is safe. If the first request went through, the retry returns `409 AUTO_BW_ADDRESS_TAKEN` instead of making a second subscription; [list your subscriptions](/api-reference/auto-bandwidth/list-subscriptions) to get its `id`. With the same `Idempotency-Key`, the retry returns the original response instead of the `409`.
 </Tip>

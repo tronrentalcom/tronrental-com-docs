@@ -60,6 +60,10 @@ description: "Точная цена заказа bandwidth для объёма �
   `true`, если применилась ваша согласованная ставка, `false` — если котировка по публичной цене. Проверяйте это поле: забытый заголовок `X-API-Key` иначе выглядит как обычный ответ, и вы будете показывать клиентам публичную цену, а списываться будет ваша.
 </ResponseField>
 
+<ResponseField name="activation_cost_trx" type="string | null">
+  Только на `/bandwidth/quote/me` с `target_address`: сколько стоит активация этого адреса сверх `total_trx`, если его ещё нет в сети. В остальных случаях `null` — см. раздел про `/quote/me` ниже.
+</ResponseField>
+
 ### Пример
 
 <CodeGroup>
@@ -101,7 +105,8 @@ console.log(quote.total_trx);
   "rental_trx": "0.380000",
   "fixed_fee_trx": "0.2",
   "total_trx": "0.580000",
-  "personal_price": false
+  "personal_price": false,
+  "activation_cost_trx": null
 }
 ```
 
@@ -123,12 +128,20 @@ curl "https://api.tronrental.com/v1/bandwidth/quote/me?volume=1000&duration=5m" 
   -H "X-Account-Id: 12345"
 ```
 
+`/quote/me` также принимает необязательный параметр `target_address` — адрес, на который пойдёт заказ. Если этого адреса ещё нет в сети, `activation_cost_trx` в ответе показывает, сколько покупка ([Купить bandwidth](/ru/api-reference/bandwidth/buy-bandwidth)) спишет за его активацию. Активация списывается сверх `total_trx` и не сверяется с `max_price_trx`: заказ обойдётся в `total_trx + activation_cost_trx`. `activation_cost_trx` равен `null`, если адрес уже активирован, если `target_address` не передан или если сеть не удалось опросить, — поэтому `null` не гарантирует, что за активацию ничего не спишут. Неверный `target_address` возвращает `400 INVALID_ADDRESS`.
+
+```bash cURL
+curl "https://api.tronrental.com/v1/bandwidth/quote/me?volume=1000&duration=5m&target_address=TRecipientAddress..." \
+  -H "X-API-Key: your_api_key"
+```
+
 ### Ошибки
 
 | Код | Значение |
 |------|---------|
 | `400 INVALID_VOLUME` | Объём вне диапазона 1–100 000 |
 | `400 INVALID_DURATION` | Срок, отличный от `1h`, `1d` или `5m` … `59m` |
+| `400 INVALID_ADDRESS` | Только `/quote/me`: `target_address` — не валидный адрес TRON |
 | `401 INVALID_TOKEN` | Только `/quote/me`: API-ключ отсутствует, неизвестен или отключён |
 | `403 FORBIDDEN` | Только `/quote/me`: у вашего ключа нет активного доступа к аккаунту из `X-Account-Id` |
 

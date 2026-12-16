@@ -1,0 +1,152 @@
+---
+title: असीमित किराया शुरू करें
+api: POST /v1/bandwidth/unlimited
+description: "एड्रेस पर बिना समाप्ति तिथि के बैंडविड्थ बनाए रखें, भुगतान एक-एक दिन का"
+---
+
+## असीमित किराया शुरू करें
+
+एक एड्रेस के लिए असीमित बैंडविड्थ किराया शुरू करता है। हर दिन हम एक दिन के लिए `volume` बैंडविड्थ खरीदते हैं (आपके खाते की कीमत पर सामान्य `1d` ऑर्डर) और आपके बैलेंस से शुल्क लेते हैं, जब तक आप [किराया रद्द](/hi/api-reference/bandwidth/cancel-unlimited-rental) नहीं करते या आपका बैलेंस अगले दिन के लिए पर्याप्त नहीं रह जाता। रद्द करने पर चुकाए गए दिन वापस नहीं किए जाते। `buy_bandwidth` स्कोप आवश्यक है।
+
+अनुरोध केवल किराया बनाता है — पहला दिन हमारी अगली जाँच में खरीदा जाता है, आमतौर पर एक मिनट के भीतर। हर अगला दिन चुकाए गए दिन के समाप्त होने से लगभग 10 मिनट पहले खरीदा जाता है, ताकि एड्रेस की बैंडविड्थ में कोई अंतराल न आए।
+
+<Info>
+हर दिन एक सामान्य ऑर्डर है: वह आपके ऑर्डर इतिहास में दिखता है और `source` `autorefill` के साथ [`order.updated`](/hi/api-reference/webhooks/overview) वेबहुक भेजता है। यदि एड्रेस ऑन-चेन अभी मौजूद नहीं है, तो पहले दिन का ऑर्डर उसे सक्रिय भी करता है; सक्रियण का शुल्क दिन की कीमत के ऊपर अलग से लगता है।
+</Info>
+
+### हेडर
+
+<ParamField header="Idempotency-Key" type="string">
+  वैकल्पिक, अधिकतम 64 अक्षर। 24 घंटे के भीतर उसी कुंजी और उसी body के साथ दोहराया गया अनुरोध दूसरा किराया शुरू करने के बजाय पहली प्रतिक्रिया लौटाता है। वही कुंजी अलग body के साथ `422 IDEMPOTENCY_KEY_REUSED` लौटाती है। इनकार के बाद, जैसे `402 INSUFFICIENT_BALANCE`, कुंजी फिर से मुक्त हो जाती है।
+</ParamField>
+
+### अनुरोध बॉडी
+
+<ParamField body="target_address" type="string" required>
+  वह TRON एड्रेस जिस पर आपूर्ति बनाए रखनी है (T... प्रारूप, 34 अक्षर)। कॉन्ट्रैक्ट एड्रेस अस्वीकार किए जाते हैं।
+</ParamField>
+
+<ParamField body="volume" type="number" required>
+  एड्रेस पर हर दिन बनाए रखी जाने वाली बैंडविड्थ। 1 से 100,000 तक।
+</ParamField>
+
+<ParamField body="label" type="string">
+  किराये के लिए आपका अपना नाम, अधिकतम 100 अक्षर। वैकल्पिक।
+</ParamField>
+
+### रिस्पॉन्स
+
+नया किराया — वही ऑब्जेक्ट जो [असीमित किराये की सूची](/hi/api-reference/bandwidth/list-unlimited-rentals) में है। बनने के तुरंत बाद `charges_count` 0 होता है और `next_charge_at` लगभग अभी का समय होता है।
+
+### बिलिंग कैसे काम करती है
+
+- **कीमत।** `price_per_day_trx` आपके खाते के लिए मौजूदा कीमतों पर एक दिन की पूरी कीमत है, फ़िक्स्ड शुल्क सहित। हर दिन का शुल्क उसी क्षण की कीमत पर लगता है।
+- **बैलेंस खत्म होने पर।** जब आपका बैलेंस अगले दिन के लिए पर्याप्त नहीं रहता, किराया `status: "stopped_insufficient_balance"` के साथ रुक जाता है; पहले से चुकाई गई बैंडविड्थ उसके दिन के अंत तक रहती है। जैसे ही जमा राशि बैलेंस को एक दिन की कीमत तक पहुँचा देती है, किराया अपने आप जारी हो जाता है।
+- **विफलताएँ।** विफल दिन का पैसा किसी भी विफल ऑर्डर की तरह लौटा दिया जाता है और कुछ मिनट बाद फिर कोशिश की जाती है। लगातार 5 दिन विफल होने पर किराया `paused` हो जाता है और `stopped_reason` कारण बताता है; रुका हुआ किराया अपने आप जारी नहीं होता — कारण ठीक होने पर उसे [फिर शुरू करें](/hi/api-reference/bandwidth/update-unlimited-rental)।
+- **एक एड्रेस, एक आपूर्ति।** आपके खाते में एक एड्रेस पर या तो बैंडविड्थ [ऑटो रिफिल नियम](/hi/api-reference/auto-refill/create-bandwidth-rule) हो सकता है या असीमित किराया, दोनों नहीं।
+- **शुरू करने के लिए** आपके बैलेंस में पहले दिन की कीमत होनी चाहिए। नए खाते के बैलेंस में पहली 10 TRX या उससे अधिक की जमा राशि तक कम से कम 10 TRX भी होने चाहिए।
+
+### उदाहरण
+
+<CodeGroup>
+```bash cURL
+curl -X POST https://api.tronrental.com/v1/bandwidth/unlimited \
+  -H "X-API-Key: your_api_key" \
+  -H "Content-Type: application/json" \
+  -H "Idempotency-Key: 6f1c2e0a-rental-payouts" \
+  -d '{
+    "target_address": "TYourRecipientAddress1234567890abc",
+    "volume": 350,
+    "label": "Payouts"
+  }'
+```
+
+```python Python
+import requests
+
+resp = requests.post(
+    "https://api.tronrental.com/v1/bandwidth/unlimited",
+    headers={"X-API-Key": "your_api_key", "Idempotency-Key": "6f1c2e0a-rental-payouts"},
+    json={
+        "target_address": "TYourRecipientAddress1234567890abc",
+        "volume": 350,
+        "label": "Payouts",
+    },
+)
+print(resp.json())
+```
+
+```javascript JavaScript
+const resp = await fetch("https://api.tronrental.com/v1/bandwidth/unlimited", {
+  method: "POST",
+  headers: {
+    "X-API-Key": "your_api_key",
+    "Content-Type": "application/json",
+    "Idempotency-Key": "6f1c2e0a-rental-payouts",
+  },
+  body: JSON.stringify({
+    target_address: "TYourRecipientAddress1234567890abc",
+    volume: 350,
+    label: "Payouts",
+  }),
+});
+console.log(await resp.json());
+```
+</CodeGroup>
+
+```json Response
+{
+  "id": 27,
+  "target_address": "TYourRecipientAddress1234567890abc",
+  "label": "Payouts",
+  "volume": 350,
+  "status": "active",
+  "stopped_reason": null,
+  "next_charge_at": "2026-12-15T09:10:41.802980Z",
+  "charging": false,
+  "charges_count": 0,
+  "total_spent_trx": "0.000000",
+  "last_charge_at": null,
+  "created_at": "2026-12-15T09:10:41.802980Z",
+  "price_per_day_trx": "0.4205"
+}
+```
+
+### त्रुटियाँ
+
+| स्थिति | कोड | कब |
+|--------|------|------|
+| `400` | `INVALID_ADDRESS` | `target_address` मान्य TRON एड्रेस नहीं है |
+| `400` | `CONTRACT_ADDRESS_NOT_SUPPORTED` | `target_address` एक स्मार्ट कॉन्ट्रैक्ट है |
+| `402` | `INSUFFICIENT_BALANCE` | आपका बैलेंस पहले दिन के लिए पर्याप्त नहीं है (या नए खाते के लिए 10 TRX से कम है); `error.required_trx` और `error.available_trx` में संख्याएँ दी गई हैं |
+| `403` | `FORBIDDEN` | API कुंजी के पास `buy_bandwidth` स्कोप नहीं है |
+| `409` | `AUTOREFILL_ADDRESS_TAKEN` | आपके खाते में इस एड्रेस के लिए पहले से बैंडविड्थ ऑटो रिफिल नियम या असीमित किराया है |
+| `409` | `IDEMPOTENT_REQUEST_IN_PROGRESS` | इस `Idempotency-Key` वाला पहला अनुरोध अभी चल रहा है — कुछ सेकंड बाद उसी कुंजी के साथ पुनः प्रयास करें |
+| `422` | `IDEMPOTENCY_KEY_REUSED` | `Idempotency-Key` पहले ही किसी अलग body के साथ उपयोग हो चुकी है |
+| `422` | — | कोई फ़ील्ड गायब है या सीमा से बाहर है |
+| `429` | `RATE_LIMIT_EXCEEDED` | एक मिनट में बनाने के 10 से अधिक अनुरोध, [बैंडविड्थ नियम बनाएं](/hi/api-reference/auto-refill/create-bandwidth-rule) के साथ मिलाकर गिने जाते हैं |
+| `503` | `AUTOREFILL_DISABLED` | असीमित किराया अस्थायी रूप से बंद है; कुछ नहीं बना — कुछ देर बाद पुनः प्रयास करें |
+
+```json
+{
+  "detail": {
+    "error": {
+      "code": "INSUFFICIENT_BALANCE",
+      "message": "Insufficient balance. Required: 0.4205 TRX, available: 0.100000 TRX",
+      "required_trx": "0.4205",
+      "available_trx": "0.100000"
+    }
+  }
+}
+```
+
+```json
+{
+  "detail": {
+    "error": {
+      "code": "AUTOREFILL_ADDRESS_TAKEN",
+      "message": "Auto-refill for this address already exists"
+    }
+  }
+}
+```

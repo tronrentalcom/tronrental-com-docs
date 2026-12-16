@@ -72,6 +72,7 @@ Standart biçimde, `detail.error.code` altında döndürülür:
 | `ACCOUNT_BLOCKED` | `403` | Bu hesap için API erişimi engellendi |
 | `FORBIDDEN` | `403` | Anahtarda bu uç noktanın gerektirdiği kapsam yok ya da isteğin IP'si anahtarın izin listesinde değil |
 | `NODE_API_KEY_ONLY` | `403` | Bu API'ye bir Node API anahtarı gönderildi — bu anahtar yalnızca `node.tronrental.com` adresinde çalışır |
+| `AGENT_ROUTE_CLOSED` | `403` | Rota [araç kataloğunda](/tr/agents/reference/tools) değil. Bağlı bir uygulamaya (OAuth) ve bir ekip üyesinin ekip hesabında oluşturduğu API anahtarına döner. Katalogdaki bir rotayı çağırın veya hesap sahibinin oluşturduğu bir API anahtarı kullanın |
 | `API_KEY_DEPOSIT_REQUIRED` | `403` | Yeni bir API anahtarı için toplam 100 TRX yükleme gerekir. Anahtar oluşturulurken ve bu nedenle kapatılmış bir anahtar açılırken döner. `error.required_trx` eşiği, `error.missing_trx` yüklenmesi gereken kalan tutarı gösterir (TRX, metin olarak) — bkz. [Kimlik Doğrulama](/tr/authentication) |
 | `INSUFFICIENT_BALANCE` | `402` | Bu işlem için hesap bakiyesi yetersiz |
 | `PRICE_CHANGED` | `409` | Sipariş, gönderdiğiniz `max_price_trx` değerinden pahalı. Hiçbir ücret alınmadı — yeni bir fiyat teklifi alın ve tekrar deneyin |
@@ -85,7 +86,8 @@ Standart biçimde, `detail.error.code` altında döndürülür:
 | `POOL_EXHAUSTED` | `503` | Bu adres için 32.000'in altındaki enerji siparişleri geçici olarak kullanılamıyor. Hiçbir ücret alınmadı — daha sonra tekrar deneyin veya 32.000 ya da daha fazlasını sipariş edin |
 | `INVALID_DURATION` | `400` | Süre, kabul edilen değerlerden biri değil |
 | `ORDER_NOT_FOUND` | `404` | Sipariş kimliği mevcut değil |
-| `ORDER_NOT_RECLAIMABLE` | `409` | Sipariş henüz teslim edilmiş (`filled`) bir bant genişliği siparişi değil veya başarısız oldu — yalnızca böyle bir sipariş geri alınabilir |
+| `ORDER_NOT_RECLAIMABLE` | `409` | Sipariş henüz teslim edilmiş (`filled`) bir bant genişliği siparişi değil veya başarısız oldu — yalnızca böyle bir sipariş geri alınabilir. Bant genişliği süre bitince otomatik olarak geri alınan teslim edilmiş bir sipariş de erken geri alınamaz |
+| `TOO_MANY_OPEN_COIN_DEPOSITS` | `400` | Hesapta zaten 10 ödenmemiş coin yatırımı var (`POST /api/v1/nowpayments/deposit`). Hiçbir şey oluşturulmadı — birini ödeyin veya ödenmemiş olanların süresi dolana kadar bekleyin (en fazla 8 gün). Bir yatırımı iptal etmek yerini boşaltmaz |
 | `RATE_LIMIT_EXCEEDED` | `429` | Çok fazla istek — bkz. [Hız Sınırları](/tr/resources/rate-limits) |
 
 <Note>
@@ -136,8 +138,8 @@ koda bakarak tespit etmeyin.
 
 | Kod | Durum | Açıklama |
 |------|--------|-------------|
-| `ADDRESS_PAUSED` | `400` | Paket satın alma: bu adresteki paketleriniz duraklatılmış — önce devam ettirin |
-| `PACKAGE_NOT_FOUND` | `404` | Duraklatma, devam ettirme veya taşıma: hesabın adreste gereken durumda paketi yok |
+| `ADDRESS_PAUSED` | `400` | Paket satın alma: bu adresteki paketleriniz duraklatılmış. Paket taşıma: yeni adresteki paketleriniz duraklatılmış. Önce devam ettirin |
+| `PACKAGE_NOT_FOUND` | `404` | Duraklatma, devam ettirme veya taşıma: hesabın adreste gereken durumda paketi yok. Cüzdana ad verme, arşivleme veya geri getirme: hesabın adreste paketi yok |
 | `PACKAGE_NOT_SETTLED` | `400` | Duraklatma, devam ettirme veya taşıma: adresteki bir paketin etkinleştirilmesi hâlâ sürüyor — daha sonra yeniden deneyin |
 | `ADDRESS_SHARED` | `400` | Duraklatma veya taşıma: adreste başka bir hesabın aktif paketi var |
 | `SMART_MODE_ACTIVE` | `400` | Duraklatma, devam ettirme veya taşıma: adreste Akıllı Mod aktif (taşımada — eski veya yeni adreste) — önce onu kapatın |
@@ -146,7 +148,7 @@ koda bakarak tespit etmeyin.
 | `PROVIDER_UNAVAILABLE` | `503` | Duraklatma, devam ettirme veya taşıma: adrese enerji teslimatı değiştirilemedi. Hiçbir şey değiştirilmedi — bir dakika sonra yeniden deneyin |
 | `SAME_ADDRESS` | `400` | Taşıma: yeni adres, paketlerin bulunduğu adrestir |
 | `ADDRESS_NOT_ALLOWED` | `400` | Taşıma: paketler bu adrese taşınamaz |
-| `ADDRESS_TAKEN` | `409` | Taşıma: yeni adreste zaten transfer paketleri var. Mesajda paketlerin eski adreste duraklatılmış kaldığı yazıyorsa, taşıma duraklatmadan sonra durdu — onları orada devam ettirin veya yeniden taşıyın |
+| `ADDRESS_TAKEN` | `409` | Taşıma: yeni adreste başka bir hesaba ait paketler var. Mesajda paketlerin eski adreste duraklatılmış kaldığı yazıyorsa, taşıma duraklatmadan sonra durdu — onları orada devam ettirin veya yeniden taşıyın |
 | `MOVE_AFTER_PAUSE` | `409` | Taşıma: bazı paketler yalnızca duraklatıldıktan 15 dakika sonra taşınabilir — duraklatın, 15 dakika bekleyin, sonra taşıyın |
 | `MOVED_PAUSED` | nedenin durumu | Taşıma: paketler yeni adreste ama orada duraklatılmış kaldı — yeni adresle devam ettirin |
 

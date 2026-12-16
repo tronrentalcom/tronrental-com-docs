@@ -1,0 +1,75 @@
+---
+title: 取消无限期租赁
+api: DELETE /v1/bandwidth/unlimited/{rental_id}
+description: "停止无限期带宽租赁"
+---
+
+## 取消无限期租赁
+
+取消租赁：不再购买新的天数，该地址可用于新的租赁或带宽自动补充规则。**已付费的一天不予退还**——其带宽会保留在地址上，直到该天结束。过往订单保留在您的订单历史中。需要 `buy_bandwidth` 权限。
+
+正在购买某一天时（列表中为 `charging: true`），取消可能会返回 `409 AUTOREFILL_IN_PROGRESS`——请一分钟后重试。
+
+### 路径参数
+
+<ParamField path="rental_id" type="number" required>
+  租赁 ID——开始或列出无限期租赁时返回的 `id`
+</ParamField>
+
+### 响应
+
+<ResponseField name="status" type="string">
+  `ok`
+</ResponseField>
+
+### 示例
+
+<CodeGroup>
+```bash cURL
+curl -X DELETE https://api.tronrental.com/v1/bandwidth/unlimited/27 \
+  -H "X-API-Key: your_api_key"
+```
+
+```python Python
+import requests
+
+resp = requests.delete(
+    "https://api.tronrental.com/v1/bandwidth/unlimited/27",
+    headers={"X-API-Key": "your_api_key"},
+)
+print(resp.json())
+```
+
+```javascript JavaScript
+const resp = await fetch("https://api.tronrental.com/v1/bandwidth/unlimited/27", {
+  method: "DELETE",
+  headers: { "X-API-Key": "your_api_key" },
+});
+console.log(await resp.json());
+```
+</CodeGroup>
+
+```json Response
+{
+  "status": "ok"
+}
+```
+
+### 错误
+
+| 状态 | 代码 | 触发条件 |
+|--------|------|------|
+| `403` | `FORBIDDEN` | API 密钥缺少 `buy_bandwidth` 权限 |
+| `404` | `NOT_FOUND` | 您的账户中没有此 ID 的租赁，或它已被取消 |
+| `409` | `AUTOREFILL_IN_PROGRESS` | 正在购买某一天——请一分钟后重试 |
+
+```json
+{
+  "detail": {
+    "error": {
+      "code": "AUTOREFILL_IN_PROGRESS",
+      "message": "A refill is in progress for this rule; try again in a minute"
+    }
+  }
+}
+```

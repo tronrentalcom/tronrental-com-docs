@@ -21,12 +21,14 @@ Smart Mode automatically provides energy for every outgoing USDT transfer from a
 | Daily subscription | 3.0 TRX/day |
 | Per USDT transfer | 2.7 TRX × multiplier |
 | BW Guarantee (optional) | +0.3 TRX/transfer |
+| BW Guarantee, daily | 0.3 TRX/day for 350 bandwidth; other volumes — `bw_amount × price_sun_1d / 1 000 000` TRX, `price_sun_1d` from [Bandwidth Prices](/api-reference/bandwidth/get-prices) |
 
 The transfer multiplier is `1` for addresses that already hold USDT (65K energy) and `2` for first-time recipients (131K energy).
 
 <Tip>
   **BW Guarantee** (enabled by default) delegates 350 bandwidth to cover the transaction's bandwidth cost.
   Without it, the sender needs ~0.35 TRX worth of bandwidth or frozen TRX.
+  The volume is `bw_amount` (350–5000) in [Activate](/api-reference/smart-mode/activate): 350 covers exactly one transfer, 700 — two in a row.
 </Tip>
 
 <Info>

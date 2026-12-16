@@ -22,8 +22,26 @@ Belirtilen adres icin otomatik enerji teslimini baslatir. Ilk gunluk ucret hemen
   BW Garantisini etkinlestir (transfer basina +0,3 TRX)
 </ParamField>
 
+<ParamField body="bw_amount" type="integer" default="350">
+  Garanti hacmi, bandwidth birimi cinsinden, 350–5000 (varsayılan 350). Bir USDT transferi ~345 bandwidth kullanır: 350 tam bir transferi, 700 art arda iki transferi karşılar. `bw_guarantee` ile kullanılır; günlük ücret buna bağlıdır — bkz. [Fiyatlandırma](/tr/api-reference/smart-mode/overview).
+</ParamField>
+
 <ParamField body="stop_after_transfer" type="boolean" default="false">
   Adresten yapilan sonraki USDT transferinden sonra aboneligi kapatir: bu transfer her zamanki gibi ucretlendirilir, ardindan abonelik [Aboneligi Degistir](/tr/api-reference/smart-mode/toggle) ile oldugu gibi duraklatilir. Odenmis gun iade edilmez. Devam ettirildiginde secenek acik kalir: abonelik sonraki transferden sonra yine kapanir.
+</ParamField>
+
+### Başlıklar
+
+<ParamField header="Idempotency-Key" type="string">
+  İsteğe bağlı, en fazla 64 karakter. Aynı anahtar ve aynı gövdeyle yapılan tekrar, Smart Mode'u yeniden etkinleştirmek yerine ilk
+  yanıtı döndürür. Başarılı bir istekten sonra aynı anahtar farklı bir gövdeyle
+  `422 IDEMPOTENCY_KEY_REUSED` döndürür. Bir retten sonra hiçbir ücret alınmaz ve anahtar yeniden kullanılabilir
+  hâle gelir: aynı anahtarla tekrar deneyin.
+
+  Anahtarla yapılan ilk istek hâlâ işlenirken yapılan bir tekrar `409 IDEMPOTENT_REQUEST_IN_PROGRESS`
+  döndürür: birkaç saniye bekleyin ve aynı anahtarla tekrar deneyin. Anahtar kontrol edilemezse istek,
+  hiçbir işlem yapılmadan `503 IDEMPOTENCY_UNAVAILABLE` ile reddedilir: aynı anahtarla tekrar
+  deneyin. Anahtar 24 saat saklanır; bu sürenin ardından yeni bir istek sayılır.
 </ParamField>
 
 ### Yanit
@@ -40,6 +58,7 @@ curl -X POST https://api.tronrental.com/v1/smart-mode/activate \
     "address": "TYourAddress...",
     "label": "Main wallet",
     "bw_guarantee": true,
+    "bw_amount": 700,
     "stop_after_transfer": false
   }'
 ```

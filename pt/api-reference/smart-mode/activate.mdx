@@ -22,8 +22,26 @@ Inicia a entrega automática de energia para o endereço especificado. A primeir
   Ativar BW Guarantee (+0,3 TRX por transferência)
 </ParamField>
 
+<ParamField body="bw_amount" type="integer" default="350">
+  Volume da garantia em unidades de bandwidth, 350–5000 (padrão 350). Uma transferência USDT usa ~345 de bandwidth: 350 cobre exatamente uma, 700 cobre duas seguidas. Usado com `bw_guarantee`; a taxa diária depende dele — veja [Preços](/pt/api-reference/smart-mode/overview).
+</ParamField>
+
 <ParamField body="stop_after_transfer" type="boolean" default="false">
   Desativar a assinatura após a próxima transferência de USDT do endereço: essa transferência é cobrada normalmente e depois a assinatura é pausada, como em [Alternar Assinatura](/pt/api-reference/smart-mode/toggle). O dia pago não é reembolsado. Ao retomar, a opção continua ativa: a assinatura será desativada de novo após a próxima transferência.
+</ParamField>
+
+### Cabeçalhos
+
+<ParamField header="Idempotency-Key" type="string">
+  Opcional, até 64 caracteres. Uma repetição com a mesma chave e o mesmo corpo retorna a resposta
+  original em vez de ativar o Smart Mode de novo. Depois de uma requisição bem-sucedida, a mesma chave com outro corpo
+  retorna `422 IDEMPOTENCY_KEY_REUSED`. Depois de uma recusa, nada é cobrado e a chave fica livre de novo:
+  repita com ela.
+
+  Enquanto a primeira requisição com a chave ainda está em execução, uma repetição recebe
+  `409 IDEMPOTENT_REQUEST_IN_PROGRESS`: aguarde alguns segundos e repita com a mesma chave. Se a chave
+  não puder ser verificada, a requisição é recusada com `503 IDEMPOTENCY_UNAVAILABLE` antes de qualquer
+  ação: repita com a mesma chave. Uma chave é mantida por 24 horas; depois disso, conta como uma nova requisição.
 </ParamField>
 
 ### Resposta
@@ -40,6 +58,7 @@ curl -X POST https://api.tronrental.com/v1/smart-mode/activate \
     "address": "TYourAddress...",
     "label": "Main wallet",
     "bw_guarantee": true,
+    "bw_amount": 700,
     "stop_after_transfer": false
   }'
 ```

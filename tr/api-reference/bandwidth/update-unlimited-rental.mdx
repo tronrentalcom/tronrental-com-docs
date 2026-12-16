@@ -1,0 +1,99 @@
+---
+title: Süresiz Kiralamayı Durdur veya Sürdür
+api: PATCH /v1/bandwidth/unlimited/{rental_id}
+description: "Süresiz bant genişliği kiralamasının günlük ücretlerini durdurun veya yeniden başlatın"
+---
+
+## Süresiz Kiralamayı Durdur veya Sürdür
+
+Süresiz bir bant genişliği kiralamasını durdurur veya sürdürür. `buy_bandwidth` kapsamını gerektirir.
+
+- **Durdurma** (`"status": "paused"`): artık yeni gün satın alınmaz. **Ödenmiş gün iade edilmez** — bant genişliği o gün bitene kadar adreste kalır. Durdurulmuş kiralama adresini tutar: depozito onu sürdürmez ve adres, ancak kiralamayı [iptal ettikten](/tr/api-reference/bandwidth/cancel-unlimited-rental) sonra yeni bir kiralama için boşalır.
+- **Sürdürme** (`"status": "active"`): ödenmiş gün hâlâ sürüyorsa sonraki gün o bittiğinde satın alınır; bittiyse bir sonraki kontrolümüz, genellikle bir dakika içinde, bir gün satın alır. Sürdürme, ödenmiş bir günün içinde asla ikinci bir gün satın almaz. Ayrıca `stopped_reason` alanını temizler; böylece 5 başarısız günün ardından `paused` olan veya bakiye yetersizliğinden duran kiralama da aynı şekilde sürdürülür.
+
+Bir gün satın alınırken (listede `charging: true`), istek `409 AUTOREFILL_IN_PROGRESS` döndürebilir — bir dakika sonra yeniden deneyin.
+
+### Yol parametreleri
+
+<ParamField path="rental_id" type="number" required>
+  Kiralama kimliği — Başlat veya Listele yanıtındaki `id`
+</ParamField>
+
+### İstek gövdesi
+
+<ParamField body="status" type="string" required>
+  Kiralamayı durdurmak için `paused`, sürdürmek için `active`
+</ParamField>
+
+### Yanıt
+
+Güncellenen kiralama — [Süresiz Kiralamaları Listele](/tr/api-reference/bandwidth/list-unlimited-rentals) içindeki nesnenin aynısı. Durdurmadan sonra `status` `paused`, `next_charge_at` ise `null` olur.
+
+### Örnek
+
+<CodeGroup>
+```bash cURL
+curl -X PATCH https://api.tronrental.com/v1/bandwidth/unlimited/27 \
+  -H "X-API-Key: your_api_key" \
+  -H "Content-Type: application/json" \
+  -d '{"status": "paused"}'
+```
+
+```python Python
+import requests
+
+resp = requests.patch(
+    "https://api.tronrental.com/v1/bandwidth/unlimited/27",
+    headers={"X-API-Key": "your_api_key"},
+    json={"status": "paused"},
+)
+print(resp.json())
+```
+
+```javascript JavaScript
+const resp = await fetch("https://api.tronrental.com/v1/bandwidth/unlimited/27", {
+  method: "PATCH",
+  headers: { "X-API-Key": "your_api_key", "Content-Type": "application/json" },
+  body: JSON.stringify({ status: "paused" }),
+});
+console.log(await resp.json());
+```
+</CodeGroup>
+
+```json Response
+{
+  "id": 27,
+  "target_address": "TYourRecipientAddress1234567890abc",
+  "label": "Payouts",
+  "volume": 350,
+  "status": "paused",
+  "stopped_reason": null,
+  "next_charge_at": null,
+  "charging": false,
+  "charges_count": 3,
+  "total_spent_trx": "1.261500",
+  "last_charge_at": "2026-12-17T09:00:12.114503Z",
+  "created_at": "2026-12-15T09:10:41.802980Z",
+  "price_per_day_trx": "0.4205"
+}
+```
+
+### Hatalar
+
+| Durum | Kod | Ne zaman |
+|--------|------|------|
+| `403` | `FORBIDDEN` | API anahtarında `buy_bandwidth` kapsamı yok |
+| `404` | `NOT_FOUND` | Hesabınızda bu kimliğe sahip bir kiralama yok veya iptal edilmiş |
+| `409` | `AUTOREFILL_IN_PROGRESS` | Şu anda bir gün satın alınıyor — bir dakika sonra yeniden deneyin |
+| `422` | — | `status` eksik veya `active` ya da `paused` değil |
+
+```json
+{
+  "detail": {
+    "error": {
+      "code": "AUTOREFILL_IN_PROGRESS",
+      "message": "A refill is in progress for this rule; try again in a minute"
+    }
+  }
+}
+```

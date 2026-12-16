@@ -14,7 +14,7 @@ Mueve a una nueva dirección **todos los paquetes activos y pausados de tu cuent
 - Si la nueva dirección aún no está activada en la red TRON, se activa a cargo de tu cuenta, como en una [compra](/es/api-reference/transfer-packages/buy).
 - Las transferencias desde la dirección anterior dejan de atenderse y de contarse tras la respuesta.
 
-La nueva dirección no debe tener **paquetes de transferencias** de ninguna cuenta ni **Smart Mode activo**.
+Si los paquetes de tu cuenta ya funcionan en la nueva dirección, las transferencias movidas se suman a ellos, como al [comprar](/es/api-reference/transfer-packages/buy) otro paquete para esa dirección. La nueva dirección no debe tener **paquetes de otra cuenta**, **paquetes tuyos en pausa** ni **Smart Mode activo**.
 
 <Warning>
   **La llamada responde en unos 15 segundos o más**: configura el tiempo de espera de tu cliente en 60 segundos. Primero se detiene la entrega a la dirección anterior y se cuentan las transferencias ya enviadas desde ella. Una transferencia desde la dirección anterior después de la respuesta no recibe energía. Espera la respuesta antes de cambiar de billetera.
@@ -114,10 +114,11 @@ Estos llegan antes de cambiar o cobrar nada: los paquetes siguen funcionando en 
 | `ADDRESS_NOT_ALLOWED` | `400` | No se pueden mover paquetes a esta dirección |
 | `CONTRACT_ADDRESS_NOT_SUPPORTED` | `400` | `new_address` es un contrato inteligente, no una billetera |
 | `PACKAGE_NOT_FOUND` | `404` | Tu cuenta no tiene ningún paquete activo ni pausado en `address` |
-| `PACKAGE_NOT_SETTLED` | `400` | Un paquete en `address` todavía se está activando — reintenta más tarde |
+| `PACKAGE_NOT_SETTLED` | `400` | Un paquete en `address` o en `new_address` todavía se está activando — reintenta más tarde |
 | `ADDRESS_SHARED` | `400` | Otra cuenta tiene un paquete activo en `address` |
 | `SMART_MODE_ACTIVE` | `400` | Smart Mode está activo en `address` o en `new_address` — desactívalo primero |
-| `ADDRESS_TAKEN` | `409` | `new_address` ya tiene paquetes de transferencias |
+| `ADDRESS_TAKEN` | `409` | `new_address` tiene paquetes de otra cuenta |
+| `ADDRESS_PAUSED` | `400` | Tus paquetes en `new_address` están en pausa — [reanúdalos](/es/api-reference/transfer-packages/resume) primero |
 | `MOVE_AFTER_PAUSE` | `409` | Algunos paquetes solo se pueden mover 15 minutos después de pausarlos — [páusalos](/es/api-reference/transfer-packages/pause), espera 15 minutos y luego muévelos |
 | `INSUFFICIENT_BALANCE` | `402` | `new_address` necesita activación y tu saldo no la cubre |
 
@@ -133,7 +134,7 @@ Estos llegan después de detener la entrega a la dirección anterior. El mensaje
 
 | Código | Estado | Dónde están los paquetes |
 |--------|--------|--------|
-| `ADDRESS_TAKEN` | `409` | Pausados en la dirección **anterior**: apareció otro paquete en `new_address` durante el movimiento. El mensaje termina con "stay paused on the old address; resume them there". Reanúdalos allí o muévelos a otra dirección |
+| `ADDRESS_TAKEN`, `ADDRESS_PAUSED`, `PACKAGE_NOT_SETTLED` | como arriba | Pausados en la dirección **anterior**: durante el movimiento apareció en `new_address` un paquete de otra cuenta, tus paquetes allí quedaron en pausa o uno nuevo allí todavía se está activando. El mensaje termina con "stay paused on the old address; resume them there". Reanúdalos allí o vuelve a moverlos |
 | `MOVED_PAUSED` | estado de la causa | Pausados en la dirección **nueva**: el movimiento tuvo éxito, pero no se pudo iniciar la entrega allí. [Reanuda](/es/api-reference/transfer-packages/resume) con `new_address` |
 
 `ADDRESS_BUSY` y `MOVE_AFTER_PAUSE` también pueden llegar en este paso, cuando otra operación sobre la dirección se interpuso. Los paquetes quedan entonces pausados en la dirección anterior; repite el movimiento para llevarlos: llegarán pausados.

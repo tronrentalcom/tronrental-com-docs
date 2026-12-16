@@ -45,6 +45,10 @@ WU = max(1, round((1.5 + 0.11 × KB) / 3.5 × factor))
 
 区间方法（`getblockbylimitnext`、`getblockbylatestnum`）始终按公式对整个响应计费，每次调用最多返回 10 个区块。
 
+## 历史与事件
+
+`/v1` 路径按其读取的数据计量。TRC-20 历史每读取 100 MB 索引消耗 1 WU（且不低于按响应大小计算的值）——通常为几 WU，每次调用最多 20 WU。一页交易会为每笔交易再加上 `gettransactionbyid` 和 `gettransactioninfobyid` 所需的费用。事件的费用与读取它们所用的回执相同。参见[历史与事件](/zh/node-api/history#费用与限制)。
+
 ## 实测示例
 
 | 调用 | 响应 | WU |

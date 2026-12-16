@@ -44,6 +44,10 @@ Array de objetos de assinatura:
   Se o BW Guarantee está ativado
 </ResponseField>
 
+<ResponseField name="bw_amount" type="integer">
+  Volume da BW Guarantee em unidades de bandwidth (350–5000)
+</ResponseField>
+
 <ResponseField name="created_at" type="string">
   Timestamp ISO 8601
 </ResponseField>
@@ -66,6 +70,7 @@ curl https://api.tronrental.com/v1/smart-mode/subscriptions \
     "stop_after_transfer": false,
     "paused_reason": null,
     "bw_guarantee": true,
+    "bw_amount": 700,
     "created_at": "2026-03-05T12:00:00Z"
   },
   {
@@ -77,6 +82,7 @@ curl https://api.tronrental.com/v1/smart-mode/subscriptions \
     "stop_after_transfer": true,
     "paused_reason": "transfer",
     "bw_guarantee": false,
+    "bw_amount": 350,
     "created_at": "2026-03-04T10:00:00Z"
   }
 ]

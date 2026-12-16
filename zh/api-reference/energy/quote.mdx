@@ -64,6 +64,10 @@ description: "指定能量数量的最终价格，已包含固定手续费"
   应用了您协商的费率时为 `true`，按公开市场价报价时为 `false`。请检查该字段：否则遗漏 `X-API-Key` 请求头的响应看起来与正常响应无异，您会按公开价向客户报价，而实际按您自己的价格扣费。
 </ResponseField>
 
+<ResponseField name="activation_cost_trx" type="string | null">
+  仅在带 `target_address` 的 `/energy/quote/me` 上返回：若该地址在链上尚不存在，激活它需在 `total_trx` 之外支付的费用。其他情况下为 `null`——见下方 `/quote/me` 一节。
+</ResponseField>
+
 ### 示例
 
 <CodeGroup>
@@ -106,7 +110,8 @@ console.log(quote.total_trx);
   "fixed_fee_trx": "0.2",
   "total_trx": "2.949690",
   "total_usd": "1.02",
-  "personal_price": true
+  "personal_price": true,
+  "activation_cost_trx": null
 }
 ```
 
@@ -119,11 +124,27 @@ console.log(quote.total_trx);
 
 不存在套餐目录 —— 1 至 5,000,000 之间的任意数量均有效，且固定手续费在任何情况下都只按订单收取一次。向同一收款方进行两笔转账时，合并为一笔 131,000 的订单比拆成两笔 65,000 更划算：手续费只付一次而非两次。
 
+### 代表其他账户操作：`GET /v1/energy/quote/me`
+
+`/energy/quote` 按 **API 密钥所有者**的价格报价。如果您的密钥通过 `X-Account-Id` 请求头代表其他账户操作，购买将按该账户的费率和手续费扣费——报价可能与实际扣费不同，据此得到的 `max_price_trx` 可能会以 `409 PRICE_CHANGED` 被拒绝。
+
+这种情况下请使用 `GET /v1/energy/quote/me`。它接受相同的查询参数并返回相同的响应，但需要身份验证，且账户的确定方式与购买时完全相同，包括 `X-Account-Id`。它需要 `view` 权限，而每个密钥始终具备该权限。
+
+`/quote/me` 还接受可选的查询参数 `target_address`——订单的接收地址。如果该地址在链上尚不存在，响应中的 `activation_cost_trx` 会给出[购买能量](/zh/api-reference/energy/buy-energy)为激活它将收取的费用。激活费用在 `total_trx` 之外另行收取，也不会与 `max_price_trx` 进行比较：订单总花费为 `total_trx + activation_cost_trx`。当地址已激活、未传 `target_address` 或无法查询网络时，`activation_cost_trx` 为 `null`——因此 `null` 并不保证不会收取激活费用。无效的 `target_address` 返回 `400 INVALID_ADDRESS`。
+
+```bash cURL
+curl "https://api.tronrental.com/v1/energy/quote/me?volume=131000&duration=1h&target_address=TRecipientAddress..." \
+  -H "X-API-Key: your_api_key"
+```
+
 ### 错误
 
 | 代码 | 含义 |
 |------|---------|
 | `400 INVALID_VOLUME` | 数量超出 1–5,000,000 范围 |
 | `400 INVALID_DURATION` | 时长不是 `1h` |
+| `400 INVALID_ADDRESS` | 仅限 `/quote/me`：`target_address` 不是有效的 TRON 地址 |
+| `401 INVALID_TOKEN` | 仅限 `/quote/me`：API 密钥缺失、未知或已禁用 |
+| `403 FORBIDDEN` | 仅限 `/quote/me`：您的密钥对 `X-Account-Id` 中的账户没有有效的访问权限 |
 
-无效或已吊销的 `X-API-Key` 在此**不是**错误：仍会按公开市场价返回估算，并将 `personal_price` 置为 `false`。
+在 `/energy/quote` 上，无效或已吊销的 `X-API-Key` **不是**错误：仍会按公开市场价返回估算，并将 `personal_price` 置为 `false`。

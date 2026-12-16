@@ -1,0 +1,126 @@
+---
+title: Broadcast URL'lerini Listele
+api: GET /v1/broadcast/slugs
+description: "Energy Broadcaster URL'leriniz ve ayarları"
+---
+
+## Broadcast URL'lerini Listele
+
+Broadcaster'larınızı en yeniden başlayarak döndürür. Duraklatılanlar dahildir, silinenler dahil değildir. `broadcaster` kapsamı gerekir.
+
+<Note>
+  Bir API anahtarı veya bağlı uygulama için `slug` `••••••••••••••`, `node_url` ise `https://••••••••••••••.tronrental.vip` olarak gizlenir — slug'ın tamamı yalnızca [oluşturma](/tr/api-reference/broadcast/create-slug) yanıtında gösterilir. Bir broadcaster'ı değiştirmek veya silmek için `id` kullanın.
+</Note>
+
+### Yanıt
+
+Broadcaster dizisi:
+
+<ResponseField name="id" type="number">
+  Broadcaster kimliği — güncelleme ve silmede kullanılır
+</ResponseField>
+
+<ResponseField name="slug" type="string">
+  Gizli slug: `tr` ve 12 karakter. Bir API anahtarı veya bağlı uygulama için `••••••••••••••` olarak gizlenir
+</ResponseField>
+
+<ResponseField name="node_url" type="string">
+  `https://<slug>.tronrental.vip` — cüzdanda düğüm olarak ayarlanan URL. `slug` gibi gizlenir
+</ResponseField>
+
+<ResponseField name="label" type="string | null">
+  Broadcaster için verdiğiniz ad veya `null`
+</ResponseField>
+
+<ResponseField name="is_active" type="boolean">
+  Broadcaster duraklatıldığı sürece `false`
+</ResponseField>
+
+<ResponseField name="block_on_insufficient" type="boolean">
+  Bakiyeniz enerjiyi karşılamadığında: `true` (varsayılan) işlemi reddeder, böylece gönderen TRX yakmaz; `false` işlemi devretmeden yayınlar ve gönderen ağ ücretini öder
+</ResponseField>
+
+<ResponseField name="delegate_bandwidth" type="boolean">
+  Bandwidth'i yetmeyen gönderene bandwidth da devredilir (varsayılan `true`)
+</ResponseField>
+
+<ResponseField name="calls_enabled" type="boolean">
+  `true` (varsayılan) — swap'lar, diğer token transferleri ve sözleşme çağrıları da enerji alır. `false` — enerji olmadan yayınlanır ve hiçbir ücret alınmaz; USDT, USDC, USDD, A7A5 ve TRX transferleri etkilenmez
+</ResponseField>
+
+<ResponseField name="revert_protection" type="boolean">
+  `true` — simülasyonu iki kez başarısız olan bir sözleşme çağrısı yayınlanmaz: cüzdan hata alır ve hiçbir ücret alınmaz. Varsayılan `false`
+</ResponseField>
+
+<ResponseField name="allowed_senders" type="string[]">
+  Broadcaster'ı kullanmasına izin verilen adresler, base58. Boş — her adres
+</ResponseField>
+
+<ResponseField name="total_delegations" type="number">
+  Bu broadcaster üzerinden yapılan devretme sayısı
+</ResponseField>
+
+<ResponseField name="total_charged_trx" type="string">
+  Bu broadcaster üzerinden toplam tahsil edilen tutar, TRX
+</ResponseField>
+
+<ResponseField name="created_at" type="string">
+  Broadcaster'ın oluşturulma zamanı, ISO 8601
+</ResponseField>
+
+<ResponseField name="last_used_at" type="string | null">
+  Son kullanım zamanı, ISO 8601, veya `null`
+</ResponseField>
+
+### Örnek
+
+<CodeGroup>
+```bash cURL
+curl https://api.tronrental.com/v1/broadcast/slugs \
+  -H "X-API-Key: your_api_key"
+```
+
+```python Python
+import requests
+
+resp = requests.get(
+    "https://api.tronrental.com/v1/broadcast/slugs",
+    headers={"X-API-Key": "your_api_key"},
+)
+print(resp.json())
+```
+
+```javascript JavaScript
+const resp = await fetch("https://api.tronrental.com/v1/broadcast/slugs", {
+  headers: { "X-API-Key": "your_api_key" },
+});
+console.log(await resp.json());
+```
+</CodeGroup>
+
+```json Response
+[
+  {
+    "id": 17,
+    "slug": "••••••••••••••",
+    "node_url": "https://••••••••••••••.tronrental.vip",
+    "label": "Payouts wallet",
+    "is_active": true,
+    "block_on_insufficient": true,
+    "delegate_bandwidth": true,
+    "calls_enabled": true,
+    "revert_protection": false,
+    "allowed_senders": ["TYourSenderAddress12345678901234ab"],
+    "total_delegations": 128,
+    "total_charged_trx": "236.480000",
+    "created_at": "2026-12-14T09:30:00Z",
+    "last_used_at": "2026-12-14T15:02:41Z"
+  }
+]
+```
+
+### Hatalar
+
+| Durum | Kod | Ne zaman |
+|--------|------|------|
+| `403` | `FORBIDDEN` | API anahtarında `broadcaster` kapsamı yok |

@@ -67,17 +67,14 @@ call cost — `1` for this one. See [Quota units](/node-api/quota-units).
   whatever their size.
 - A soft limit on the Start, Growth and Pro plans: when the quota is used up, requests keep working,
   and the usage above it is billed as overage.
+- Address and contract history, TRC-20 transfers, and transaction and block events in the common
+  TRON `/v1` format, on the same host — see [History and events](/node-api/history).
 - CORS, so browser apps can call the node directly.
 
 ## What is not included
 
-These are not part of the node API, so Node API does not offer them:
-
-- **Address history and indexed data** — transfers of an address, TRC-20 transfers by address,
-  contract event queries (paths such as `/v1/...` and `/event/...`). Requests to them get
-  `404 not_found`. To follow transfers, read blocks and their receipts — see
-  the Watch USDT example in [Code examples](/node-api/examples).
-- **JSON-RPC** (`/jsonrpc`, `eth_*` methods) is not enabled.
+- **Other indexed paths** — `/v1/...` paths not listed in [History and events](/node-api/history),
+  such as contract event queries, and `/event/...`. Requests to them get `404 not_found`.
 - **Methods that take a private key**, such as `gettransactionsign` or `easytransferbyprivate`. The
   node does not serve them; they get `404 method_not_found` and cost nothing. Sign on your side.
 - **Other gRPC services** and gRPC server reflection. See [gRPC](/node-api/grpc).
@@ -106,6 +103,9 @@ Over gRPC the same values come in trailing metadata: `x-node-api-wu`, `x-node-ap
   </Card>
   <Card title="Code examples" icon="code" href="/node-api/examples">
     Connect, send USDT and watch USDT with TronWeb, tronpy, curl and grpcurl.
+  </Card>
+  <Card title="History and events" icon="clock-rotate-left" href="/node-api/history">
+    Address history, TRC-20 transfers and events under `/v1`.
   </Card>
   <Card title="Plans and billing" icon="credit-card" href="/node-api/plans">
     Quotas, limits, overage, trial and renewal.

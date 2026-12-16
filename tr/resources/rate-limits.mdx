@@ -44,6 +44,7 @@ boyunca yarıya iner; böyle üç dakika daha olursa hesap otuz dakika tamamen e
 | `POST /api/v1/account/withdrawal` | `Idempotency-Key` ile oluşturulan çekimden sonra 5 sn, onsuz oluşturulandan sonra 60 sn | hesap |
 | `POST /api/v1/energy/auto-refill` | 10 istek/dakika | hesap |
 | `POST /api/v1/bandwidth/auto-refill` | 10 istek/dakika | hesap |
+| `POST /api/v1/bandwidth/unlimited` | 10 istek/dakika, `POST /api/v1/bandwidth/auto-refill` ile ortak | hesap |
 | `POST /api/v1/bandwidth/auto` | 20 istek/dakika | hesap |
 | `PATCH /api/v1/bandwidth/auto/{sub_id}` | 20 istek/dakika | hesap |
 | `POST /api/v1/bandwidth/auto/contracts` | 10 yeni sözleşme/saat | hesap |
@@ -52,9 +53,9 @@ boyunca yarıya iner; böyle üç dakika daha olursa hesap otuz dakika tamamen e
 Dikkat: `POST /api/v1/invoices` hesaba göre değil, **IP adresine** göre sayılır. Birden fazla
 istemciniz aynı çıkış IP'sinden istek gönderiyorsa, dakikada 10'luk tek bir bütçeyi paylaşırlar.
 
-Satın alma uç noktaları — `POST /api/v1/energy/buy`, `POST /api/v1/energy/activate`,
-`POST /api/v1/bandwidth/buy` ve `POST /api/v1/bandwidth/rentals` — **IP adresi** başına sayılan, dakikada
-1000 isteklik daha eski bir bütçe taşır (iki bandwidth uç noktası tek bir bütçeyi paylaşır). Tek bir
+Satın alma uç noktaları — `POST /api/v1/energy/buy`, `POST /api/v1/energy/activate` ve
+`POST /api/v1/bandwidth/buy` — **IP adresi** başına sayılan, dakikada
+1000 isteklik daha eski bir bütçe taşır. Tek bir
 hesap için bu asla belirleyici sınır olmaz, ancak aynı çıkış IP'sinin ardındaki istemciler onu birbiriyle
 paylaşır.
 

@@ -54,6 +54,14 @@ que a sua resposta (vazia) custa: 1 WU. Blocos mais antigos e seus recibos são 
 Os intervalos (`getblockbylimitnext`, `getblockbylatestnum`) são sempre cobrados pela fórmula, sobre a
 resposta inteira, e retornam no máximo 10 blocos por chamada.
 
+## Histórico e eventos
+
+Os caminhos `/v1` são pesados pelo que leem. O histórico TRC-20 custa 1 WU por 100 MB de índice lido
+(no mínimo o que o tamanho da resposta dá) — normalmente alguns WU, no máximo 20 por chamada. Uma
+página de transações acrescenta, para cada transação, o que `gettransactionbyid` e
+`gettransactioninfobyid` custariam. Os eventos custam o que custam os recibos de onde são lidos. Veja
+[Histórico e eventos](/pt/node-api/history#custo-e-limites).
+
 ## Exemplos medidos
 
 | Chamada | Resposta | WU |

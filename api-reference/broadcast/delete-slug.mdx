@@ -1,0 +1,63 @@
+---
+title: Delete Broadcast URL
+api: DELETE /v1/broadcast/slugs/{slug_id}
+description: "Delete an Energy Broadcaster URL for good"
+---
+
+## Delete Broadcast URL
+
+Deletes a broadcaster for good. Its URL stops working at once — wallets that use it lose their node — and it no longer appears in the list or counts against your limit. A deleted broadcaster cannot be restored: to use the broadcaster again, create a new one, with a new URL. Requires the `broadcaster` scope.
+
+If the URL has leaked, delete the broadcaster and create a new one. To stop it for a while instead, pause it with [Update Broadcast URL](/api-reference/broadcast/update-slug) and `"is_active": false`.
+
+### Path parameters
+
+<ParamField path="slug_id" type="number" required>
+  Broadcaster ID — the `id` from Create or List
+</ParamField>
+
+### Response
+
+<ResponseField name="status" type="string">
+  `deactivated`
+</ResponseField>
+
+### Example
+
+<CodeGroup>
+```bash cURL
+curl -X DELETE https://api.tronrental.com/v1/broadcast/slugs/17 \
+  -H "X-API-Key: your_api_key"
+```
+
+```python Python
+import requests
+
+resp = requests.delete(
+    "https://api.tronrental.com/v1/broadcast/slugs/17",
+    headers={"X-API-Key": "your_api_key"},
+)
+print(resp.json())
+```
+
+```javascript JavaScript
+const resp = await fetch("https://api.tronrental.com/v1/broadcast/slugs/17", {
+  method: "DELETE",
+  headers: { "X-API-Key": "your_api_key" },
+});
+console.log(await resp.json());
+```
+</CodeGroup>
+
+```json Response
+{
+  "status": "deactivated"
+}
+```
+
+### Errors
+
+| Status | Code | When |
+|--------|------|------|
+| `403` | `FORBIDDEN` | The API key lacks the `broadcaster` scope |
+| `404` | `NOT_FOUND` | No broadcaster with this ID on your account, or it was already deleted |

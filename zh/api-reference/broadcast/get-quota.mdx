@@ -1,0 +1,71 @@
+---
+title: 获取配额
+api: GET /v1/broadcast/slugs/quota
+description: "您持有多少广播 URL，以及能否再创建一个"
+---
+
+## 获取配额
+
+返回您的账户相对于上限已持有多少 broadcaster，以及[创建广播 URL](/zh/api-reference/broadcast/create-slug)此刻是否会接受新的请求。任何 API 密钥都可以调用——不需要 `broadcaster` 权限。
+
+### 响应
+
+<ResponseField name="limit" type="number">
+  账户同时可持有的 broadcaster 上限
+</ResponseField>
+
+<ResponseField name="used" type="number">
+  当前持有的数量。已暂停的计入，已删除的不计入
+</ResponseField>
+
+<ResponseField name="can_create" type="boolean">
+  创建请求此刻能否通过
+</ResponseField>
+
+<ResponseField name="reason" type="string | null">
+  不能创建的原因，即创建请求会返回的错误代码：`RELAYER_SLUG_LIMIT_REACHED`——您已持有 `limit` 个，请先删除一个；`RELAYER_MIN_BALANCE`——账户从未创建过 broadcaster，且余额低于 `min_balance_trx`。`can_create` 为 `true` 时为 `null`
+</ResponseField>
+
+<ResponseField name="min_balance_trx" type="string">
+  创建账户第一个 broadcaster 所需的余额（TRX）。账户创建过一个之后，不再检查余额
+</ResponseField>
+
+<Note>
+  在本次调用和创建请求之间，结果可能已过时；创建请求会重新检查，以它的结果为准。
+</Note>
+
+### 示例
+
+<CodeGroup>
+```bash cURL
+curl https://api.tronrental.com/v1/broadcast/slugs/quota \
+  -H "X-API-Key: your_api_key"
+```
+
+```python Python
+import requests
+
+resp = requests.get(
+    "https://api.tronrental.com/v1/broadcast/slugs/quota",
+    headers={"X-API-Key": "your_api_key"},
+)
+print(resp.json())
+```
+
+```javascript JavaScript
+const resp = await fetch("https://api.tronrental.com/v1/broadcast/slugs/quota", {
+  headers: { "X-API-Key": "your_api_key" },
+});
+console.log(await resp.json());
+```
+</CodeGroup>
+
+```json Response
+{
+  "limit": 3,
+  "used": 1,
+  "can_create": true,
+  "reason": null,
+  "min_balance_trx": "10"
+}
+```

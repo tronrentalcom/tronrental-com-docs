@@ -44,6 +44,7 @@ description: "Политика ограничения частоты запро�
 | `POST /api/v1/account/withdrawal` | 5 с после вывода, созданного с `Idempotency-Key`, 60 с — после вывода без него | аккаунту |
 | `POST /api/v1/energy/auto-refill` | 10 запросов/минута | аккаунту |
 | `POST /api/v1/bandwidth/auto-refill` | 10 запросов/минута | аккаунту |
+| `POST /api/v1/bandwidth/unlimited` | 10 запросов/минута, общий лимит с `POST /api/v1/bandwidth/auto-refill` | аккаунту |
 | `POST /api/v1/bandwidth/auto` | 20 запросов/минута | аккаунту |
 | `PATCH /api/v1/bandwidth/auto/{sub_id}` | 20 запросов/минута | аккаунту |
 | `POST /api/v1/bandwidth/auto/contracts` | 10 новых контрактов/час | аккаунту |
@@ -53,9 +54,9 @@ description: "Политика ограничения частоты запро�
 несколько ваших клиентов отправляют запросы с одного исходящего IP, они делят общий бюджет в 10
 запросов в минуту.
 
-У эндпоинтов покупки — `POST /api/v1/energy/buy`, `POST /api/v1/energy/activate`,
-`POST /api/v1/bandwidth/buy` и `POST /api/v1/bandwidth/rentals` — есть более старый бюджет в 1000
-запросов в минуту, считаемый **по IP-адресу** (оба bandwidth-эндпоинта делят один бюджет). Для
+У эндпоинтов покупки — `POST /api/v1/energy/buy`, `POST /api/v1/energy/activate` и
+`POST /api/v1/bandwidth/buy` — есть более старый бюджет в 1000
+запросов в минуту, считаемый **по IP-адресу**. Для
 одного аккаунта он никогда не оказывается связывающим, но клиенты за общим исходящим IP делят его
 между собой.
 

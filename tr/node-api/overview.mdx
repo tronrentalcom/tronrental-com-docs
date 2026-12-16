@@ -69,17 +69,15 @@ gösterir — bu çağrı için `1`. Bkz. [Kota birimleri](/tr/node-api/quota-un
   3 WU, makbuzları ise 2 WU tutar.
 - Start, Growth ve Pro planlarında esnek limit: kota dolduğunda istekler çalışmaya devam eder, kotanın
   üstündeki kullanım ise aşım olarak faturalandırılır.
+- Adres ve kontrat geçmişi, TRC-20 transferleri, işlem ve blok olayları; yaygın TRON `/v1`
+  formatında, aynı adreste — bkz. [Geçmiş ve olaylar](/tr/node-api/history).
 - CORS: tarayıcı uygulamaları düğümü doğrudan çağırabilir.
 
 ## Neler dahil değil
 
-Bunlar düğüm API'sinin parçası değildir, bu yüzden Node API bunları sunmaz:
-
-- **Adres geçmişi ve indekslenmiş veriler** — bir adresin transferleri, adrese göre TRC-20
-  transferleri, kontrat olayı sorguları (`/v1/...` ve `/event/...` gibi yollar). Bunlara yapılan
-  istekler `404 not_found` alır. Transferleri izlemek için blokları ve makbuzlarını okuyun —
-  [Kod örnekleri](/tr/node-api/examples) sayfasındaki USDT izleme örneğine bakın.
-- **JSON-RPC** (`/jsonrpc`, `eth_*` yöntemleri) açık değildir.
+- **Diğer indekslenmiş yollar** — [Geçmiş ve olaylar](/tr/node-api/history) sayfasında listelenmeyen
+  `/v1/...` yolları, örneğin kontrat olayı sorguları, ve `/event/...`. Bunlara yapılan istekler
+  `404 not_found` alır.
 - **Özel anahtar alan yöntemler**, örneğin `gettransactionsign` veya `easytransferbyprivate`. Düğüm
   bunları sunmaz; `404 method_not_found` alırlar ve hiçbir ücrete tabi değildir. İmzalamayı kendi
   tarafınızda yapın.
@@ -109,6 +107,9 @@ gRPC üzerinden aynı değerler sondaki meta veride gelir: `x-node-api-wu`, `x-n
   </Card>
   <Card title="Kod örnekleri" icon="code" href="/tr/node-api/examples">
     TronWeb, tronpy, curl ve grpcurl ile bağlanma, USDT gönderme ve USDT izleme.
+  </Card>
+  <Card title="Geçmiş ve olaylar" icon="clock-rotate-left" href="/tr/node-api/history">
+    `/v1` altında adres geçmişi, TRC-20 transferleri ve olaylar.
   </Card>
   <Card title="Planlar ve faturalandırma" icon="credit-card" href="/tr/node-api/plans">
     Kotalar, limitler, aşım, deneme ve yenileme.

@@ -51,7 +51,7 @@ Retler ücretlendirilmez ve `X-Node-API-WU` taşımaz; tek istisna `X-Node-API-W
 | `403` | `no_plan` | Hesabın Node API planı yok | Bir plan satın alın |
 | `403` | `plan_expired` | Abonelik aktif değil: yenileme ödenmedi, abonelik sona erdi ya da deneme bitti | Bakiye yükleyin veya bir plan satın alın |
 | `403` | `account_blocked` | Hesabın API erişimi askıya alındı | Destekle iletişime geçin |
-| `404` | `not_found` | Bir düğüm yöntemi yolu değil: `/wallet/*` ve `/walletsolidity/*` dışında (örneğin `/v1/...` veya `/jsonrpc`) ya da harf ve rakam dışında karakter içeren bir yöntem adı | Yolu kontrol edin |
+| `404` | `not_found` | Node API'nin sunduğu bir yol değil: `/wallet/*`, `/walletsolidity/*` ve [Geçmiş ve olaylar](/tr/node-api/history) sayfasındaki yollar dışında ya da harf ve rakam dışında karakter içeren bir yöntem adı | Yolu kontrol edin |
 | `404` | `method_not_found` | Düğümde böyle bir yöntem yok. Yöntem adları java-tron'daki gibi büyük/küçük harfe duyarlıdır: `getaccount`, ama `getReward`. 0 WU tutar | Yazımı kontrol edin |
 | `405` | `method_not_allowed` | `GET` veya `POST` dışında bir HTTP yöntemi | `GET` veya `POST` kullanın |
 | `413` | `body_too_large` | İstek gövdesi 512 KB sınırını aşıyor | Daha küçük bir gövde gönderin |
@@ -68,6 +68,9 @@ Retler ücretlendirilmez ve `X-Node-API-WU` taşımaz; tek istisna `X-Node-API-W
 | `503` | `busy` | 2 saniye içinde düğüme boş bağlantı bulunamadı | `Retry-After` kadar bekleyin |
 | `503` | `no_node` | Şu anda kullanılabilir düğüm yok | `Retry-After` kadar bekleyin |
 | `503` | `no_snapshot` | Servis şu anda anahtarları kontrol edemiyor | `Retry-After` kadar bekleyin |
+
+Geçmiş ve olay yolları hatalı bir parametreye kendi formatlarında `400` ile yanıt verir ve iki kod
+ekler: `index_unavailable` ve `node_behind` — bkz. [Geçmiş ve olaylar](/tr/node-api/history#hatalar).
 
 gRPC üzerinden aynı kodlar, HTTP durumu yerine bir gRPC durumuyla birlikte `x-node-api-reason` sondaki
 meta verisinde gelir — bkz. [gRPC](/tr/node-api/grpc).

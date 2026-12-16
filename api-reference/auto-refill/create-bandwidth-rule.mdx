@@ -36,6 +36,19 @@ Available bandwidth counts **everything** the address can pay for a transaction 
   Your own name for the rule, up to 100 characters. Optional.
 </ParamField>
 
+### Headers
+
+<ParamField header="Idempotency-Key" type="string">
+  Optional, up to 64 characters. A retry with the same key and the same body returns the original
+  response instead of creating a second rule. After a successful request, the same key with a different body returns
+  `422 IDEMPOTENCY_KEY_REUSED`. After a refusal, nothing was created and the key is free again: retry with it.
+
+  While the first request with the key is still running, a retry gets
+  `409 IDEMPOTENT_REQUEST_IN_PROGRESS`: wait a few seconds and retry with the same key. If the key
+  cannot be checked, the request is refused with `503 IDEMPOTENCY_UNAVAILABLE` before anything is
+  done: retry with the same key. A key is kept for 24 hours; after that it counts as a new request.
+</ParamField>
+
 ### Response
 
 The new rule — the same fields as in [List Bandwidth Rules](/api-reference/auto-refill/list-bandwidth-rules) — plus two fields about the address right now:
@@ -128,6 +141,7 @@ console.log(await resp.json());
 |--------|------|------|
 | `400` | `INVALID_ADDRESS` | `target_address` is not a valid TRON address |
 | `400` | `CONTRACT_ADDRESS_NOT_SUPPORTED` | `target_address` is a smart contract |
+| `402` | `INSUFFICIENT_BALANCE` | A new account needs at least 10 TRX on the balance (`required_trx`) to create a rule; an account that has ever deposited 10 TRX in total is not asked. No rule was created |
 | `403` | `FORBIDDEN` | The API key lacks the `buy_bandwidth` scope |
 | `409` | `AUTOREFILL_ADDRESS_TAKEN` | Your account already has a bandwidth rule for this address — edit it instead |
 | `422` | — | A field is missing or out of range, or `duration` is not `"1h"` or `"1d"` |
@@ -173,5 +187,5 @@ A validation error comes in the framework's format, with `detail` as an array:
 ```
 
 <Tip>
-Retrying a create after a timeout is safe. If the first request went through, the retry returns `409 AUTOREFILL_ADDRESS_TAKEN` instead of making a second rule; [list your rules](/api-reference/auto-refill/list-bandwidth-rules) to get its `id`.
+Retrying a create after a timeout is safe. If the first request went through, the retry returns `409 AUTOREFILL_ADDRESS_TAKEN` instead of making a second rule; [list your rules](/api-reference/auto-refill/list-bandwidth-rules) to get its `id`. With the same `Idempotency-Key`, the retry returns the original response instead of the `409`.
 </Tip>
