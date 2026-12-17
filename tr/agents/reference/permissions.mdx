@@ -36,6 +36,8 @@ Hesabın yüklemeleri toplam 100 TRX'e ulaşana kadar onay ekranı yalnızca `vi
 
 Onay ekranında uygulamanın hangi hesapta çalışacağını seçersiniz: kendi hesabınız veya API anahtarlarını yönettiğiniz bir ekip hesabı. Bir ekip üyesi yalnızca rolünün sahip olduğu izinleri verebilir, `staking` veya `node_api_plan` veremez ve günlük limiti kaldıramaz (`OAUTH_UNCAPPED_OWNER_ONLY`).
 
+Bir ekip üyesinin ekip hesabında oluşturduğu API anahtarı aynı katalogla sınırlıdır: yalnızca [araç referansındaki](/tr/agents/reference/tools) rotaları, çekim rotaları dahil, ve yalnızca üyenin rolünün izinleriyle çağırabilir. Diğer her rota `403 AGENT_ROUTE_CLOSED` döner. Böyle bir rota için hesap sahibinin oluşturduğu bir API anahtarı kullanın.
+
 ## API anahtarı mı, bağlı uygulama mı
 
 | | Bağlı uygulama (OAuth) | API anahtarı |

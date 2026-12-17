@@ -1,0 +1,75 @@
+---
+title: असीमित किराया रद्द करें
+api: DELETE /v1/bandwidth/unlimited/{rental_id}
+description: "असीमित बैंडविड्थ किराया बंद करें"
+---
+
+## असीमित किराया रद्द करें
+
+किराया रद्द करता है: आगे कोई दिन नहीं खरीदा जाता, और एड्रेस नए किराये या बैंडविड्थ ऑटो रिफिल नियम के लिए मुक्त हो जाता है। **चुकाया जा चुका दिन वापस नहीं किया जाता** — उसकी बैंडविड्थ उस दिन के अंत तक एड्रेस पर रहती है। पिछले ऑर्डर आपके ऑर्डर इतिहास में बने रहते हैं। `buy_bandwidth` स्कोप आवश्यक है।
+
+जब कोई दिन खरीदा जा रहा हो (सूची में `charging: true`), रद्द करने पर `409 AUTOREFILL_IN_PROGRESS` लौट सकता है — एक मिनट बाद पुनः प्रयास करें।
+
+### पाथ पैरामीटर
+
+<ParamField path="rental_id" type="number" required>
+  किराया ID — असीमित किराया शुरू करें या असीमित किराये की सूची से मिला `id`
+</ParamField>
+
+### रिस्पॉन्स
+
+<ResponseField name="status" type="string">
+  `ok`
+</ResponseField>
+
+### उदाहरण
+
+<CodeGroup>
+```bash cURL
+curl -X DELETE https://api.tronrental.com/v1/bandwidth/unlimited/27 \
+  -H "X-API-Key: your_api_key"
+```
+
+```python Python
+import requests
+
+resp = requests.delete(
+    "https://api.tronrental.com/v1/bandwidth/unlimited/27",
+    headers={"X-API-Key": "your_api_key"},
+)
+print(resp.json())
+```
+
+```javascript JavaScript
+const resp = await fetch("https://api.tronrental.com/v1/bandwidth/unlimited/27", {
+  method: "DELETE",
+  headers: { "X-API-Key": "your_api_key" },
+});
+console.log(await resp.json());
+```
+</CodeGroup>
+
+```json Response
+{
+  "status": "ok"
+}
+```
+
+### त्रुटियाँ
+
+| स्थिति | कोड | कब |
+|--------|------|------|
+| `403` | `FORBIDDEN` | API कुंजी के पास `buy_bandwidth` स्कोप नहीं है |
+| `404` | `NOT_FOUND` | आपके खाते में इस ID वाला कोई किराया नहीं है, या वह पहले ही रद्द हो चुका है |
+| `409` | `AUTOREFILL_IN_PROGRESS` | अभी एक दिन खरीदा जा रहा है — एक मिनट बाद पुनः प्रयास करें |
+
+```json
+{
+  "detail": {
+    "error": {
+      "code": "AUTOREFILL_IN_PROGRESS",
+      "message": "A refill is in progress for this rule; try again in a minute"
+    }
+  }
+}
+```

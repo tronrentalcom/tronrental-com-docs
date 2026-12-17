@@ -21,6 +21,7 @@
 
 | Araç | İzinler | Para | Ne yapar |
 |---|---|---|---|
+| `get_profile` | `view` | — | Get the account profile (`GET /api/v1/account/profile`) |
 | `get_balance` | `view` | — | Get the account balance (`GET /api/v1/account/balance`) |
 | `get_history` | `view` | — | Get the balance history (`GET /api/v1/account/history`) |
 | `get_report` | `view` | — | Get an account report (`GET /api/v1/account/reports/{report}`) |
@@ -84,6 +85,10 @@
 | `create_bandwidth_autorefill` | `buy_bandwidth` + `recurring` | düzenli | Start bandwidth auto-refill (`POST /api/v1/bandwidth/auto-refill`) |
 | `update_bandwidth_autorefill` | `buy_bandwidth` + `recurring` | düzenli | Change bandwidth auto-refill (`PATCH /api/v1/bandwidth/auto-refill/{rule_id}`) |
 | `delete_bandwidth_autorefill` | `buy_bandwidth` | — | Stop bandwidth auto-refill (`DELETE /api/v1/bandwidth/auto-refill/{rule_id}`) |
+| `list_bandwidth_unlimited` | `buy_bandwidth` | — | List unlimited bandwidth rentals (`GET /api/v1/bandwidth/unlimited`) |
+| `start_bandwidth_unlimited` | `buy_bandwidth` + `recurring` | düzenli | Start unlimited bandwidth rental (`POST /api/v1/bandwidth/unlimited`) |
+| `update_bandwidth_unlimited` | `buy_bandwidth` + `recurring` | düzenli | Stop or resume unlimited bandwidth rental (`PATCH /api/v1/bandwidth/unlimited/{rental_id}`) |
+| `cancel_bandwidth_unlimited` | `buy_bandwidth` | — | Cancel unlimited bandwidth rental (`DELETE /api/v1/bandwidth/unlimited/{rental_id}`) |
 
 #### Siparişler
 
@@ -116,6 +121,8 @@
 | `list_my_packages` | `transfer_packages` | — | List my packages (`GET /api/v1/transfer-packages/my`) |
 | `buy_package` | `transfer_packages` | harcar | Buy a transfer package (`POST /api/v1/transfer-packages/buy`) |
 | `cancel_package` | `transfer_packages` | — | Cancel an unpaid package (`POST /api/v1/transfer-packages/{package_id}/cancel`) |
+| `pause_packages` | `transfer_packages` | — | Pause an address's packages (`POST /api/v1/transfer-packages/pause`) |
+| `set_package_bw` | `transfer_packages` | harcar | Switch a package's BW guarantee (`POST /api/v1/transfer-packages/{package_id}/bw`) |
 | `create_package_invoice` | `transfer_packages` | — | Invoice for a package (`POST /api/v1/transfer-packages/buy-invoice`) |
 
 #### Faturalar

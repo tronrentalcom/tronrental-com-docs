@@ -73,6 +73,7 @@ Se devuelven en la forma estándar, en `detail.error.code`:
 | `ACCOUNT_BLOCKED` | `403` | Acceso a la API bloqueado para esta cuenta |
 | `FORBIDDEN` | `403` | La clave carece del alcance que exige este endpoint, o la IP de la solicitud no está en la lista permitida de la clave |
 | `NODE_API_KEY_ONLY` | `403` | Se envió una clave de Node API a esta API — solo funciona en `node.tronrental.com` |
+| `AGENT_ROUTE_CLOSED` | `403` | La ruta no está en el [catálogo de herramientas](/es/agents/reference/tools). Lo reciben una app conectada (OAuth) y una clave API que un miembro del equipo creó en una cuenta de equipo. Llama a una ruta del catálogo o usa una clave API creada por el propietario de la cuenta |
 | `API_KEY_DEPOSIT_REQUIRED` | `403` | Una nueva clave API requiere recargas de 100 TRX en total. Se devuelve al crear una clave y al activar una clave desactivada por este motivo. `error.required_trx` es el umbral, `error.missing_trx` lo que falta recargar (TRX, como cadenas) — ver [Autenticación](/es/authentication) |
 | `INSUFFICIENT_BALANCE` | `402` | Saldo de la cuenta insuficiente para esta operación |
 | `PRICE_CHANGED` | `409` | El pedido cuesta más que el `max_price_trx` que enviaste. No se cobró nada — obtén una nueva cotización y reintenta |

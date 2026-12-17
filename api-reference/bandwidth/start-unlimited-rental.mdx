@@ -1,0 +1,152 @@
+---
+title: Start Unlimited Rental
+api: POST /v1/bandwidth/unlimited
+description: "Keep bandwidth on an address with no end date, paid one day at a time"
+---
+
+## Start Unlimited Rental
+
+Starts an unlimited bandwidth rental for one address. Every day we buy `volume` bandwidth for one day (a regular `1d` order at your account's price) and charge your balance, until you [cancel the rental](/api-reference/bandwidth/cancel-unlimited-rental) or your balance can't cover the next day. Paid days are not refunded when you cancel. Requires the `buy_bandwidth` scope.
+
+The request only creates the rental — the first day is bought by our next check, usually within a minute. Each next day is bought about 10 minutes before the paid one ends, so the address keeps its bandwidth without a gap.
+
+<Info>
+Each day is an ordinary order: it appears in your order history and sends [`order.updated`](/api-reference/webhooks/overview) webhooks with `source` `autorefill`. If the address does not exist on-chain yet, the first day's order also activates it; the activation is charged on top of the day's price.
+</Info>
+
+### Headers
+
+<ParamField header="Idempotency-Key" type="string">
+  Optional, up to 64 characters. A retry with the same key and the same body within 24 hours returns the first response instead of starting a second rental. The same key with a different body returns `422 IDEMPOTENCY_KEY_REUSED`. After a refusal, such as `402 INSUFFICIENT_BALANCE`, the key is free again.
+</ParamField>
+
+### Request body
+
+<ParamField body="target_address" type="string" required>
+  TRON address to keep supplied (T... format, 34 characters). Contract addresses are rejected.
+</ParamField>
+
+<ParamField body="volume" type="number" required>
+  Bandwidth to keep on the address each day. From 1 to 100,000.
+</ParamField>
+
+<ParamField body="label" type="string">
+  Your own name for the rental, up to 100 characters. Optional.
+</ParamField>
+
+### Response
+
+The new rental — the same object as in [List Unlimited Rentals](/api-reference/bandwidth/list-unlimited-rentals). Right after creation `charges_count` is 0 and `next_charge_at` is about now.
+
+### How billing works
+
+- **Price.** `price_per_day_trx` is the full price of one day for your account at current prices, fixed fee included. Each day is charged at the price of that moment.
+- **Balance runs out.** When your balance can't cover the next day, the rental stops with `status: "stopped_insufficient_balance"`; bandwidth already paid for stays until its day ends. Once a deposit brings the balance up to the price of one day, the rental continues on its own.
+- **Failures.** A failed day is refunded like any failed order and retried a few minutes later. After 5 failed days in a row the rental is `paused` and `stopped_reason` gives the reason; a paused rental does not continue by itself — [resume it](/api-reference/bandwidth/update-unlimited-rental) once the cause is fixed.
+- **One address, one supply.** An address can have either a bandwidth [Auto Refill rule](/api-reference/auto-refill/create-bandwidth-rule) or an unlimited rental on your account, not both.
+- **To start**, your balance must cover the first day. A new account also needs at least 10 TRX on its balance until its first deposit of 10 TRX or more.
+
+### Example
+
+<CodeGroup>
+```bash cURL
+curl -X POST https://api.tronrental.com/v1/bandwidth/unlimited \
+  -H "X-API-Key: your_api_key" \
+  -H "Content-Type: application/json" \
+  -H "Idempotency-Key: 6f1c2e0a-rental-payouts" \
+  -d '{
+    "target_address": "TYourRecipientAddress1234567890abc",
+    "volume": 350,
+    "label": "Payouts"
+  }'
+```
+
+```python Python
+import requests
+
+resp = requests.post(
+    "https://api.tronrental.com/v1/bandwidth/unlimited",
+    headers={"X-API-Key": "your_api_key", "Idempotency-Key": "6f1c2e0a-rental-payouts"},
+    json={
+        "target_address": "TYourRecipientAddress1234567890abc",
+        "volume": 350,
+        "label": "Payouts",
+    },
+)
+print(resp.json())
+```
+
+```javascript JavaScript
+const resp = await fetch("https://api.tronrental.com/v1/bandwidth/unlimited", {
+  method: "POST",
+  headers: {
+    "X-API-Key": "your_api_key",
+    "Content-Type": "application/json",
+    "Idempotency-Key": "6f1c2e0a-rental-payouts",
+  },
+  body: JSON.stringify({
+    target_address: "TYourRecipientAddress1234567890abc",
+    volume: 350,
+    label: "Payouts",
+  }),
+});
+console.log(await resp.json());
+```
+</CodeGroup>
+
+```json Response
+{
+  "id": 27,
+  "target_address": "TYourRecipientAddress1234567890abc",
+  "label": "Payouts",
+  "volume": 350,
+  "status": "active",
+  "stopped_reason": null,
+  "next_charge_at": "2026-12-15T09:10:41.802980Z",
+  "charging": false,
+  "charges_count": 0,
+  "total_spent_trx": "0.000000",
+  "last_charge_at": null,
+  "created_at": "2026-12-15T09:10:41.802980Z",
+  "price_per_day_trx": "0.4205"
+}
+```
+
+### Errors
+
+| Status | Code | When |
+|--------|------|------|
+| `400` | `INVALID_ADDRESS` | `target_address` is not a valid TRON address |
+| `400` | `CONTRACT_ADDRESS_NOT_SUPPORTED` | `target_address` is a smart contract |
+| `402` | `INSUFFICIENT_BALANCE` | Your balance does not cover the first day (or, for a new account, is below 10 TRX); `error.required_trx` and `error.available_trx` give the numbers |
+| `403` | `FORBIDDEN` | The API key lacks the `buy_bandwidth` scope |
+| `409` | `AUTOREFILL_ADDRESS_TAKEN` | Your account already has a bandwidth Auto Refill rule or an unlimited rental for this address |
+| `409` | `IDEMPOTENT_REQUEST_IN_PROGRESS` | The first request with this `Idempotency-Key` is still running — retry in a few seconds with the same key |
+| `422` | `IDEMPOTENCY_KEY_REUSED` | The `Idempotency-Key` was already used with a different body |
+| `422` | — | A field is missing or out of range |
+| `429` | `RATE_LIMIT_EXCEEDED` | More than 10 create requests in a minute, counted together with [Create Bandwidth Rule](/api-reference/auto-refill/create-bandwidth-rule) |
+| `503` | `AUTOREFILL_DISABLED` | Unlimited rental is temporarily switched off; nothing was created — try again later |
+
+```json
+{
+  "detail": {
+    "error": {
+      "code": "INSUFFICIENT_BALANCE",
+      "message": "Insufficient balance. Required: 0.4205 TRX, available: 0.100000 TRX",
+      "required_trx": "0.4205",
+      "available_trx": "0.100000"
+    }
+  }
+}
+```
+
+```json
+{
+  "detail": {
+    "error": {
+      "code": "AUTOREFILL_ADDRESS_TAKEN",
+      "message": "Auto-refill for this address already exists"
+    }
+  }
+}
+```

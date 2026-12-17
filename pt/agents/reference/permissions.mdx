@@ -36,6 +36,8 @@ Até que as recargas da conta somem 100 TRX, a tela de consentimento concede ape
 
 Na tela de consentimento você escolhe em qual conta o app trabalha: a sua ou uma conta de equipe em que você gerencia chaves de API. Um membro da equipe só pode conceder as permissões que a função dele tem, não pode conceder `staking` nem `node_api_plan` e não pode remover o limite diário (`OAUTH_UNCAPPED_OWNER_ONLY`).
 
+Uma chave de API que um membro da equipe cria em uma conta de equipe segue o mesmo catálogo: ela só pode chamar as rotas da [referência de ferramentas](/pt/agents/reference/tools), incluindo as de saque, e só com as permissões da função do membro. Qualquer outra rota responde `403 AGENT_ROUTE_CLOSED`. Para uma rota assim, use uma chave de API criada pelo dono da conta.
+
 ## Chave de API ou app conectado
 
 | | App conectado (OAuth) | Chave de API |

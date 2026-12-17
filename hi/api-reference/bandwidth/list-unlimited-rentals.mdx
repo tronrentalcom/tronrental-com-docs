@@ -1,0 +1,107 @@
+---
+title: असीमित किराये की सूची
+api: GET /v1/bandwidth/unlimited
+description: "आपके खाते के सभी असीमित बैंडविड्थ किराये"
+---
+
+## असीमित किराये की सूची
+
+आपके खाते के सभी असीमित बैंडविड्थ किराये लौटाता है, सबसे पुराना पहले। रद्द किए गए किराये शामिल नहीं हैं। `view` स्कोप आवश्यक है।
+
+ऑटो रिफिल नियम इस सूची में नहीं हैं, और किराये [बैंडविड्थ नियमों की सूची](/hi/api-reference/auto-refill/list-bandwidth-rules) में नहीं हैं।
+
+### रिस्पॉन्स
+
+<ResponseField name="rentals" type="array">
+  आपके असीमित किराये।
+
+  <Expandable title="किराया ऑब्जेक्ट">
+    <ResponseField name="id" type="number">
+      किराया ID — रद्द करने के पाथ में इसका उपयोग करें
+    </ResponseField>
+    <ResponseField name="target_address" type="string">
+      वह एड्रेस जिसे बैंडविड्थ मिलती है
+    </ResponseField>
+    <ResponseField name="label" type="string | null">
+      किराये के लिए आपका नाम, या `null`
+    </ResponseField>
+    <ResponseField name="volume" type="number">
+      एड्रेस के लिए हर दिन खरीदी जाने वाली बैंडविड्थ
+    </ResponseField>
+    <ResponseField name="status" type="string">
+      `active`; `stopped_insufficient_balance` — बैलेंस एक दिन के लिए पर्याप्त नहीं था, जमा के बाद किराया अपने आप जारी हो जाता है; `paused` — आपने रोका या लगातार 5 दिन विफल रहे; `status: active` से इसे [फिर शुरू करें](/hi/api-reference/bandwidth/update-unlimited-rental)
+    </ResponseField>
+    <ResponseField name="stopped_reason" type="string | null">
+      किराया क्यों रुका या रोका गया: `insufficient_balance`, `order_failed`, `activation_failed` या `invalid_params`। कोई कारण न होने पर `null`।
+    </ResponseField>
+    <ResponseField name="next_charge_at" type="string | null">
+      अगला दिन कब खरीदा जाएगा (ISO 8601, UTC)। जब कोई दिन खरीदा जा रहा हो या किराया `active` न हो तब `null`।
+    </ResponseField>
+    <ResponseField name="charging" type="boolean">
+      जब तक कोई दिन खरीदा जा रहा है तब तक `true`
+    </ResponseField>
+    <ResponseField name="charges_count" type="number">
+      अब तक खरीदे गए दिन
+    </ResponseField>
+    <ResponseField name="total_spent_trx" type="string">
+      इस किराये के लिए कुल शुल्क, TRX में
+    </ResponseField>
+    <ResponseField name="last_charge_at" type="string | null">
+      आखिरी दिन कब खरीदा गया, या `null`
+    </ResponseField>
+    <ResponseField name="created_at" type="string">
+      किराया कब शुरू हुआ
+    </ResponseField>
+    <ResponseField name="price_per_day_trx" type="string | null">
+      आपके खाते के लिए मौजूदा कीमतों पर एक दिन की पूरी कीमत, फ़िक्स्ड शुल्क सहित। एड्रेस सक्रियण, जब ज़रूरी हो, ऊपर से अलग लगता है। कीमत अस्थायी रूप से उपलब्ध न होने पर `null`।
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+### उदाहरण
+
+<CodeGroup>
+```bash cURL
+curl https://api.tronrental.com/v1/bandwidth/unlimited \
+  -H "X-API-Key: your_api_key"
+```
+
+```python Python
+import requests
+
+resp = requests.get(
+    "https://api.tronrental.com/v1/bandwidth/unlimited",
+    headers={"X-API-Key": "your_api_key"},
+)
+print(resp.json())
+```
+
+```javascript JavaScript
+const resp = await fetch("https://api.tronrental.com/v1/bandwidth/unlimited", {
+  headers: { "X-API-Key": "your_api_key" },
+});
+console.log(await resp.json());
+```
+</CodeGroup>
+
+```json Response
+{
+  "rentals": [
+    {
+      "id": 27,
+      "target_address": "TYourRecipientAddress1234567890abc",
+      "label": "Payouts",
+      "volume": 350,
+      "status": "active",
+      "stopped_reason": null,
+      "next_charge_at": "2026-12-16T09:00:41.854537Z",
+      "charging": false,
+      "charges_count": 1,
+      "total_spent_trx": "0.420500",
+      "last_charge_at": "2026-12-15T09:10:41.854537Z",
+      "created_at": "2026-12-15T09:10:41.802980Z",
+      "price_per_day_trx": "0.4205"
+    }
+  ]
+}
+```

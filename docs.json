@@ -81,6 +81,15 @@
                 ]
               },
               {
+                "group": "Unlimited Bandwidth Rental",
+                "pages": [
+                  "api-reference/bandwidth/start-unlimited-rental",
+                  "api-reference/bandwidth/list-unlimited-rentals",
+                  "api-reference/bandwidth/update-unlimited-rental",
+                  "api-reference/bandwidth/cancel-unlimited-rental"
+                ]
+              },
+              {
                 "group": "Auto Refill",
                 "pages": [
                   "api-reference/auto-refill/overview",
@@ -248,10 +257,15 @@
               {
                 "group": "Resources",
                 "pages": [
-                  "resources/rate-limits",
-                  "resources/changelog"
+                  "resources/rate-limits"
                 ]
               }
+            ]
+          },
+          {
+            "tab": "Changelog",
+            "pages": [
+              "changelog"
             ]
           }
         ]
@@ -293,6 +307,15 @@
                   "ru/api-reference/bandwidth/get-prices",
                   "ru/api-reference/bandwidth/quote",
                   "ru/api-reference/bandwidth/buy-bandwidth"
+                ]
+              },
+              {
+                "group": "Бессрочная аренда bandwidth",
+                "pages": [
+                  "ru/api-reference/bandwidth/start-unlimited-rental",
+                  "ru/api-reference/bandwidth/list-unlimited-rentals",
+                  "ru/api-reference/bandwidth/update-unlimited-rental",
+                  "ru/api-reference/bandwidth/cancel-unlimited-rental"
                 ]
               },
               {
@@ -462,10 +485,15 @@
               {
                 "group": "Ресурсы",
                 "pages": [
-                  "ru/resources/rate-limits",
-                  "ru/resources/changelog"
+                  "ru/resources/rate-limits"
                 ]
               }
+            ]
+          },
+          {
+            "tab": "Список изменений",
+            "pages": [
+              "ru/changelog"
             ]
           }
         ]
@@ -507,6 +535,15 @@
                   "zh/api-reference/bandwidth/get-prices",
                   "zh/api-reference/bandwidth/quote",
                   "zh/api-reference/bandwidth/buy-bandwidth"
+                ]
+              },
+              {
+                "group": "无限期带宽租用",
+                "pages": [
+                  "zh/api-reference/bandwidth/start-unlimited-rental",
+                  "zh/api-reference/bandwidth/list-unlimited-rentals",
+                  "zh/api-reference/bandwidth/update-unlimited-rental",
+                  "zh/api-reference/bandwidth/cancel-unlimited-rental"
                 ]
               },
               {
@@ -676,10 +713,15 @@
               {
                 "group": "资源",
                 "pages": [
-                  "zh/resources/rate-limits",
-                  "zh/resources/changelog"
+                  "zh/resources/rate-limits"
                 ]
               }
+            ]
+          },
+          {
+            "tab": "更新日志",
+            "pages": [
+              "zh/changelog"
             ]
           }
         ]
@@ -721,6 +763,15 @@
                   "es/api-reference/bandwidth/get-prices",
                   "es/api-reference/bandwidth/quote",
                   "es/api-reference/bandwidth/buy-bandwidth"
+                ]
+              },
+              {
+                "group": "Alquiler de ancho de banda sin plazo",
+                "pages": [
+                  "es/api-reference/bandwidth/start-unlimited-rental",
+                  "es/api-reference/bandwidth/list-unlimited-rentals",
+                  "es/api-reference/bandwidth/update-unlimited-rental",
+                  "es/api-reference/bandwidth/cancel-unlimited-rental"
                 ]
               },
               {
@@ -890,10 +941,15 @@
               {
                 "group": "Recursos",
                 "pages": [
-                  "es/resources/rate-limits",
-                  "es/resources/changelog"
+                  "es/resources/rate-limits"
                 ]
               }
+            ]
+          },
+          {
+            "tab": "Registro de cambios",
+            "pages": [
+              "es/changelog"
             ]
           }
         ]
@@ -935,6 +991,15 @@
                   "tr/api-reference/bandwidth/get-prices",
                   "tr/api-reference/bandwidth/quote",
                   "tr/api-reference/bandwidth/buy-bandwidth"
+                ]
+              },
+              {
+                "group": "Süresiz bant genişliği kiralama",
+                "pages": [
+                  "tr/api-reference/bandwidth/start-unlimited-rental",
+                  "tr/api-reference/bandwidth/list-unlimited-rentals",
+                  "tr/api-reference/bandwidth/update-unlimited-rental",
+                  "tr/api-reference/bandwidth/cancel-unlimited-rental"
                 ]
               },
               {
@@ -1104,10 +1169,15 @@
               {
                 "group": "Kaynaklar",
                 "pages": [
-                  "tr/resources/rate-limits",
-                  "tr/resources/changelog"
+                  "tr/resources/rate-limits"
                 ]
               }
+            ]
+          },
+          {
+            "tab": "Değişiklik Günlüğü",
+            "pages": [
+              "tr/changelog"
             ]
           }
         ]
@@ -1149,6 +1219,15 @@
                   "pt/api-reference/bandwidth/get-prices",
                   "pt/api-reference/bandwidth/quote",
                   "pt/api-reference/bandwidth/buy-bandwidth"
+                ]
+              },
+              {
+                "group": "Aluguel de largura de banda sem prazo",
+                "pages": [
+                  "pt/api-reference/bandwidth/start-unlimited-rental",
+                  "pt/api-reference/bandwidth/list-unlimited-rentals",
+                  "pt/api-reference/bandwidth/update-unlimited-rental",
+                  "pt/api-reference/bandwidth/cancel-unlimited-rental"
                 ]
               },
               {
@@ -1318,10 +1397,15 @@
               {
                 "group": "Recursos",
                 "pages": [
-                  "pt/resources/rate-limits",
-                  "pt/resources/changelog"
+                  "pt/resources/rate-limits"
                 ]
               }
+            ]
+          },
+          {
+            "tab": "Registro de alterações",
+            "pages": [
+              "pt/changelog"
             ]
           }
         ]
@@ -1363,6 +1447,15 @@
                   "hi/api-reference/bandwidth/get-prices",
                   "hi/api-reference/bandwidth/quote",
                   "hi/api-reference/bandwidth/buy-bandwidth"
+                ]
+              },
+              {
+                "group": "असीमित बैंडविड्थ किराया",
+                "pages": [
+                  "hi/api-reference/bandwidth/start-unlimited-rental",
+                  "hi/api-reference/bandwidth/list-unlimited-rentals",
+                  "hi/api-reference/bandwidth/update-unlimited-rental",
+                  "hi/api-reference/bandwidth/cancel-unlimited-rental"
                 ]
               },
               {
@@ -1532,10 +1625,15 @@
               {
                 "group": "संसाधन",
                 "pages": [
-                  "hi/resources/rate-limits",
-                  "hi/resources/changelog"
+                  "hi/resources/rate-limits"
                 ]
               }
+            ]
+          },
+          {
+            "tab": "चेंजलॉग",
+            "pages": [
+              "hi/changelog"
             ]
           }
         ]
@@ -1556,6 +1654,34 @@
     {
       "source": "/",
       "destination": "/introduction"
+    },
+    {
+      "source": "/resources/changelog",
+      "destination": "/changelog"
+    },
+    {
+      "source": "/ru/resources/changelog",
+      "destination": "/ru/changelog"
+    },
+    {
+      "source": "/zh/resources/changelog",
+      "destination": "/zh/changelog"
+    },
+    {
+      "source": "/es/resources/changelog",
+      "destination": "/es/changelog"
+    },
+    {
+      "source": "/tr/resources/changelog",
+      "destination": "/tr/changelog"
+    },
+    {
+      "source": "/pt/resources/changelog",
+      "destination": "/pt/changelog"
+    },
+    {
+      "source": "/hi/resources/changelog",
+      "destination": "/hi/changelog"
     },
     {
       "source": "/resources/mcp-server",
@@ -1615,87 +1741,87 @@
     },
     {
       "source": "/api-reference/bandwidth-rentals/create-rental",
-      "destination": "/api-reference/bandwidth/buy-bandwidth"
+      "destination": "/api-reference/bandwidth/start-unlimited-rental"
     },
     {
       "source": "/api-reference/bandwidth-rentals/list-rentals",
-      "destination": "/api-reference/bandwidth/buy-bandwidth"
+      "destination": "/api-reference/bandwidth/list-unlimited-rentals"
     },
     {
       "source": "/api-reference/bandwidth-rentals/cancel-rental",
-      "destination": "/api-reference/bandwidth/buy-bandwidth"
+      "destination": "/api-reference/bandwidth/cancel-unlimited-rental"
     },
     {
       "source": "/es/api-reference/bandwidth-rentals/create-rental",
-      "destination": "/es/api-reference/bandwidth/buy-bandwidth"
+      "destination": "/es/api-reference/bandwidth/start-unlimited-rental"
     },
     {
       "source": "/es/api-reference/bandwidth-rentals/list-rentals",
-      "destination": "/es/api-reference/bandwidth/buy-bandwidth"
+      "destination": "/es/api-reference/bandwidth/list-unlimited-rentals"
     },
     {
       "source": "/es/api-reference/bandwidth-rentals/cancel-rental",
-      "destination": "/es/api-reference/bandwidth/buy-bandwidth"
+      "destination": "/es/api-reference/bandwidth/cancel-unlimited-rental"
     },
     {
       "source": "/hi/api-reference/bandwidth-rentals/create-rental",
-      "destination": "/hi/api-reference/bandwidth/buy-bandwidth"
+      "destination": "/hi/api-reference/bandwidth/start-unlimited-rental"
     },
     {
       "source": "/hi/api-reference/bandwidth-rentals/list-rentals",
-      "destination": "/hi/api-reference/bandwidth/buy-bandwidth"
+      "destination": "/hi/api-reference/bandwidth/list-unlimited-rentals"
     },
     {
       "source": "/hi/api-reference/bandwidth-rentals/cancel-rental",
-      "destination": "/hi/api-reference/bandwidth/buy-bandwidth"
+      "destination": "/hi/api-reference/bandwidth/cancel-unlimited-rental"
     },
     {
       "source": "/pt/api-reference/bandwidth-rentals/create-rental",
-      "destination": "/pt/api-reference/bandwidth/buy-bandwidth"
+      "destination": "/pt/api-reference/bandwidth/start-unlimited-rental"
     },
     {
       "source": "/pt/api-reference/bandwidth-rentals/list-rentals",
-      "destination": "/pt/api-reference/bandwidth/buy-bandwidth"
+      "destination": "/pt/api-reference/bandwidth/list-unlimited-rentals"
     },
     {
       "source": "/pt/api-reference/bandwidth-rentals/cancel-rental",
-      "destination": "/pt/api-reference/bandwidth/buy-bandwidth"
+      "destination": "/pt/api-reference/bandwidth/cancel-unlimited-rental"
     },
     {
       "source": "/ru/api-reference/bandwidth-rentals/create-rental",
-      "destination": "/ru/api-reference/bandwidth/buy-bandwidth"
+      "destination": "/ru/api-reference/bandwidth/start-unlimited-rental"
     },
     {
       "source": "/ru/api-reference/bandwidth-rentals/list-rentals",
-      "destination": "/ru/api-reference/bandwidth/buy-bandwidth"
+      "destination": "/ru/api-reference/bandwidth/list-unlimited-rentals"
     },
     {
       "source": "/ru/api-reference/bandwidth-rentals/cancel-rental",
-      "destination": "/ru/api-reference/bandwidth/buy-bandwidth"
+      "destination": "/ru/api-reference/bandwidth/cancel-unlimited-rental"
     },
     {
       "source": "/tr/api-reference/bandwidth-rentals/create-rental",
-      "destination": "/tr/api-reference/bandwidth/buy-bandwidth"
+      "destination": "/tr/api-reference/bandwidth/start-unlimited-rental"
     },
     {
       "source": "/tr/api-reference/bandwidth-rentals/list-rentals",
-      "destination": "/tr/api-reference/bandwidth/buy-bandwidth"
+      "destination": "/tr/api-reference/bandwidth/list-unlimited-rentals"
     },
     {
       "source": "/tr/api-reference/bandwidth-rentals/cancel-rental",
-      "destination": "/tr/api-reference/bandwidth/buy-bandwidth"
+      "destination": "/tr/api-reference/bandwidth/cancel-unlimited-rental"
     },
     {
       "source": "/zh/api-reference/bandwidth-rentals/create-rental",
-      "destination": "/zh/api-reference/bandwidth/buy-bandwidth"
+      "destination": "/zh/api-reference/bandwidth/start-unlimited-rental"
     },
     {
       "source": "/zh/api-reference/bandwidth-rentals/list-rentals",
-      "destination": "/zh/api-reference/bandwidth/buy-bandwidth"
+      "destination": "/zh/api-reference/bandwidth/list-unlimited-rentals"
     },
     {
       "source": "/zh/api-reference/bandwidth-rentals/cancel-rental",
-      "destination": "/zh/api-reference/bandwidth/buy-bandwidth"
+      "destination": "/zh/api-reference/bandwidth/cancel-unlimited-rental"
     }
   ],
   "footerSocials": {
