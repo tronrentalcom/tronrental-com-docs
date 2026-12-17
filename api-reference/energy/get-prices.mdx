@@ -1,50 +1,70 @@
 ---
 title: Get Prices
 api: GET /v1/prices
-description: "Get current energy and bandwidth prices"
+description: "Energy and bandwidth prices — public, or your own with an API key"
 ---
 
 ## Get Prices
 
-Returns current market prices for energy and bandwidth.
+Returns the price of a sample order — 65,000 energy and 350 bandwidth — plus the TRX/USD rate and the cost of burning TRX instead of renting.
 
-**This endpoint is public — no authentication required.**
+**This endpoint is public — no authentication required.** Without credentials it returns the public prices.
+
+**With your credentials the prices are your own** — the ones your purchases are charged: your rate and your fixed fee (personal, referral or waived). Send an `X-API-Key` header, or sign in with `Authorization: Bearer <access_token>` and add `?personal=true`. Then `bandwidth_trx` is exactly what a 350-unit bandwidth purchase charges you, fixed fee included.
+
+<Note>
+  The response does not say whose prices it holds: an absent, invalid or revoked key, or an expired token, is not an error — you get the public prices. To check that your rate is applied, use [Quote Price](/api-reference/energy/quote) or [Quote Bandwidth](/api-reference/bandwidth/quote): they return `personal_price`.
+</Note>
+
+### Parameters
+
+<ParamField header="X-API-Key" type="string">
+  Optional. The prices of the key's account.
+</ParamField>
+
+<ParamField query="personal" type="boolean" default="false">
+  With `Authorization: Bearer <access_token>`, `true` returns the prices of the signed-in account; without it a bearer token gets the public prices. Not needed with `X-API-Key`.
+</ParamField>
 
 ### Response
 
 <ResponseField name="energy_trx" type="object">
-  Energy price in TRX for 65,000 units, keyed by duration (`1h`)
+  Energy rental in TRX for 65,000 units, keyed by duration (`1h`). The fixed fee is not included — it is `energy_fixed_fee_trx`.
 </ResponseField>
 
 <ResponseField name="energy_sun" type="object">
   Energy price in SUN per 1 unit, keyed by duration (`1h`)
 </ResponseField>
 
-<ResponseField name="energy_usd" type="object">
-  Energy price in USD for 65,000 units, keyed by duration (`1h`)
+<ResponseField name="energy_usd" type="object | null">
+  `energy_trx` in USD, keyed by duration (`1h`); `null` when the TRX/USD rate is unavailable
 </ResponseField>
 
 <ResponseField name="energy_volume" type="number">
-  Volume used for energy price calculation (65,000)
+  Energy units the prices are for (65,000)
+</ResponseField>
+
+<ResponseField name="energy_fixed_fee_trx" type="string">
+  Fixed fee of an energy order in TRX, charged once on top of the rental. With your credentials — your own fee.
 </ResponseField>
 
 <ResponseField name="bandwidth_trx" type="object">
-  Bandwidth price in TRX for 350 units, keyed by duration (`1h`)
+  Bandwidth price in TRX for 350 units, keyed by duration (`1h`, `1d`), fixed fee included. With your credentials — the sum a 350-unit purchase charges you.
 </ResponseField>
 
 <ResponseField name="bandwidth_sun" type="object">
-  Bandwidth price in SUN per 1 unit, keyed by duration (`1h`)
+  Bandwidth rate in SUN per 1 unit, keyed by duration (`1h`, `1d`), without the fixed fee
 </ResponseField>
 
-<ResponseField name="bandwidth_usd" type="object">
-  Bandwidth price in USD for 350 units, keyed by duration (`1h`)
+<ResponseField name="bandwidth_usd" type="object | null">
+  `bandwidth_trx` in USD, keyed by duration (`1h`, `1d`); `null` when the TRX/USD rate is unavailable
 </ResponseField>
 
 <ResponseField name="bandwidth_volume" type="number">
-  Volume used for bandwidth price calculation (350)
+  Bandwidth units the prices are for (350)
 </ResponseField>
 
-<ResponseField name="trx_usd_rate" type="string">
+<ResponseField name="trx_usd_rate" type="string | null">
   Current TRX/USD exchange rate
 </ResponseField>
 
@@ -52,12 +72,20 @@ Returns current market prices for energy and bandwidth.
   Cost of burning TRX for 65,000 energy (without rental)
 </ResponseField>
 
-<ResponseField name="burn_cost_usd" type="string">
+<ResponseField name="burn_cost_usd" type="string | null">
   Same burn cost in USD
 </ResponseField>
 
-<ResponseField name="savings_percent" type="string">
-  Percentage saved by renting vs burning
+<ResponseField name="savings_percent" type="string | null">
+  Percentage saved by renting energy for `1h` (`energy_trx`) instead of burning
+</ResponseField>
+
+<ResponseField name="activation_cost_trx" type="string">
+  Cost in TRX of activating an address that does not exist on-chain yet; a purchase for such an address charges it on top
+</ResponseField>
+
+<ResponseField name="note" type="string">
+  Plain-text reminder of what `energy_trx` covers
 </ResponseField>
 
 ### Example
@@ -80,24 +108,33 @@ console.log(data);
 ```
 </CodeGroup>
 
+Your own prices — the same request with your key:
+
+```bash cURL
+curl https://api.tronrental.com/v1/prices \
+  -H "X-API-Key: your_api_key"
+```
+
 <Info>
-  Response values below are examples. Actual prices update in real-time based on market conditions.
+  Response values below are an example of public prices. Actual prices update in real time based on market conditions.
 </Info>
 
 ```json Response
 {
   "energy_trx": {"1h": "2.32"},
-  "energy_sun": {"1h": "35.68"},
+  "energy_sun": {"1h": "35.69"},
   "energy_usd": {"1h": "0.69"},
   "energy_volume": 65000,
-  "bandwidth_trx": {"1h": "0.14"},
-  "bandwidth_sun": {"1h": "400.00"},
-  "bandwidth_usd": {"1h": "0.04"},
+  "bandwidth_trx": {"1h": "0.34", "1d": "0.4205"},
+  "bandwidth_sun": {"1h": "400", "1d": "630"},
+  "bandwidth_usd": {"1h": "0.10", "1d": "0.12"},
   "bandwidth_volume": 350,
   "trx_usd_rate": "0.297",
   "burn_cost_trx": "6.5",
   "burn_cost_usd": "1.93",
   "savings_percent": "64.3",
-  "note": "Energy price is for 65,000 units in TRX"
+  "activation_cost_trx": "1.2",
+  "energy_fixed_fee_trx": "0.2",
+  "note": "Energy price is for 65,000 units in TRX (fixed fee not included)"
 }
 ```

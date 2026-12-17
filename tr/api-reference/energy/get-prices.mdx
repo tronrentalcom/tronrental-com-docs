@@ -1,66 +1,94 @@
 ---
-title: Fiyatlari Al
+title: Fiyatları al
 api: GET /v1/prices
-description: "Guncel enerji ve bant genisligi fiyatlarini alin"
+description: "Enerji ve bandwidth fiyatları: herkese açık ya da API anahtarınızla size özel"
 ---
 
-## Fiyatlari Al
+## Fiyatları al
 
-Enerji ve bant genisligi icin guncel piyasa fiyatlarini dondurur.
+Örnek bir siparişin fiyatını döner — 65.000 enerji ve 350 bandwidth — ayrıca TRX/USD kurunu ve kiralamak yerine TRX yakmanın maliyetini verir.
 
-**Bu uc nokta herkese aciktir — kimlik dogrulama gerektirmez.**
+**Bu uç nokta herkese açıktır — kimlik doğrulama gerektirmez.** Kimlik bilgisi olmadan genel fiyatları döner.
 
-### Yanit
+**Kimlik bilgilerinizle fiyatlar size özeldir** — satın almalarınızın tahsil edildiği fiyatlar: sizin tarifeniz ve sizin sabit ücretiniz (kişisel, referans veya muaf). `X-API-Key` başlığını gönderin ya da `Authorization: Bearer <access_token>` ile oturum açıp `?personal=true` ekleyin. Bu durumda `bandwidth_trx`, 350 birimlik bir bandwidth satın almasının sizden tahsil edeceği tutarın tam kendisidir, sabit ücret dahil.
+
+<Note>
+  Yanıt, fiyatların kime ait olduğunu söylemez: eksik, geçersiz veya iptal edilmiş bir anahtar ya da süresi dolmuş bir token hata değildir — genel fiyatları alırsınız. Tarifenizin uygulandığını kontrol etmek için [Fiyat hesapla](/tr/api-reference/energy/quote) veya [Bandwidth fiyatı hesapla](/tr/api-reference/bandwidth/quote) kullanın: `personal_price` döndürürler.
+</Note>
+
+### Parametreler
+
+<ParamField header="X-API-Key" type="string">
+  İsteğe bağlı. Anahtarın ait olduğu hesabın fiyatları.
+</ParamField>
+
+<ParamField query="personal" type="boolean" default="false">
+  `Authorization: Bearer <access_token>` ile `true`, oturum açtığınız hesabın fiyatlarını döner; bu parametre olmadan bearer token genel fiyatları alır. `X-API-Key` ile gerekmez.
+</ParamField>
+
+### Yanıt
 
 <ResponseField name="energy_trx" type="object">
-  65.000 birim icin TRX cinsinden enerji fiyati, sure anahtarina gore (`1h`)
+  65.000 birim için TRX cinsinden enerji kiralama bedeli, süreye göre (`1h`). Sabit ücret dahil değildir — o `energy_fixed_fee_trx` alanındadır.
 </ResponseField>
 
 <ResponseField name="energy_sun" type="object">
-  1 birim basina SUN cinsinden enerji fiyati, sure anahtarina gore (`1h`)
+  1 birim başına SUN cinsinden enerji fiyatı, süreye göre (`1h`)
 </ResponseField>
 
-<ResponseField name="energy_usd" type="object">
-  65.000 birim icin USD cinsinden enerji fiyati, sure anahtarina gore (`1h`)
+<ResponseField name="energy_usd" type="object | null">
+  USD cinsinden `energy_trx`, süreye göre (`1h`); TRX/USD kuru yoksa `null`
 </ResponseField>
 
 <ResponseField name="energy_volume" type="number">
-  Enerji fiyati hesaplamasi icin kullanilan hacim (65.000)
+  Fiyatların ait olduğu enerji birimi (65.000)
+</ResponseField>
+
+<ResponseField name="energy_fixed_fee_trx" type="string">
+  TRX cinsinden enerji siparişi sabit ücreti, kiralamanın üstüne bir kez tahsil edilir. Kimlik bilgilerinizle — size ait ücret.
 </ResponseField>
 
 <ResponseField name="bandwidth_trx" type="object">
-  350 birim icin TRX cinsinden bant genisligi fiyati, sure anahtarina gore (`1h`)
+  350 birim için TRX cinsinden bandwidth fiyatı, süreye göre (`1h`, `1d`), sabit ücret dahil. Kimlik bilgilerinizle — 350 birimlik bir satın almanın sizden tahsil edeceği tutar.
 </ResponseField>
 
 <ResponseField name="bandwidth_sun" type="object">
-  1 birim basina SUN cinsinden bant genisligi fiyati, sure anahtarina gore (`1h`)
+  1 birim başına SUN cinsinden bandwidth tarifesi, süreye göre (`1h`, `1d`), sabit ücret hariç
 </ResponseField>
 
-<ResponseField name="bandwidth_usd" type="object">
-  350 birim icin USD cinsinden bant genisligi fiyati, sure anahtarina gore (`1h`)
+<ResponseField name="bandwidth_usd" type="object | null">
+  USD cinsinden `bandwidth_trx`, süreye göre (`1h`, `1d`); TRX/USD kuru yoksa `null`
 </ResponseField>
 
 <ResponseField name="bandwidth_volume" type="number">
-  Bant genisligi fiyati hesaplamasi icin kullanilan hacim (350)
+  Fiyatların ait olduğu bandwidth birimi (350)
 </ResponseField>
 
-<ResponseField name="trx_usd_rate" type="string">
-  Guncel TRX/USD doviz kuru
+<ResponseField name="trx_usd_rate" type="string | null">
+  Güncel TRX/USD döviz kuru
 </ResponseField>
 
 <ResponseField name="burn_cost_trx" type="string">
-  65.000 enerji icin TRX yakma maliyeti (kiralama olmadan)
+  65.000 enerji için TRX yakma maliyeti (kiralama olmadan)
 </ResponseField>
 
-<ResponseField name="burn_cost_usd" type="string">
-  Ayni yakma maliyeti USD cinsinden
+<ResponseField name="burn_cost_usd" type="string | null">
+  Aynı yakma maliyeti USD cinsinden
 </ResponseField>
 
-<ResponseField name="savings_percent" type="string">
-  Kiralama ile yakma arasindaki tasarruf yuzdesi
+<ResponseField name="savings_percent" type="string | null">
+  Yakmak yerine enerjiyi `1h` kiralayarak (`energy_trx`) tasarruf edilen yüzde
 </ResponseField>
 
-### Ornek
+<ResponseField name="activation_cost_trx" type="string">
+  Zincirde henüz bulunmayan bir adresi etkinleştirmenin TRX cinsinden maliyeti; böyle bir adres için satın alma bunu fiyatın üstüne tahsil eder
+</ResponseField>
+
+<ResponseField name="note" type="string">
+  `energy_trx` alanının neyi kapsadığına dair metin açıklaması
+</ResponseField>
+
+### Örnek
 
 <CodeGroup>
 ```bash cURL
@@ -80,24 +108,33 @@ console.log(data);
 ```
 </CodeGroup>
 
+Size özel fiyatlar — aynı istek, anahtarınızla:
+
+```bash cURL
+curl https://api.tronrental.com/v1/prices \
+  -H "X-API-Key: your_api_key"
+```
+
 <Info>
-  Asagidaki yanit degerleri ornektir. Gercek fiyatlar piyasa kosullarina gore gercek zamanli olarak guncellenir.
+  Aşağıdaki yanıt değerleri genel fiyatlara bir örnektir. Gerçek fiyatlar piyasa koşullarına göre gerçek zamanlı olarak güncellenir.
 </Info>
 
 ```json Response
 {
   "energy_trx": {"1h": "2.32"},
-  "energy_sun": {"1h": "35.68"},
+  "energy_sun": {"1h": "35.69"},
   "energy_usd": {"1h": "0.69"},
   "energy_volume": 65000,
-  "bandwidth_trx": {"1h": "0.14"},
-  "bandwidth_sun": {"1h": "400.00"},
-  "bandwidth_usd": {"1h": "0.04"},
+  "bandwidth_trx": {"1h": "0.34", "1d": "0.4205"},
+  "bandwidth_sun": {"1h": "400", "1d": "630"},
+  "bandwidth_usd": {"1h": "0.10", "1d": "0.12"},
   "bandwidth_volume": 350,
   "trx_usd_rate": "0.297",
   "burn_cost_trx": "6.5",
   "burn_cost_usd": "1.93",
   "savings_percent": "64.3",
-  "note": "Energy price is for 65,000 units in TRX"
+  "activation_cost_trx": "1.2",
+  "energy_fixed_fee_trx": "0.2",
+  "note": "Energy price is for 65,000 units in TRX (fixed fee not included)"
 }
 ```

@@ -1,63 +1,91 @@
 ---
 title: 获取价格
 api: GET /v1/prices
-description: "获取当前能量和带宽价格"
+description: "能量和带宽价格——公开价格，或凭 API 密钥获取您自己的价格"
 ---
 
 ## 获取价格
 
-返回当前能量和带宽的市场价格。
+返回一笔示例订单的价格——65,000 能量和 350 带宽——以及 TRX/USD 汇率和不租赁而燃烧 TRX 的成本。
 
-**此端点为公开接口 — 无需身份验证。**
+**此端点为公开接口——无需身份验证。** 不带凭证时返回公开价格。
+
+**带上您的凭证，价格即为您自己的价格**——也就是您的购买实际扣费所用的价格：您的费率和您的固定手续费（个人、推荐或免除）。发送 `X-API-Key` 请求头，或使用 `Authorization: Bearer <access_token>` 登录并添加 `?personal=true`。此时 `bandwidth_trx` 恰好等于购买 350 带宽时向您扣除的金额，已包含固定手续费。
+
+<Note>
+  响应不会说明价格属于谁：缺少、无效或已撤销的密钥，以及过期的令牌，都不会报错——您将得到公开价格。要确认已应用您的费率，请使用[价格估算](/zh/api-reference/energy/quote)或[带宽报价](/zh/api-reference/bandwidth/quote)：它们会返回 `personal_price`。
+</Note>
+
+### 参数
+
+<ParamField header="X-API-Key" type="string">
+  可选。该密钥所属账户的价格。
+</ParamField>
+
+<ParamField query="personal" type="boolean" default="false">
+  配合 `Authorization: Bearer <access_token>` 时，`true` 返回当前登录账户的价格；不传时 bearer 令牌得到公开价格。使用 `X-API-Key` 时无需此参数。
+</ParamField>
 
 ### 响应
 
 <ResponseField name="energy_trx" type="object">
-  65,000 单位能量的 TRX 价格，按时长键名（`1h`）
+  65,000 单位能量的租赁费（TRX），按时长分组（`1h`）。不含固定手续费——见 `energy_fixed_fee_trx`。
 </ResponseField>
 
 <ResponseField name="energy_sun" type="object">
-  每 1 单位能量的 SUN 价格，按时长键名（`1h`）
+  每 1 单位能量的价格（SUN），按时长分组（`1h`）
 </ResponseField>
 
-<ResponseField name="energy_usd" type="object">
-  65,000 单位能量的 USD 价格，按时长键名（`1h`）
+<ResponseField name="energy_usd" type="object | null">
+  以 USD 计的 `energy_trx`，按时长分组（`1h`）；TRX/USD 汇率不可用时为 `null`
 </ResponseField>
 
 <ResponseField name="energy_volume" type="number">
-  用于能量价格计算的数量（65,000）
+  价格对应的能量单位数（65,000）
+</ResponseField>
+
+<ResponseField name="energy_fixed_fee_trx" type="string">
+  能量订单的固定手续费（TRX），在租赁费之外收取一次。带凭证时为您自己的手续费。
 </ResponseField>
 
 <ResponseField name="bandwidth_trx" type="object">
-  350 单位带宽的 TRX 价格，按时长键名（`1h`）
+  350 单位带宽的价格（TRX），按时长分组（`1h`、`1d`），已包含固定手续费。带凭证时即购买 350 单位向您扣除的金额。
 </ResponseField>
 
 <ResponseField name="bandwidth_sun" type="object">
-  每 1 单位带宽的 SUN 价格，按时长键名（`1h`）
+  每 1 单位带宽的费率（SUN），按时长分组（`1h`、`1d`），不含固定手续费
 </ResponseField>
 
-<ResponseField name="bandwidth_usd" type="object">
-  350 单位带宽的 USD 价格，按时长键名（`1h`）
+<ResponseField name="bandwidth_usd" type="object | null">
+  以 USD 计的 `bandwidth_trx`，按时长分组（`1h`、`1d`）；TRX/USD 汇率不可用时为 `null`
 </ResponseField>
 
 <ResponseField name="bandwidth_volume" type="number">
-  用于带宽价格计算的数量（350）
+  价格对应的带宽单位数（350）
 </ResponseField>
 
-<ResponseField name="trx_usd_rate" type="string">
+<ResponseField name="trx_usd_rate" type="string | null">
   当前 TRX/USD 汇率
 </ResponseField>
 
 <ResponseField name="burn_cost_trx" type="string">
-  燃烧 65,000 能量所需的 TRX 成本（不租赁的情况下）
+  燃烧 TRX 获得 65,000 能量的成本（不含租赁）
 </ResponseField>
 
-<ResponseField name="burn_cost_usd" type="string">
-  相同的燃烧成本，以 USD 计
+<ResponseField name="burn_cost_usd" type="string | null">
+  同一燃烧成本的 USD 金额
 </ResponseField>
 
-<ResponseField name="savings_percent" type="string">
-  租赁与燃烧相比的节省百分比
+<ResponseField name="savings_percent" type="string | null">
+  租赁 `1h` 能量（`energy_trx`）相比燃烧节省的百分比
+</ResponseField>
+
+<ResponseField name="activation_cost_trx" type="string">
+  激活尚未上链的地址的成本（TRX）；向此类地址购买时在价格之外额外收取
+</ResponseField>
+
+<ResponseField name="note" type="string">
+  说明 `energy_trx` 所含内容的文本
 </ResponseField>
 
 ### 示例
@@ -80,24 +108,33 @@ console.log(data);
 ```
 </CodeGroup>
 
+您自己的价格——用您的密钥发送同一请求：
+
+```bash cURL
+curl https://api.tronrental.com/v1/prices \
+  -H "X-API-Key: your_api_key"
+```
+
 <Info>
-  以下响应值为示例。实际价格根据市场条件实时更新。
+  以下响应值为公开价格的示例。实际价格根据市场条件实时更新。
 </Info>
 
 ```json Response
 {
   "energy_trx": {"1h": "2.32"},
-  "energy_sun": {"1h": "35.68"},
+  "energy_sun": {"1h": "35.69"},
   "energy_usd": {"1h": "0.69"},
   "energy_volume": 65000,
-  "bandwidth_trx": {"1h": "0.14"},
-  "bandwidth_sun": {"1h": "400.00"},
-  "bandwidth_usd": {"1h": "0.04"},
+  "bandwidth_trx": {"1h": "0.34", "1d": "0.4205"},
+  "bandwidth_sun": {"1h": "400", "1d": "630"},
+  "bandwidth_usd": {"1h": "0.10", "1d": "0.12"},
   "bandwidth_volume": 350,
   "trx_usd_rate": "0.297",
   "burn_cost_trx": "6.5",
   "burn_cost_usd": "1.93",
   "savings_percent": "64.3",
-  "note": "Energy price is for 65,000 units in TRX"
+  "activation_cost_trx": "1.2",
+  "energy_fixed_fee_trx": "0.2",
+  "note": "Energy price is for 65,000 units in TRX (fixed fee not included)"
 }
 ```
