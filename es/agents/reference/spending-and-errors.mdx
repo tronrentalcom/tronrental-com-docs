@@ -31,7 +31,6 @@ Las herramientas que crean algo aceptan `idempotency_key`: la cabecera [`Idempot
 | `activate_resale` | `POST /sublease/activate` |
 | `generate_resale_address` | `POST /sublease/generate` |
 | `create_broadcast_slug` | `POST /broadcast/slugs` |
-| `stake` | `POST /account/stake` |
 | `withdraw` (solo clave API) | `POST /account/withdrawal` |
 
 La misma clave con una solicitud distinta se rechaza con `IDEMPOTENCY_KEY_REUSED`; una clave cuya primera solicitud sigue en curso responde `IDEMPOTENT_REQUEST_IN_PROGRESS`: espera y reintenta con la misma clave.
@@ -40,7 +39,7 @@ La misma clave con una solicitud distinta se rechaza con `IDEMPOTENCY_KEY_REUSED
 
 Cada conexión puede gastar una cantidad fija en cualquier periodo de 24 horas: **100 TRX**, salvo que el usuario haya elegido otra cantidad en la pantalla de consentimiento o en **Aplicaciones conectadas**. Solo el propietario de la cuenta puede quitar el límite.
 
-- Antes de una llamada que gasta, el servidor reserva lo máximo que puede costar: `max_price_trx` más la activación de una dirección nueva en las compras, el precio en Smart Mode, paquetes, activaciones y planes de Node API, el importe en un stake.
+- Antes de una llamada que gasta, el servidor reserva lo máximo que puede costar: `max_price_trx` más la activación de una dirección nueva en las compras, el precio en Smart Mode, paquetes, activaciones y planes de Node API.
 - Tras la llamada, la reserva pasa a ser el importe real, o se libera si no se cobró nada. Si el resultado es desconocido (un timeout), la reserva se mantiene 24 horas: ante la duda, el límite rechaza.
 - El gasto que se ejecuta solo (`recurring`) queda fuera del límite.
 - **Aplicaciones conectadas** en el panel muestra lo que gastó cada app en las últimas 24 horas.

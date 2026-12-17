@@ -31,7 +31,6 @@ Tools that create something take `idempotency_key` — the [`Idempotency-Key`](/
 | `activate_resale` | `POST /sublease/activate` |
 | `generate_resale_address` | `POST /sublease/generate` |
 | `create_broadcast_slug` | `POST /broadcast/slugs` |
-| `stake` | `POST /account/stake` |
 | `withdraw` (API key only) | `POST /account/withdrawal` |
 
 The same key with a different request is refused with `IDEMPOTENCY_KEY_REUSED`; a key whose first request is still running answers `IDEMPOTENT_REQUEST_IN_PROGRESS` — wait and retry with the same key.
@@ -40,7 +39,7 @@ The same key with a different request is refused with `IDEMPOTENCY_KEY_REUSED`; 
 
 Each connection may spend a set amount in any 24 hours — **100 TRX** unless the user chose another amount on the consent screen or in **Connected apps**. Only the account owner can remove the cap.
 
-- Before a call that spends, the server reserves the most it can cost: `max_price_trx` plus the activation of a new address for purchases, the price for Smart Mode, packages, activations and Node API plans, the amount for a stake.
+- Before a call that spends, the server reserves the most it can cost: `max_price_trx` plus the activation of a new address for purchases, the price for Smart Mode, packages, activations and Node API plans.
 - After the call the reserve becomes the real amount, or is released if nothing was charged. If the outcome is unknown (a timeout), the reserve stays for 24 hours — the cap errs on the side of refusing.
 - Spending that runs by itself (`recurring`) is outside the cap.
 - **Connected apps** in the dashboard shows what each app spent in the last 24 hours.
