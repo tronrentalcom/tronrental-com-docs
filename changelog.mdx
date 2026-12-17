@@ -6,6 +6,10 @@ rss: true
 
 New features and changes across the TronRental website, your dashboard and the API. Filter by tag or subscribe to the RSS feed.
 
+<Update label="2026-12-17" description="Staking from your balance closed to new stakes" tags={["Staking", "API"]}>
+The dashboard no longer opens new stakes from your TronRental balance. Stakes made earlier keep earning rewards, and you can claim and unstake them in the dashboard as before. To stake TRX now, use non-custodial staking, where the TRX stays in your own wallet. Breaking change: the `stake` agent tool is removed, and a connected app gets `403 AGENT_ROUTE_CLOSED` on that route; `unstake`, `cancel_unstake` and `claim_stake` still work. [Staking](https://tronrental.com/en/staking)
+</Update>
+
 <Update label="2026-12-16" description="API keys created by team members" tags={["API"]}>
 Breaking change: an API key that a team member creates on a team account reaches only the routes of the agent tools catalog, with the permissions of the member's role, the same as a connected app. Any other route answers `403 AGENT_ROUTE_CLOSED`; for such a route, use an API key created by the account owner. [Permissions](/agents/reference/permissions)
 </Update>
@@ -220,6 +224,8 @@ Withdraw your balance in USDT: you receive exactly the USDT amount you enter, an
 
 <Update label="2026-08-02" description="Staking from your balance" tags={["Staking"]}>
 Stake TRX straight from your TronRental balance, from 1 TRX and without a wallet: choose automatic compounding or simple rewards that you claim to your balance. [Staking](https://tronrental.com/en/staking)
+
+Since 2026-12-17: the dashboard no longer opens new stakes from the balance; stakes made earlier keep earning rewards and can still be claimed and unstaked.
 </Update>
 
 <Update label="2026-03-14" description="Webhooks" tags={["API"]}>

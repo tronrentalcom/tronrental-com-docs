@@ -6,6 +6,10 @@ rss: true
 
 Novedades y cambios en el sitio web de TronRental, en tu panel y en la API. Filtra por etiqueta o suscríbete al feed RSS.
 
+<Update label="2026-12-17" description="Staking desde tu saldo cerrado a nuevos stakes" tags={["Staking", "API"]}>
+El panel ya no abre nuevos stakes desde tu saldo de TronRental. Los stakes hechos antes siguen generando recompensas, y puedes reclamarlos y retirarlos en el panel como antes. Para hacer staking de TRX ahora, usa el staking no custodial: los TRX se quedan en tu propia billetera. Cambio incompatible: la herramienta de agente `stake` se eliminó, y una app conectada recibe `403 AGENT_ROUTE_CLOSED` en esa ruta; `unstake`, `cancel_unstake` y `claim_stake` siguen funcionando. [Staking de TRX](https://tronrental.com/es/staking)
+</Update>
+
 <Update label="2026-12-16" description="Claves API creadas por miembros del equipo" tags={["API"]}>
 Cambio incompatible: una clave API que un miembro del equipo crea en una cuenta de equipo solo llega a las rutas del catálogo de herramientas del agente, con los permisos del rol del miembro, igual que una app conectada. Cualquier otra ruta responde `403 AGENT_ROUTE_CLOSED`; para esa ruta, usa una clave API creada por el titular de la cuenta. [Permisos](/es/agents/reference/permissions)
 </Update>
@@ -220,6 +224,8 @@ Retira tu saldo en USDT: recibes exactamente el importe en USDT que indicas, y e
 
 <Update label="2026-08-02" description="Staking desde tu saldo" tags={["Staking"]}>
 Haz staking de TRX directamente desde tu saldo de TronRental, desde 1 TRX y sin billetera: elige la capitalización automática o recompensas simples que reclamas a tu saldo. [Staking de TRX](https://tronrental.com/es/staking)
+
+Desde 2026-12-17: el panel ya no abre nuevos stakes desde el saldo; los stakes hechos antes siguen generando recompensas y aún se pueden reclamar y retirar.
 </Update>
 
 <Update label="2026-03-14" description="Webhooks" tags={["API"]}>
