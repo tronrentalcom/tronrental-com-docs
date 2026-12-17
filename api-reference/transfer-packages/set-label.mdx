@@ -8,6 +8,10 @@ description: "Give an address of your packages your own name"
 
 Gives an address of your packages your own name — for example, *Main wallet* — so the list shows whose address it is. The name belongs to the address, not to a package: every package on the address returns it in `label`, including packages you buy later. An address has one name; a new one replaces the old.
 
+<Note>
+  An API key created by a team member cannot call this endpoint: the request is refused with `403 AGENT_ROUTE_CLOSED`. Use the dashboard or an API key of the account owner.
+</Note>
+
 ### Request body
 
 <ParamField body="address" type="string" required>

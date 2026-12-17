@@ -8,6 +8,10 @@ description: "Reanudar tus paquetes de transferencias pausados en una dirección
 
 Reanuda **todos los paquetes pausados de tu cuenta en la dirección**. Las transferencias desde la dirección vuelven a recibir energía y a contarse, y la Garantía de BW vuelve para los paquetes que la tienen.
 
+<Note>
+  Una clave API creada por un miembro del equipo no puede llamar a este endpoint: la solicitud se rechaza con `403 AGENT_ROUTE_CLOSED`. Usa el panel o una clave API del propietario de la cuenta.
+</Note>
+
 ### Qué cobra una reanudación
 
 Una dirección paga una transferencia por cada 24 horas que sus paquetes están activos, tomada del paquete más antiguo que aún tenga transferencias (ver [Visión general de Paquetes de Transferencias](/es/api-reference/transfer-packages/overview)). Las 24 horas ya pagadas siguen corriendo mientras los paquetes están en pausa: la pausa no detiene ese reloj.

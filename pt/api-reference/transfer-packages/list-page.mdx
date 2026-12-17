@@ -8,6 +8,10 @@ description: "Uma página dos seus pacotes de transferência — a lista princip
 
 Retorna uma página dos seus pacotes de transferência: a lista principal, ou o arquivo com `archived=true`. Primeiro vêm os pacotes não encerrados — ativos, pausados, aguardando pagamento ou ativação —, depois os mais recentes. É a lista que o painel mostra; [Listar Pacotes](/pt/api-reference/transfer-packages/list) continua retornando todos os pacotes de uma vez.
 
+<Note>
+  Uma chave de API criada por um membro da equipe não pode chamar este endpoint: a solicitação é recusada com `403 AGENT_ROUTE_CLOSED`. Use o painel ou uma chave de API do dono da conta.
+</Note>
+
 ### Parâmetros de consulta
 
 <ParamField query="archived" type="boolean" default="false">

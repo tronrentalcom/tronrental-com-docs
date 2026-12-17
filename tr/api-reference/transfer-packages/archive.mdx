@@ -10,6 +10,10 @@ Hesabınızın adresteki **kapanmış** paketlerini arşive taşır: panel onlar
 
 Başka hiçbir şey değişmez: paketler, geçmişleri ve ücretleri olduğu gibi kalır ve [Paketleri Listele](/tr/api-reference/transfer-packages/list) onları `archived_at` ile döndürmeye devam eder. Adrese sonradan aldığınız paket ana listededir. Cüzdanı [Cüzdanı Geri Getir](/tr/api-reference/transfer-packages/restore) ile geri getirin.
 
+<Note>
+  Bir ekip üyesinin oluşturduğu API anahtarı bu uç noktayı çağıramaz: istek `403 AGENT_ROUTE_CLOSED` ile reddedilir. Paneli veya hesap sahibinin API anahtarını kullanın.
+</Note>
+
 ### İstek gövdesi
 
 <ParamField body="address" type="string" required>

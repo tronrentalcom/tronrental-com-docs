@@ -8,6 +8,10 @@ description: "Bir adresin arşivlenmiş paketlerini ana listeye geri getirin"
 
 Hesabınızın adresteki arşivlenmiş paketlerini ana listeye geri getirir. Paketlerin kendisi değişmez.
 
+<Note>
+  Bir ekip üyesinin oluşturduğu API anahtarı bu uç noktayı çağıramaz: istek `403 AGENT_ROUTE_CLOSED` ile reddedilir. Paneli veya hesap sahibinin API anahtarını kullanın.
+</Note>
+
 ### İstek gövdesi
 
 <ParamField body="address" type="string" required>

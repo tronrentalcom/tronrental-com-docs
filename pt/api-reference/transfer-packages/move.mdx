@@ -20,6 +20,10 @@ Se pacotes da sua conta já funcionam no novo endereço, as transferências movi
   **A chamada responde em cerca de 15 segundos ou mais** — defina o tempo limite do seu cliente em 60 segundos. A entrega ao endereço antigo é interrompida primeiro, e as transferências já enviadas dele são contadas. Uma transferência do endereço antigo depois da resposta não recebe energia. Espere a resposta antes de trocar a carteira.
 </Warning>
 
+<Note>
+  Uma chave de API criada por um membro da equipe não pode chamar este endpoint: a solicitação é recusada com `403 AGENT_ROUTE_CLOSED`. Use o painel ou uma chave de API do dono da conta.
+</Note>
+
 ### Corpo da requisição
 
 <ParamField body="address" type="string" required>

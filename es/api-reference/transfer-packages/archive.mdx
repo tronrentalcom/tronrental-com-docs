@@ -10,6 +10,10 @@ Mueve al archivo los paquetes **cerrados** de tu cuenta en la dirección: el pan
 
 Nada más cambia: los paquetes, su historial y sus cargos siguen igual, y [Listar paquetes](/es/api-reference/transfer-packages/list) los sigue devolviendo, con `archived_at`. Un paquete que compres después en la dirección está en la lista principal. Recupera la billetera con [Restaurar billetera](/es/api-reference/transfer-packages/restore).
 
+<Note>
+  Una clave API creada por un miembro del equipo no puede llamar a este endpoint: la solicitud se rechaza con `403 AGENT_ROUTE_CLOSED`. Usa el panel o una clave API del propietario de la cuenta.
+</Note>
+
 ### Cuerpo de la solicitud
 
 <ParamField body="address" type="string" required>

@@ -8,6 +8,10 @@ description: "Retomar seus pacotes de transferência pausados em um endereço"
 
 Retoma **todos os pacotes pausados da sua conta no endereço**. As transferências do endereço voltam a receber energia e a ser contadas, e o BW Guarantee volta para os pacotes que o têm.
 
+<Note>
+  Uma chave de API criada por um membro da equipe não pode chamar este endpoint: a solicitação é recusada com `403 AGENT_ROUTE_CLOSED`. Use o painel ou uma chave de API do dono da conta.
+</Note>
+
 ### O que a retomada cobra
 
 Um endereço paga uma transferência a cada 24 horas em que seus pacotes estão ativos, descontada do pacote mais antigo que ainda tenha transferências (veja [Visão Geral dos Pacotes de Transferência](/pt/api-reference/transfer-packages/overview)). As 24 horas já pagas continuam correndo enquanto os pacotes estão pausados — a pausa não para esse relógio.

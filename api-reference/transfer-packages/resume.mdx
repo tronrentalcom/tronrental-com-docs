@@ -8,6 +8,10 @@ description: "Resume your paused transfer packages on an address"
 
 Resumes **every paused package of your account on the address**. Transfers from the address get energy and are counted again, and BW Guarantee comes back for the packages that have it.
 
+<Note>
+  An API key created by a team member cannot call this endpoint: the request is refused with `403 AGENT_ROUTE_CLOSED`. Use the dashboard or an API key of the account owner.
+</Note>
+
 ### What a resume charges
 
 An address pays one transfer for every 24 hours its packages are active, taken from the oldest package that still has transfers left (see [Transfer Packages Overview](/api-reference/transfer-packages/overview)). The 24 hours already paid for keep running while the packages are paused — a pause does not stop that clock.

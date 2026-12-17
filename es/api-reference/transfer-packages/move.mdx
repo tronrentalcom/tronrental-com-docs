@@ -20,6 +20,10 @@ Si los paquetes de tu cuenta ya funcionan en la nueva dirección, las transferen
   **La llamada responde en unos 15 segundos o más**: configura el tiempo de espera de tu cliente en 60 segundos. Primero se detiene la entrega a la dirección anterior y se cuentan las transferencias ya enviadas desde ella. Una transferencia desde la dirección anterior después de la respuesta no recibe energía. Espera la respuesta antes de cambiar de billetera.
 </Warning>
 
+<Note>
+  Una clave API creada por un miembro del equipo no puede llamar a este endpoint: la solicitud se rechaza con `403 AGENT_ROUTE_CLOSED`. Usa el panel o una clave API del propietario de la cuenta.
+</Note>
+
 ### Cuerpo de la solicitud
 
 <ParamField body="address" type="string" required>

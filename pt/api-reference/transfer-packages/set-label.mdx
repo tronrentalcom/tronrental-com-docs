@@ -8,6 +8,10 @@ description: "Dar seu próprio nome a um endereço dos seus pacotes"
 
 Dá a um endereço dos seus pacotes o seu próprio nome — por exemplo, *Carteira principal* — para que a lista mostre de quem é o endereço. O nome pertence ao endereço, não a um pacote: todos os pacotes do endereço o retornam em `label`, inclusive os comprados depois. Um endereço tem um só nome; um novo substitui o anterior.
 
+<Note>
+  Uma chave de API criada por um membro da equipe não pode chamar este endpoint: a solicitação é recusada com `403 AGENT_ROUTE_CLOSED`. Use o painel ou uma chave de API do dono da conta.
+</Note>
+
 ### Corpo da requisição
 
 <ParamField body="address" type="string" required>

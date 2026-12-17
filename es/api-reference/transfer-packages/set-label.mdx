@@ -8,6 +8,10 @@ description: "Dar tu propio nombre a una dirección de tus paquetes"
 
 Da a una dirección de tus paquetes tu propio nombre —por ejemplo, *Billetera principal*— para que la lista muestre de quién es la dirección. El nombre pertenece a la dirección, no a un paquete: todos los paquetes de la dirección lo devuelven en `label`, también los que compres después. Una dirección tiene un solo nombre; uno nuevo sustituye al anterior.
 
+<Note>
+  Una clave API creada por un miembro del equipo no puede llamar a este endpoint: la solicitud se rechaza con `403 AGENT_ROUTE_CLOSED`. Usa el panel o una clave API del propietario de la cuenta.
+</Note>
+
 ### Cuerpo de la solicitud
 
 <ParamField body="address" type="string" required>

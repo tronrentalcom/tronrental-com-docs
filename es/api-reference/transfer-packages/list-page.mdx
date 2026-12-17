@@ -8,6 +8,10 @@ description: "Una página de tus paquetes de transferencias: la lista principal 
 
 Devuelve una página de tus paquetes de transferencias: la lista principal, o el archivo con `archived=true`. Primero van los paquetes no cerrados —activos, en pausa, pendientes de pago o de activación— y después los más recientes. Es la lista que muestra el panel; [Listar paquetes](/es/api-reference/transfer-packages/list) sigue devolviendo todos los paquetes a la vez.
 
+<Note>
+  Una clave API creada por un miembro del equipo no puede llamar a este endpoint: la solicitud se rechaza con `403 AGENT_ROUTE_CLOSED`. Usa el panel o una clave API del propietario de la cuenta.
+</Note>
+
 ### Parámetros de consulta
 
 <ParamField query="archived" type="boolean" default="false">
