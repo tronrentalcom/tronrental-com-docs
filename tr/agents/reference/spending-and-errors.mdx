@@ -31,7 +31,6 @@ Bir şey oluşturan araçlar `idempotency_key` alır — rotalarının [`Idempot
 | `activate_resale` | `POST /sublease/activate` |
 | `generate_resale_address` | `POST /sublease/generate` |
 | `create_broadcast_slug` | `POST /broadcast/slugs` |
-| `stake` | `POST /account/stake` |
 | `withdraw` (yalnızca API anahtarı) | `POST /account/withdrawal` |
 
 Aynı anahtar farklı bir istekle kullanılırsa `IDEMPOTENCY_KEY_REUSED` ile reddedilir; ilk isteği hâlâ işlenen bir anahtar `IDEMPOTENT_REQUEST_IN_PROGRESS` döndürür — bekleyin ve aynı anahtarla tekrar deneyin.
@@ -40,7 +39,7 @@ Aynı anahtar farklı bir istekle kullanılırsa `IDEMPOTENCY_KEY_REUSED` ile re
 
 Her bağlantı herhangi bir 24 saatte belirli bir tutar harcayabilir — kullanıcı onay ekranında veya **Bağlı uygulamalar** bölümünde başka bir tutar seçmediyse **100 TRX**. Limiti yalnızca hesap sahibi kaldırabilir.
 
-- Harcama yapan bir çağrıdan önce sunucu, çağrının tutabileceği en yüksek tutarı ayırır: satın almalarda `max_price_trx` artı yeni bir adresin aktivasyonu; Smart Mode, paketler, aktivasyonlar ve Node API planlarında fiyat; stake işleminde tutar.
+- Harcama yapan bir çağrıdan önce sunucu, çağrının tutabileceği en yüksek tutarı ayırır: satın almalarda `max_price_trx` artı yeni bir adresin aktivasyonu; Smart Mode, paketler, aktivasyonlar ve Node API planlarında fiyat.
 - Çağrıdan sonra ayrılan tutar gerçek tutara dönüşür veya ücret alınmadıysa serbest bırakılır. Sonuç bilinmiyorsa (zaman aşımı), ayrılan tutar 24 saat kalır — limit şüphede reddetmeyi tercih eder.
 - Kendi kendine çalışan harcamalar (`recurring`) limitin dışındadır.
 - Paneldeki **Bağlı uygulamalar** her uygulamanın son 24 saatte ne harcadığını gösterir.

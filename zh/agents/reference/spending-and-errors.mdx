@@ -31,7 +31,6 @@ description: "max_price_trx、幂等键、每日消费上限以及已连接的�
 | `activate_resale` | `POST /sublease/activate` |
 | `generate_resale_address` | `POST /sublease/generate` |
 | `create_broadcast_slug` | `POST /broadcast/slugs` |
-| `stake` | `POST /account/stake` |
 | `withdraw`（仅 API 密钥） | `POST /account/withdrawal` |
 
 同一个密钥用于不同的请求会以 `IDEMPOTENCY_KEY_REUSED` 被拒绝；如果该密钥的第一个请求仍在执行，会返回 `IDEMPOTENT_REQUEST_IN_PROGRESS`——请稍候，并用同一个密钥重试。
@@ -40,7 +39,7 @@ description: "max_price_trx、幂等键、每日消费上限以及已连接的�
 
 每个连接在任意 24 小时内可以花费一个设定的金额——**100 TRX**，除非用户在授权页面或 **已连接的应用** 中选择了其他金额。只有账户所有者可以取消上限。
 
-- 在会产生支出的调用之前，服务器会预留它最多可能花费的金额：购买时为 `max_price_trx` 加上新地址的激活费用；Smart Mode、套餐、激活和 Node API 套餐为其价格；质押为质押金额。
+- 在会产生支出的调用之前，服务器会预留它最多可能花费的金额：购买时为 `max_price_trx` 加上新地址的激活费用；Smart Mode、套餐、激活和 Node API 套餐为其价格。
 - 调用结束后，预留变为实际金额；如果没有扣款则释放。如果结果未知（超时），预留保留 24 小时——上限宁可拒绝也不冒险。
 - 自动执行的支出（`recurring`）不计入上限。
 - 控制台中的 **已连接的应用** 显示每个应用最近 24 小时的支出。

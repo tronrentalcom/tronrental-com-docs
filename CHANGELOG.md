@@ -2,6 +2,12 @@
 
 What's new in TronRental. The same log, with tag filters and an RSS feed, is published at https://docs.tronrental.com/changelog.
 
+## 2026-12-17 · Staking from your balance closed to new stakes
+
+Tags: Staking, API
+
+TronRental no longer accepts new stakes from your balance. Stakes made earlier keep earning rewards, and you can claim and unstake them in the dashboard as before. To stake TRX now, use non-custodial staking, where the TRX stays in your own wallet. Breaking change: the `stake` agent tool is removed, and a connected app gets `403 AGENT_ROUTE_CLOSED` on that route; `unstake`, `cancel_unstake` and `claim_stake` still work. [Staking](https://tronrental.com/en/staking)
+
 ## 2026-12-16 · API keys created by team members
 
 Tags: API
@@ -323,6 +329,8 @@ Withdraw your balance in USDT: you receive exactly the USDT amount you enter, an
 Tags: Staking
 
 Stake TRX straight from your TronRental balance, from 1 TRX and without a wallet: choose automatic compounding or simple rewards that you claim to your balance. [Staking](https://tronrental.com/en/staking)
+
+Since 2026-12-17: new stakes from the balance are no longer accepted; stakes made earlier keep earning rewards and can still be claimed and unstaked.
 
 ## 2026-03-14 · Webhooks
 
