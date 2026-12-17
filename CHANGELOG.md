@@ -8,6 +8,12 @@ Tags: Staking, API
 
 TronRental no longer accepts new stakes from your balance. Stakes made earlier keep earning rewards, and you can claim and unstake them in the dashboard as before. To stake TRX now, use non-custodial staking, where the TRX stays in your own wallet. Breaking change: the `stake` agent tool is removed, and a connected app gets `403 AGENT_ROUTE_CLOSED` on that route; `unstake`, `cancel_unstake` and `claim_stake` still work. [Staking](https://tronrental.com/en/staking)
 
+## 2026-12-17 · Your own prices in GET /prices
+
+Tags: Energy, Bandwidth, API
+
+Send your API key to `GET /prices` and the response holds your account's own prices instead of the public ones. `bandwidth_trx` is then exactly what buying 350 bandwidth charges you, fixed fee included. [Get Prices](https://docs.tronrental.com/api-reference/energy/get-prices)
+
 ## 2026-12-16 · API keys created by team members
 
 Tags: API

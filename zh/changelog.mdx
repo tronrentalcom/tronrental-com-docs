@@ -10,6 +10,10 @@ TronRental 网站、控制台和 API 的新功能与变更。可按标签筛选�
 TronRental 不再接受从余额发起的新质押。此前开设的质押继续获得奖励，您仍可像以前一样在控制台中领取和解除质押。如需现在质押 TRX，请使用非托管质押：TRX 留在您自己的钱包中。破坏性变更：智能体工具 `stake` 已移除，已连接的应用调用该路由会收到 `403 AGENT_ROUTE_CLOSED`；`unstake`、`cancel_unstake` 和 `claim_stake` 仍可使用。 [质押](https://tronrental.com/zh/staking)
 </Update>
 
+<Update label="2026-12-17" description="GET /prices 返回您自己的价格" tags={["Energy", "Bandwidth", "API"]}>
+在 `GET /prices` 请求中带上 API 密钥，响应中就是您账户自己的价格，而不是公开价格。此时 `bandwidth_trx` 恰好等于购买 350 带宽时向您扣除的金额，已包含固定手续费。 [获取价格](/zh/api-reference/energy/get-prices)
+</Update>
+
 <Update label="2026-12-16" description="团队成员创建的 API 密钥" tags={["API"]}>
 破坏性变更：团队成员在团队账户上创建的 API 密钥只能访问智能体工具目录中的路由，且只具有该成员角色的权限，与已连接的应用相同。其他任何路由都返回 `403 AGENT_ROUTE_CLOSED`；访问这类路由请使用账户所有者创建的 API 密钥。 [权限](/zh/agents/reference/permissions)
 </Update>
