@@ -7,7 +7,7 @@ rss: true
 TronRental 网站、控制台和 API 的新功能与变更。可按标签筛选，或订阅 RSS 源。
 
 <Update label="2026-12-17" description="余额质押不再接受新质押" tags={["Staking", "API"]}>
-控制台不再从 TronRental 余额开设新的质押。此前开设的质押继续获得奖励，您仍可像以前一样在控制台中领取和解除质押。如需现在质押 TRX，请使用非托管质押：TRX 留在您自己的钱包中。破坏性变更：智能体工具 `stake` 已移除，已连接的应用调用该路由会收到 `403 AGENT_ROUTE_CLOSED`；`unstake`、`cancel_unstake` 和 `claim_stake` 仍可使用。 [质押](https://tronrental.com/zh/staking)
+TronRental 不再接受从余额发起的新质押。此前开设的质押继续获得奖励，您仍可像以前一样在控制台中领取和解除质押。如需现在质押 TRX，请使用非托管质押：TRX 留在您自己的钱包中。破坏性变更：智能体工具 `stake` 已移除，已连接的应用调用该路由会收到 `403 AGENT_ROUTE_CLOSED`；`unstake`、`cancel_unstake` 和 `claim_stake` 仍可使用。 [质押](https://tronrental.com/zh/staking)
 </Update>
 
 <Update label="2026-12-16" description="团队成员创建的 API 密钥" tags={["API"]}>
@@ -225,7 +225,7 @@ Energy Broadcaster 现在不再只服务于 USDT：其他 TRC-20 代币的转账
 <Update label="2026-08-02" description="用余额质押" tags={["Staking"]}>
 直接用 TronRental 余额质押 TRX，1 TRX 起，无需钱包：可选择自动复投，或选择由您领取到余额的普通奖励。[质押](https://tronrental.com/zh/staking)
 
-自 2026-12-17 起：控制台不再从余额开设新的质押；此前开设的质押继续获得奖励，仍可领取和解除质押。
+自 2026-12-17 起：不再接受从余额发起的新质押；此前开设的质押继续获得奖励，仍可领取和解除质押。
 </Update>
 
 <Update label="2026-03-14" description="Webhook" tags={["API"]}>
