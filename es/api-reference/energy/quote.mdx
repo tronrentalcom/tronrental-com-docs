@@ -21,7 +21,7 @@ Devuelve el importe exacto que se cobrará por un volumen de energía dado — a
 </ParamField>
 
 <ParamField query="duration" type="string" default="1h">
-  Periodo de alquiler. La energía solo admite `1h`.
+  Periodo de alquiler: `1h` o un número entero de minutos de `5m` a `59m`, los mismos valores que en [Comprar energía](/es/api-reference/energy/buy-energy).
 </ParamField>
 
 ### Cabeceras
@@ -37,11 +37,11 @@ Devuelve el importe exacto que se cobrará por un volumen de energía dado — a
 </ResponseField>
 
 <ResponseField name="duration" type="string">
-  Periodo de alquiler (`1h`)
+  Periodo de alquiler para el que se calculó la cotización
 </ResponseField>
 
 <ResponseField name="price_sun" type="string">
-  Tarifa en SUN por 1 unidad de energía. Úsela para calcular otros volúmenes usted mismo: `alquiler = volumen × price_sun / 1 000 000`
+  Tarifa en SUN por 1 unidad de energía. Úsela para calcular otros volúmenes usted mismo: `alquiler = volumen × price_sun / 1 000 000`. En los plazos en minutos se redondea a 0.01 para mostrarla: tome `total_trx` para su volumen.
 </ResponseField>
 
 <ResponseField name="rental_trx" type="string">
@@ -62,6 +62,10 @@ Devuelve el importe exacto que se cobrará por un volumen de energía dado — a
 
 <ResponseField name="personal_price" type="boolean">
   `true` cuando se aplicó su tarifa negociada, `false` cuando la cotización va al precio público de mercado. Compruébelo: una cabecera `X-API-Key` olvidada parece una respuesta normal, y estaría cotizando a sus clientes el precio público mientras se le cobra el suyo.
+</ResponseField>
+
+<ResponseField name="short_discount_pct" type="string">
+  Descuento de este periodo, en porcentaje, ya incluido en `rental_trx`. `"0.00"` para `1h` y para los plazos en minutos mientras no haya un descuento vigente.
 </ResponseField>
 
 <ResponseField name="activation_cost_trx" type="string | null">
@@ -111,6 +115,7 @@ console.log(quote.total_trx);
   "total_trx": "2.949690",
   "total_usd": "1.02",
   "personal_price": true,
+  "short_discount_pct": "0.00",
   "activation_cost_trx": null
 }
 ```
@@ -153,7 +158,7 @@ curl "https://api.tronrental.com/v1/energy/quote/me?volume=131000&duration=1h&ta
 | Código | Significado |
 |------|---------|
 | `400 INVALID_VOLUME` | Volumen fuera de 1–5 000 000 |
-| `400 INVALID_DURATION` | Duración distinta de `1h` |
+| `400 INVALID_DURATION` | Duración distinta de `1h` y de `5m` … `59m` |
 | `400 INVALID_ADDRESS` | Solo `/quote/me`: `target_address` no es una dirección TRON válida |
 | `401 INVALID_TOKEN` | Solo `/quote/me`: clave API ausente, desconocida o deshabilitada |
 | `403 FORBIDDEN` | Solo `/quote/me`: su clave no tiene acceso activo a la cuenta indicada en `X-Account-Id` |

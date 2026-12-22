@@ -19,7 +19,14 @@ Delega energia a la direccion TRON especificada. El costo se deduce del saldo de
 </ParamField>
 
 <ParamField body="duration" type="string" required>
-  Duración del alquiler: `"1h"` (solo 1 hora)
+  Duración del alquiler, uno de estos valores:
+
+  - `"1h"` — 1 hora
+  - `"5m"` … `"59m"` — cualquier número entero de minutos de 5 a 59. El alquiler cuesta su tarifa por hora menos un descuento, si hay uno vigente: es máximo en 5 minutos y baja a cero en 59. La comisión fija es la misma para cualquier duración.
+
+  Escriba los minutos como un número sin cero a la izquierda, seguido de una `m` minúscula: `"5m"`, `"30m"`. `"05m"`, `"5M"`,
+  `"60m"` o `"1d"` se rechazan con `400 INVALID_DURATION`. [Calcular precio](/es/api-reference/energy/quote) devuelve
+  el importe exacto para la duración elegida.
 </ParamField>
 
 <ParamField body="max_price_trx" type="string">

@@ -21,7 +21,7 @@ Belirtilen enerji miktarı için tam olarak tahsil edilecek tutarı döner — k
 </ParamField>
 
 <ParamField query="duration" type="string" default="1h">
-  Kiralama süresi. Enerji yalnızca `1h` destekler.
+  Kiralama süresi: `1h` veya `5m` ile `59m` arasında tam dakika sayısı — [Enerji satın al](/tr/api-reference/energy/buy-energy) ile aynı değerler.
 </ParamField>
 
 ### Başlıklar
@@ -37,11 +37,11 @@ Belirtilen enerji miktarı için tam olarak tahsil edilecek tutarı döner — k
 </ResponseField>
 
 <ResponseField name="duration" type="string">
-  Kiralama süresi (`1h`)
+  Fiyatın hesaplandığı kiralama süresi
 </ResponseField>
 
 <ResponseField name="price_sun" type="string">
-  1 enerji birimi başına SUN cinsinden tarife. Diğer miktarları kendiniz hesaplamak için kullanın: `kiralama = miktar × price_sun / 1.000.000`
+  1 enerji birimi başına SUN cinsinden tarife. Diğer miktarları kendiniz hesaplamak için kullanın: `kiralama = miktar × price_sun / 1.000.000`. Dakikalık sürelerde tarife gösterim için 0.01'e yuvarlanır: kendi miktarınız için `total_trx` değerini kullanın.
 </ResponseField>
 
 <ResponseField name="rental_trx" type="string">
@@ -62,6 +62,10 @@ Belirtilen enerji miktarı için tam olarak tahsil edilecek tutarı döner — k
 
 <ResponseField name="personal_price" type="boolean">
   Anlaşmalı tarifeniz uygulandıysa `true`, fiyat genel piyasa fiyatıysa `false`. Bu alanı kontrol edin: unutulmuş bir `X-API-Key` başlığı normal bir yanıt gibi görünür ve müşterilerinize genel fiyatı verirken sizden kendi fiyatınız tahsil edilir.
+</ResponseField>
+
+<ResponseField name="short_discount_pct" type="string">
+  Bu sürenin `rental_trx` içine zaten yansıtılmış indirimi, yüzde olarak. `1h` için ve geçerli bir indirim yokken dakikalık süreler için `"0.00"`.
 </ResponseField>
 
 <ResponseField name="activation_cost_trx" type="string | null">
@@ -111,6 +115,7 @@ console.log(quote.total_trx);
   "total_trx": "2.949690",
   "total_usd": "1.02",
   "personal_price": true,
+  "short_discount_pct": "0.00",
   "activation_cost_trx": null
 }
 ```
@@ -153,7 +158,7 @@ curl "https://api.tronrental.com/v1/energy/quote/me?volume=131000&duration=1h&ta
 | Kod | Anlamı |
 |------|---------|
 | `400 INVALID_VOLUME` | Miktar 1–5.000.000 aralığının dışında |
-| `400 INVALID_DURATION` | `1h` dışında bir süre |
+| `400 INVALID_DURATION` | `1h` veya `5m` … `59m` dışında bir süre |
 | `400 INVALID_ADDRESS` | Yalnızca `/quote/me`: `target_address` geçerli bir TRON adresi değil |
 | `401 INVALID_TOKEN` | Yalnızca `/quote/me`: API anahtarı eksik, bilinmiyor veya devre dışı |
 | `403 FORBIDDEN` | Yalnızca `/quote/me`: anahtarınızın `X-Account-Id` içindeki hesaba etkin erişimi yok |

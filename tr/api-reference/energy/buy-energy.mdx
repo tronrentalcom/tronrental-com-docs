@@ -19,7 +19,14 @@ Belirtilen TRON adresine enerji devredilir. Maliyet hesap bakiyenizden dusulur.
 </ParamField>
 
 <ParamField body="duration" type="string" required>
-  Kiralama süresi: `"1h"` (yalnızca 1 saat)
+  Kiralama süresi, şunlardan biri:
+
+  - `"1h"` — 1 saat
+  - `"5m"` … `"59m"` — 5 ile 59 arasında herhangi bir tam dakika sayısı. Kiralama, saatlik tarifenizden varsa geçerli indirim düşülerek hesaplanır: indirim 5 dakikada en yüksektir, 59 dakikada sıfıra iner. Sabit ücret her sürede aynıdır.
+
+  Dakikaları başında sıfır olmayan bir sayı ve ardından küçük harf `m` olarak yazın: `"5m"`, `"30m"`. `"05m"`, `"5M"`,
+  `"60m"` veya `"1d"` `400 INVALID_DURATION` ile reddedilir. Seçtiğiniz sürenin kesin tutarını
+  [Fiyat hesapla](/tr/api-reference/energy/quote) döndürür.
 </ParamField>
 
 <ParamField body="max_price_trx" type="string">
