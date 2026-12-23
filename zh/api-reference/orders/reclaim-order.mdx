@@ -1,17 +1,21 @@
 ---
 title: 提前回收订单
 api: POST /v1/orders/{order_id}/reclaim
-description: "在租期结束前收回订单的带宽"
+description: "在租期结束前收回订单的能量或带宽"
 ---
 
 ## 提前回收订单
 
-立即取消您订单的带宽委托——例如地址已经完成了租用资源所需的转账——无需等待租期结束。**未使用的时间不予退款。** 仅带宽订单可以提前回收。
+立即取消您订单的能量或带宽委托——例如地址已经完成了租用资源所需的转账——无需等待租期结束。**未使用的时间不予退款。**
+
+<Note>
+  **能量订单。** 回收会从该地址仍可用的能量中收回此订单对应的份额，其中也包括较新订单带来的能量。如需替换订单，请先回收旧订单，再购买新订单。部分能量订单不能提前回收：其能量在租期结束时自动收回，请求会返回 `409 ORDER_NOT_RECLAIMABLE`。
+</Note>
 
 ### 路径参数
 
 <ParamField path="order_id" type="number" required>
-  订单 ID —— Buy Bandwidth 返回的 `id`。
+  订单 ID —— Buy Energy 或 Buy Bandwidth 返回的 `id`。
 </ParamField>
 
 ### 响应
@@ -20,21 +24,23 @@ description: "在租期结束前收回订单的带宽"
 
 | 状态 | 含义 |
 |--------|-------------|
-| `reclaimed` | 带宽已在请求等待期间取消委托（请求最多等待约 10 秒）；`undelegate_txid` 为链上交易 |
+| `reclaimed` | 资源已在请求等待期间取消委托（请求最多等待约 10 秒）；`undelegate_txid` 为链上交易 |
 | `filled` | 取消委托未在请求期间完成，将由下一个回收周期完成，通常在 30 秒内。结果通过 `order.updated` webhook 通知，或轮询 Get Order |
 | `reclaiming` | 该订单的回收正在进行中 |
 | `reclaim_failed` | 多次重试后，我们这边未能完成取消委托。您无需做任何事 |
 
-对已处于 `reclaiming`、`reclaimed` 或 `reclaim_failed` 状态的订单再次调用，会原样返回订单，因此重试是安全的。API 密钥需要 `buy_bandwidth` 权限。
+对已处于 `reclaiming`、`reclaimed` 或 `reclaim_failed` 状态的订单再次调用，会原样返回订单，因此重试是安全的。
+
+API 密钥需要与订单类型对应的权限：能量订单为 `buy_energy`，带宽订单为 `buy_bandwidth`。已连接的应用（OAuth）对两类订单都需要 `buy_bandwidth`，能量订单还需要 `buy_energy`。
 
 ### 错误
 
 | 代码 | 状态 | 情况 |
 |------|--------|------|
 | `ORDER_NOT_FOUND` | `404` | 您的账户下没有该订单 |
-| `ORDER_NOT_RECLAIMABLE` | `409` | 订单尚未交付（`filled`）或已失败；或该订单的带宽在租期结束时自动收回，不能提前回收 |
-| `BAD_REQUEST` | `400` | 不是带宽订单 |
-| `FORBIDDEN` | `403` | API 密钥缺少 `buy_bandwidth` 权限 |
+| `ORDER_NOT_RECLAIMABLE` | `409` | 订单尚未交付（`filled`）或已失败；或该订单的能量或带宽在租期结束时自动收回，不能提前回收 |
+| `BAD_REQUEST` | `400` | 既不是能量订单，也不是带宽订单 |
+| `FORBIDDEN` | `403` | API 密钥缺少该订单类型所需的权限 |
 
 ### 示例
 

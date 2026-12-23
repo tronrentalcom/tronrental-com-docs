@@ -1,17 +1,21 @@
 ---
 title: Reclaim Order
 api: POST /v1/orders/{order_id}/reclaim
-description: "Take back an order's bandwidth before its term ends"
+description: "Take back an order's energy or bandwidth before its term ends"
 ---
 
 ## Reclaim Order
 
-Undelegates the bandwidth of your order right away — for example, once the address has made the transfer it was rented for — instead of waiting for the end of the term. **The unused time is not refunded.** Only bandwidth orders can be reclaimed early.
+Undelegates the energy or bandwidth of your order right away — for example, once the address has made the transfer it was rented for — instead of waiting for the end of the term. **The unused time is not refunded.**
+
+<Note>
+  **Energy orders.** A reclaim takes this order's share of the energy still free on the address, including energy that a newer order brought. To replace an order, reclaim the old one first, then buy the new one. Some energy orders cannot be reclaimed early: their energy is released automatically when the term ends, and the request answers `409 ORDER_NOT_RECLAIMABLE`.
+</Note>
 
 ### Path parameters
 
 <ParamField path="order_id" type="number" required>
-  Order ID — the `id` returned by Buy Bandwidth.
+  Order ID — the `id` returned by Buy Energy or Buy Bandwidth.
 </ParamField>
 
 ### Response
@@ -20,21 +24,23 @@ Returns the order object, the same as Get Order. `status` tells what happened:
 
 | Status | Meaning |
 |--------|-------------|
-| `reclaimed` | The bandwidth was undelegated while this request waited (it waits up to about 10 seconds); `undelegate_txid` is the on-chain transaction |
+| `reclaimed` | The resource was undelegated while this request waited (it waits up to about 10 seconds); `undelegate_txid` is the on-chain transaction |
 | `filled` | The undelegation did not finish within the request; the next reclaim cycle completes it, usually within 30 seconds. The result arrives in the `order.updated` webhook, or poll Get Order |
 | `reclaiming` | A reclaim of this order is already running |
 | `reclaim_failed` | The undelegation did not go through on our side after retries. Nothing for you to do |
 
-A repeated call for an order that is already `reclaiming`, `reclaimed` or `reclaim_failed` returns the order unchanged, so retries are safe. The API key needs the `buy_bandwidth` scope.
+A repeated call for an order that is already `reclaiming`, `reclaimed` or `reclaim_failed` returns the order unchanged, so retries are safe.
+
+The API key needs the scope of the order's type: `buy_energy` for energy, `buy_bandwidth` for bandwidth. A connected app (OAuth) needs `buy_bandwidth` for both types, and `buy_energy` as well for an energy order.
 
 ### Errors
 
 | Code | Status | When |
 |------|--------|------|
 | `ORDER_NOT_FOUND` | `404` | No such order on your account |
-| `ORDER_NOT_RECLAIMABLE` | `409` | The order is not delivered (`filled`) yet, or it failed; or its bandwidth is released automatically when the term ends and cannot be reclaimed early |
-| `BAD_REQUEST` | `400` | Not a bandwidth order |
-| `FORBIDDEN` | `403` | The API key lacks the `buy_bandwidth` scope |
+| `ORDER_NOT_RECLAIMABLE` | `409` | The order is not delivered (`filled`) yet, or it failed; or its energy or bandwidth is released automatically when the term ends and cannot be reclaimed early |
+| `BAD_REQUEST` | `400` | Neither an energy nor a bandwidth order |
+| `FORBIDDEN` | `403` | The API key lacks the scope of this order's type |
 
 ### Example
 

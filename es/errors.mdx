@@ -87,7 +87,7 @@ Se devuelven en la forma estándar, en `detail.error.code`:
 | `POOL_EXHAUSTED` | `503` | Los pedidos de energía de menos de 32,000 no están disponibles temporalmente para esta dirección. No se cobró nada — reintenta más tarde o pide 32,000 o más |
 | `INVALID_DURATION` | `400` | La duración no es uno de los valores aceptados |
 | `ORDER_NOT_FOUND` | `404` | El ID de orden no existe |
-| `ORDER_NOT_RECLAIMABLE` | `409` | La orden aún no es una orden de ancho de banda entregada (`filled`) o falló; solo una orden así se puede recuperar. Una orden entregada cuyo ancho de banda se libera automáticamente al terminar el plazo tampoco se puede recuperar antes |
+| `ORDER_NOT_RECLAIMABLE` | `409` | La orden aún no se ha entregado (`filled`) o falló; solo se puede recuperar una orden entregada de energía o de ancho de banda. Una orden entregada cuyo recurso se libera automáticamente al terminar el plazo tampoco se puede recuperar antes |
 | `TOO_MANY_OPEN_COIN_DEPOSITS` | `400` | La cuenta ya tiene 10 depósitos en cripto sin pagar (`POST /api/v1/nowpayments/deposit`). No se creó nada: paga uno de ellos o espera a que caduquen los no pagados (hasta 8 días). Cancelar un depósito no libera su lugar |
 | `RATE_LIMIT_EXCEEDED` | `429` | Demasiadas solicitudes — ver [Límites de tasa](/es/resources/rate-limits) |
 
