@@ -14,6 +14,18 @@ Tags: Energy, API
 
 Take back the energy of an order as soon as the address has made the transfer it was rented for, instead of waiting for the end of the term: `POST /orders/{order_id}/reclaim` now accepts energy orders, not only bandwidth ones. The unused time is not refunded. An order that cannot be reclaimed early is refused with `409 ORDER_NOT_RECLAIMABLE`. [Reclaim Order](https://docs.tronrental.com/api-reference/orders/reclaim-order)
 
+## 2026-12-23 · Node API: Ethereum-style JSON-RPC
+
+Tags: Node API
+
+Node API answers Ethereum-style `eth_*` calls at `/jsonrpc`, with the same key as the other methods. Read balances, contracts, blocks and logs with ethers, viem or web3.py. JSON-RPC only reads: send transactions through `/wallet`. [JSON-RPC](https://docs.tronrental.com/node-api/json-rpc)
+
+## 2026-12-23 · Agent tool new_deposit_address removed
+
+Tags: Payments, API
+
+Breaking change: the agent tool `new_deposit_address` is removed, and API keys and connected apps can no longer issue a new deposit address. Get a new address in the dashboard as the account owner or as a team member with the Settings permission. `get_deposit_address` and `list_deposits` work as before. [Tools](https://docs.tronrental.com/agents/reference/tools)
+
 ## 2026-12-17 · Staking from your balance closed to new stakes
 
 Tags: Staking, API

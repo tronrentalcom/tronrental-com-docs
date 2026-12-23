@@ -14,6 +14,14 @@ TronRental वेबसाइट, आपके डैशबोर्ड और A
 जिस ट्रांसफर के लिए एनर्जी किराए पर ली गई थी, वह एड्रेस से हो जाते ही अवधि खत्म होने का इंतज़ार किए बिना ऑर्डर की एनर्जी वापस लें: `POST /orders/{order_id}/reclaim` अब केवल बैंडविड्थ नहीं, एनर्जी ऑर्डर भी स्वीकार करता है। बचा हुआ समय रिफ़ंड नहीं होता। जिस ऑर्डर को समय से पहले वापस नहीं लिया जा सकता, उस पर `409 ORDER_NOT_RECLAIMABLE` मिलता है। [ऑर्डर वापस लें](/hi/api-reference/orders/reclaim-order)
 </Update>
 
+<Update label="2026-12-23" description="Node API: Ethereum जैसा JSON-RPC" tags={["Node API"]}>
+Node API अब `/jsonrpc` पर Ethereum जैसी `eth_*` कॉल का जवाब देता है, बाकी मेथड वाली ही की के साथ। ethers, viem या web3.py से बैलेंस, कॉन्ट्रैक्ट, ब्लॉक और लॉग पढ़ें। JSON-RPC केवल पढ़ता है: ट्रांज़ैक्शन `/wallet` से भेजें। [JSON-RPC](/hi/node-api/json-rpc)
+</Update>
+
+<Update label="2026-12-23" description="एजेंट टूल new_deposit_address हटाया गया" tags={["Payments", "API"]}>
+ब्रेकिंग बदलाव: एजेंट टूल `new_deposit_address` हटा दिया गया है, और API की व कनेक्टेड ऐप अब नया डिपॉज़िट एड्रेस जारी नहीं कर सकते। नया एड्रेस डैशबोर्ड में लें: अकाउंट के मालिक के रूप में या सेटिंग्स अनुमति वाले टीम सदस्य के रूप में। `get_deposit_address` और `list_deposits` पहले की तरह काम करते हैं। [टूल्स](/hi/agents/reference/tools)
+</Update>
+
 <Update label="2026-12-17" description="बैलेंस से स्टेकिंग नए स्टेक के लिए बंद" tags={["Staking", "API"]}>
 TronRental अब आपके बैलेंस से नए स्टेक स्वीकार नहीं करता। पहले किए गए स्टेक रिवॉर्ड कमाते रहते हैं, और आप उन्हें पहले की तरह डैशबोर्ड में क्लेम और अनस्टेक कर सकते हैं। अभी TRX स्टेक करने के लिए नॉन-कस्टोडियल स्टेकिंग इस्तेमाल करें: TRX आपके अपने वॉलेट में रहता है। ब्रेकिंग बदलाव: एजेंट टूल `stake` हटा दिया गया है, और कनेक्टेड ऐप को उस रूट पर `403 AGENT_ROUTE_CLOSED` मिलता है; `unstake`, `cancel_unstake` और `claim_stake` काम करते रहते हैं। [स्टेकिंग](https://tronrental.com/hi/staking)
 </Update>

@@ -14,6 +14,14 @@ Rent energy for any term from 5 to 59 minutes, not only for an hour: on the webs
 Take back the energy of an order as soon as the address has made the transfer it was rented for, instead of waiting for the end of the term: `POST /orders/{order_id}/reclaim` now accepts energy orders, not only bandwidth ones. The unused time is not refunded. An order that cannot be reclaimed early is refused with `409 ORDER_NOT_RECLAIMABLE`. [Reclaim Order](/api-reference/orders/reclaim-order)
 </Update>
 
+<Update label="2026-12-23" description="Node API: Ethereum-style JSON-RPC" tags={["Node API"]}>
+Node API answers Ethereum-style `eth_*` calls at `/jsonrpc`, with the same key as the other methods. Read balances, contracts, blocks and logs with ethers, viem or web3.py. JSON-RPC only reads: send transactions through `/wallet`. [JSON-RPC](/node-api/json-rpc)
+</Update>
+
+<Update label="2026-12-23" description="Agent tool new_deposit_address removed" tags={["Payments", "API"]}>
+Breaking change: the agent tool `new_deposit_address` is removed, and API keys and connected apps can no longer issue a new deposit address. Get a new address in the dashboard as the account owner or as a team member with the Settings permission. `get_deposit_address` and `list_deposits` work as before. [Tools](/agents/reference/tools)
+</Update>
+
 <Update label="2026-12-17" description="Staking from your balance closed to new stakes" tags={["Staking", "API"]}>
 TronRental no longer accepts new stakes from your balance. Stakes made earlier keep earning rewards, and you can claim and unstake them in the dashboard as before. To stake TRX now, use non-custodial staking, where the TRX stays in your own wallet. Breaking change: the `stake` agent tool is removed, and a connected app gets `403 AGENT_ROUTE_CLOSED` on that route; `unstake`, `cancel_unstake` and `claim_stake` still work. [Staking](https://tronrental.com/en/staking)
 </Update>
