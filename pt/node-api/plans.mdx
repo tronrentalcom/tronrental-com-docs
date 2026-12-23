@@ -14,8 +14,8 @@ description: "Planos do Node API, limites, excedente, teste, renovação e como 
 | Slot de nó | 1.40 USDT por 1 WU/s | 30 dias | sem cota | 50–300 WU/s | 5/s | 30/s | 10 | — |
 
 - **Leituras** — toda chamada que não é de bloco nem de envio de transação, limitada em WU por segundo.
-- **Requisições de blocos** — blocos inteiros, recibos de blocos e intervalos de blocos, limitadas em
-  chamadas por segundo.
+- **Requisições de blocos** — blocos inteiros, recibos de blocos, intervalos de blocos e logs de
+  eventos (`eth_getLogs`), limitadas em chamadas por segundo.
 - **Envio de transações** — `broadcasttransaction`, `broadcasthex` e `BroadcastTransaction` do gRPC,
   limitado em transações por segundo.
 

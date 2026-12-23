@@ -9,7 +9,7 @@ description: "Node API 每秒限制、拒绝代码、降级模式和重试"
 
 | 类别 | 调用 | 限制单位 |
 |---|---|---|
-| 区块 | `getnowblock`、`getblockbynum`、`getblockbyid`、带 `"detail": true` 的 `getblock`、`getblockbylimitnext`、`getblockbylatestnum`、`gettransactioninfobyblocknum`，以及它们对应的 gRPC 方法 | 每秒调用次数 |
+| 区块 | `getnowblock`、`getblockbynum`、`getblockbyid`、带 `"detail": true` 的 `getblock`、`getblockbylimitnext`、`getblockbylatestnum`、`gettransactioninfobyblocknum`，以及它们对应的 gRPC 方法；[JSON-RPC](/zh/node-api/json-rpc) 中为 `eth_getBlockByNumber`、`eth_getBlockByHash`、`eth_getBlockReceipts`、`eth_getLogs` | 每秒调用次数 |
 | 广播 | `broadcasttransaction`、`broadcasthex`、gRPC `BroadcastTransaction` | 每秒交易数 |
 | 读取 | 其他所有调用 | 每秒 WU |
 
@@ -43,9 +43,9 @@ description: "Node API 每秒限制、拒绝代码、降级模式和重试"
 | `403` | `no_plan` | 账户没有 Node API 套餐 | 购买套餐 |
 | `403` | `plan_expired` | 订阅未生效：续费未支付、订阅已结束或试用已结束 | 充值或购买套餐 |
 | `403` | `account_blocked` | 账户的 API 访问已被暂停 | 联系客服 |
-| `404` | `not_found` | 不是 Node API 提供的路径：位于 `/wallet/*`、`/walletsolidity/*` 以及[历史与事件](/zh/node-api/history)中所列路径之外，或方法名包含字母和数字以外的字符 | 检查路径 |
+| `404` | `not_found` | 不是 Node API 提供的路径：位于 `/wallet/*`、`/walletsolidity/*`、`/jsonrpc` 以及[历史与事件](/zh/node-api/history)中所列路径之外，或方法名包含字母和数字以外的字符 | 检查路径 |
 | `404` | `method_not_found` | 节点没有这个方法。方法名区分大小写，与 java-tron 一致：`getaccount`，但 `getReward`。消耗 0 WU | 检查拼写 |
-| `405` | `method_not_allowed` | 使用了 `GET` 或 `POST` 以外的 HTTP 方法 | 使用 `GET` 或 `POST` |
+| `405` | `method_not_allowed` | 使用了 `GET` 或 `POST` 以外的 HTTP 方法；在 `/jsonrpc` 上使用了 `POST` 以外的方法 | 使用 `GET` 或 `POST`；`/jsonrpc` 使用 `POST` |
 | `413` | `body_too_large` | 请求体超过 512 KB | 发送更小的请求体 |
 | `429` | `rate_read` | 达到读取限制（每秒 WU） | 等待 `Retry-After` |
 | `429` | `rate_block` | 达到区块请求限制（每秒调用次数） | 等待 `Retry-After` |
@@ -54,7 +54,7 @@ description: "Node API 每秒限制、拒绝代码、降级模式和重试"
 | `429` | `quota` | 在没有超额用量的套餐（试用）上配额已用完 | 购买套餐 |
 | `429` | `overage_budget` | 配额已用完，且余额不再足以支付超额用量 | 充值余额 |
 | `502` | `node_error` | 节点没有响应，或未在 30 秒内响应 | 重试 |
-| `503` | `degraded` | 降级模式期间请求了旧区块、其回执或区块区间 | 稍后重试——见下文 |
+| `503` | `degraded` | 降级模式期间请求了旧区块、其回执、区块区间或 `eth_getLogs` | 稍后重试——见下文 |
 | `503` | `capacity` | 服务的共享容量已满 | 等待 `Retry-After` |
 | `503` | `capacity_write` | 服务的共享广播容量已满 | 等待 `Retry-After` |
 | `503` | `busy` | 2 秒内没有可用的节点连接 | 等待 `Retry-After` |
@@ -62,6 +62,8 @@ description: "Node API 每秒限制、拒绝代码、降级模式和重试"
 | `503` | `no_snapshot` | 服务当前无法校验密钥 | 等待 `Retry-After` |
 
 历史与事件路径对错误参数以其自身格式返回 `400`，并另外增加两个代码：`index_unavailable` 和 `node_behind`——参见[历史与事件](/zh/node-api/history#错误)。
+
+JSON-RPC 中，相同的代码位于 `error.data.code`——参见 [JSON-RPC](/zh/node-api/json-rpc#错误)。
 
 通过 gRPC 时，相同的代码位于 `x-node-api-reason` 尾部元数据中，并以 gRPC 状态代替 HTTP 状态——参见 [gRPC](/zh/node-api/grpc)。
 
@@ -71,7 +73,7 @@ description: "Node API 每秒限制、拒绝代码、降级模式和重试"
 
 - 已应答的调用带有 `X-Node-API-Mode: degraded` 响应头（gRPC 下为尾部元数据 `x-node-api-mode: degraded`）；
 - 您以每秒 WU 计的读取限制减半；区块请求和广播限制保持不变；
-- 新区块（距链头 20 个以内）及其回执照常提供，而旧区块、其回执和区块区间会以 `503 degraded` 被拒绝；
+- 新区块（距链头 20 个以内）及其回执照常提供，而旧区块、其回执、区块区间和 `eth_getLogs` 会以 `503 degraded` 被拒绝；
 - 共享容量更小，因此更可能出现 `503 capacity`。
 
 广播永远不会被削减。正常模式会自动恢复，您无需做任何操作。如果您的应用读取旧区块，请在该响应头出现期间暂停这部分工作，待它消失后再恢复。

@@ -14,7 +14,7 @@ description: "Node API 套餐、限制、超额用量、试用、续费以及付
 | 节点槽位 | 每 1 WU/s 1.40 USDT | 30 天 | 无配额 | 50–300 WU/s | 5/s | 30/s | 10 | — |
 
 - **读取**——既不是区块请求也不是交易广播的所有调用，按每秒 WU 限制。
-- **区块请求**——完整区块、区块回执和区块区间，按每秒调用次数限制。
+- **区块请求**——完整区块、区块回执、区块区间和事件日志（`eth_getLogs`），按每秒调用次数限制。
 - **交易广播**——`broadcasttransaction`、`broadcasthex` 和 gRPC `BroadcastTransaction`，按每秒交易数限制。
 
 配额和限制属于套餐，由套餐下的所有端点共享。限制如何生效以及拒绝是什么样子：[限制与错误](/zh/node-api/errors)。调用如何计量：[配额单位](/zh/node-api/quota-units)。

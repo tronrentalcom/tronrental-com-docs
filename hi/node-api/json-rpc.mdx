@@ -1,0 +1,266 @@
+---
+title: "JSON-RPC"
+description: "TRON नोड्स पर Ethereum जैसी eth_* कॉल: मेथड, सीमाएँ, लागत और ethers, viem, web3.py के उदाहरण"
+---
+
+## यह क्या है
+
+`/jsonrpc` java-tron नोड का Ethereum जैसा JSON-RPC है, जो बाकी Node API मेथड वाले ही होस्ट पर और उसी कुंजी
+से चलता है। इससे आप बैलेंस, कॉन्ट्रैक्ट, ब्लॉक और लॉग Ethereum के जाने-पहचाने टूल से पढ़ सकते हैं: ethers,
+viem, web3.py।
+
+यह केवल पढ़ता है। ट्रांज़ैक्शन भेजने के लिए [`/wallet`](/hi/node-api/examples#usdt-भेजें) इस्तेमाल करें।
+
+| सेटिंग | मान |
+|---|---|
+| पता | `https://node.tronrental.com/jsonrpc` |
+| कुंजी | `TRON-PRO-API-KEY` हेडर में, या पाथ में: `https://node.tronrental.com/<YOUR_KEY>/jsonrpc` |
+| HTTP मेथड | केवल `POST` |
+| Chain ID | `728126428` (`0x2b6653dc`) |
+
+```bash
+curl -X POST https://node.tronrental.com/jsonrpc \
+  -H 'TRON-PRO-API-KEY: <YOUR_KEY>' \
+  -H 'Content-Type: application/json' \
+  -d '{"jsonrpc": "2.0", "id": 1, "method": "eth_blockNumber", "params": []}'
+```
+
+```json
+{"jsonrpc": "2.0", "id": 1, "result": "0x54fc0d5"}
+```
+
+हर रिक्वेस्ट में `"jsonrpc": "2.0"` और `id` ज़रूरी हैं; `id` स्ट्रिंग या संख्या हो।
+
+## ब्लॉक मेथड एक ही सीमा साझा करते हैं
+
+ये चार मेथड ब्लॉक रिक्वेस्ट हैं। ये सब प्रति सेकंड **एक ही** सीमा खर्च करते हैं, जो `/wallet` और gRPC के
+ब्लॉक मेथड के साथ साझा है:
+
+- `eth_getLogs`
+- `eth_getBlockByNumber`
+- `eth_getBlockByHash`
+- `eth_getBlockReceipts`
+
+| प्लान | प्रति सेकंड ब्लॉक रिक्वेस्ट |
+|---|---|
+| ट्रायल, Start | 1 |
+| Growth | 2 |
+| Pro, नोड स्लॉट | 5 |
+
+Start पर `eth_getBlockByNumber` के तुरंत बाद `eth_getLogs` कॉल करें, तो दूसरी कॉल को `429 rate_block` मिलता
+है। सीमा के भीतर रहने के लिए:
+
+- **आख़िरी ब्लॉक का नंबर `eth_blockNumber` से लें।** यह रीड है, ब्लॉक रिक्वेस्ट नहीं, और 1 WU की होती है।
+- **पूरी रेंज एक ही `eth_getLogs` से पढ़ें।** 100 ब्लॉक की एक कॉल सीमा से उतना ही लेती है जितना एक ब्लॉक की
+  कॉल।
+- **`429` मिलने पर `Retry-After` में दिए सेकंड तक रुकें,** फिर दोबारा कोशिश करें।
+
+बाकी सभी मेथड रीड हैं और प्रति सेकंड WU वाली रीड सीमा खर्च करते हैं। देखें
+[सीमाएँ और त्रुटियाँ](/hi/node-api/errors)।
+
+## मेथड
+
+| समूह | मेथड |
+|---|---|
+| ब्लॉक और लॉग | `eth_getBlockByNumber`, `eth_getBlockByHash`, `eth_getBlockReceipts`, `eth_getLogs` |
+| खाते और कॉन्ट्रैक्ट | `eth_getBalance`, `eth_getCode`, `eth_getStorageAt`, `eth_call`, `eth_estimateGas` |
+| ट्रांज़ैक्शन | `eth_getTransactionByHash`, `eth_getTransactionReceipt`, `eth_getTransactionByBlockHashAndIndex`, `eth_getTransactionByBlockNumberAndIndex`, `eth_getBlockTransactionCountByHash`, `eth_getBlockTransactionCountByNumber` |
+| नेटवर्क | `eth_blockNumber`, `eth_chainId`, `eth_gasPrice`, `eth_syncing`, `eth_protocolVersion`, `net_version`, `net_listening`, `net_peerCount`, `web3_clientVersion`, `web3_sha3` |
+
+मेथड के नाम केस-सेंसिटिव हैं। नोड अपने `buildTransaction` का और माइनिंग व uncle मेथड का भी जवाब देता है,
+पर TRON पर माइनिंग और uncle मेथड में काम का डेटा नहीं होता।
+
+**उपलब्ध नहीं** — इन मेथड को `-32601` त्रुटि मिलती है और इनका शुल्क नहीं लगता:
+
+| मेथड | इनकी जगह |
+|---|---|
+| `eth_sendRawTransaction`, `eth_sendTransaction`, `eth_sign…`, `eth_getTransactionCount` | [`/wallet` से बनाएँ और ब्रॉडकास्ट करें](/hi/node-api/examples#usdt-भेजें)। TRON ट्रांज़ैक्शन में nonce नहीं होता |
+| `eth_newFilter`, `eth_newBlockFilter`, `eth_getFilterChanges`, `eth_getFilterLogs`, `eth_uninstallFilter` | [`eth_getLogs` से पोल करें](#इवेंट-पर-नज़र-रखें) |
+| `eth_subscribe` और WebSocket | [`eth_getLogs` से पोल करें](#इवेंट-पर-नज़र-रखें) |
+
+## TRON, Ethereum से कैसे अलग है
+
+- **पते hex में हैं।** `0x` और 20 बाइट भेजें: USDT के लिए `0xa614f803b6fd780986a42c78ec9c7f77e6ded13c`।
+  base58 पते (`T…`) पर `-32602` मिलता है। TronWeb के साथ:
+  `'0x' + TronWeb.address.toHex('T…').slice(2)`।
+- **राशियाँ sun में हैं।** 1 TRX = 1,000,000 sun, यानी TRX में 18 नहीं, 6 दशमलव स्थान हैं। ethers में
+  `formatEther` नहीं, `formatUnits(balance, 6)` इस्तेमाल करें।
+- **गैस यानी एनर्जी।** `eth_estimateGas` और `gasUsed` एनर्जी में हैं, और `eth_gasPrice` एक इकाई की कीमत sun में
+  है।
+- **केवल ताज़ा स्थिति।** `eth_getBalance`, `eth_getCode`, `eth_getStorageAt` और `eth_call` `latest` स्वीकार
+  करते हैं; ब्लॉक नंबर पर `-32602` मिलता है।
+- **ब्लॉक टैग** `latest`, `earliest` और `finalized` हैं। `pending` और `safe` पर `-32602` मिलता है।
+- **ब्लॉक के फ़ील्ड।** `stateRoot` खाली (`0x`) होता है और ethers ऐसे ब्लॉक को पार्स करने से मना कर देता है:
+  `getBlock()` `BAD_DATA` देता है। इसकी जगह `provider.send('eth_getBlockByNumber', ['latest', false])` कॉल करें।
+
+## eth_getLogs
+
+फ़िल्टर `fromBlock`, `toBlock`, `address`, `topics` और `blockHash` लेता है; किसी भी दूसरे फ़ील्ड पर `-32602`
+मिलता है। `fromBlock` के बिना खोज आख़िरी ब्लॉक से शुरू होती है।
+
+- **प्रति कॉल अधिकतम 1,000 ब्लॉक।** इससे बड़ी रेंज पर `-32005` मिलता है और शुल्क नहीं लगता।
+- **प्रति जवाब अधिकतम 10,000 लॉग।** इससे ऊपर नोड `-32005` लौटाता है। सभी USDT ट्रांसफ़र के लिए यह सीमा पहले आ
+  जाती है, लगभग 100 ब्लॉक पर: एक ब्लॉक में ये लगभग 100 होते हैं। रेंज छोटी करें, या `topics` में भेजने वाले या
+  पाने वाले से फ़िल्टर करें।
+
+हाल के ब्लॉकों में एक पते पर आए USDT ट्रांसफ़र:
+
+```bash
+curl -X POST https://node.tronrental.com/jsonrpc \
+  -H 'TRON-PRO-API-KEY: <YOUR_KEY>' \
+  -H 'Content-Type: application/json' \
+  -d '{"jsonrpc": "2.0", "id": 1, "method": "eth_getLogs", "params": [{
+        "address": "0xa614f803b6fd780986a42c78ec9c7f77e6ded13c",
+        "fromBlock": "0x54fbd00", "toBlock": "0x54fc0d5",
+        "topics": [
+          "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+          null,
+          "0x000000000000000000000000<0x के बिना 20 बाइट का पता>"
+        ]}]}'
+```
+
+## कनेक्ट
+
+<CodeGroup>
+```javascript ethers v6
+import { Contract, FetchRequest, JsonRpcProvider, formatUnits } from 'ethers';
+
+const request = new FetchRequest('https://node.tronrental.com/jsonrpc');
+request.setHeader('TRON-PRO-API-KEY', '<YOUR_KEY>');
+// 429 पर ethers कुछ मिलीसेकंड में दोबारा कोशिश करके हार मान लेता है: Retry-After सेकंड रुकें
+request.retryFunc = async (_request, response) => {
+  const seconds = Number(response.getHeader('retry-after') || 1);
+  await new Promise((resolve) => setTimeout(resolve, seconds * 1000));
+  return true;
+};
+
+// batchMaxCount: 1 — तब सीमा 429 के रूप में आती है, बैच के भीतर त्रुटि के रूप में नहीं
+const provider = new JsonRpcProvider(request, 728126428, { staticNetwork: true, batchMaxCount: 1 });
+
+const usdt = new Contract(
+  '0xa614f803b6fd780986a42c78ec9c7f77e6ded13c',
+  [
+    'function balanceOf(address) view returns (uint256)',
+    'event Transfer(address indexed from, address indexed to, uint256 value)',
+  ],
+  provider,
+);
+const balance = await usdt.balanceOf('0x…');
+console.log(formatUnits(balance, 6), 'USDT');
+```
+
+```javascript viem
+import { createPublicClient, http, parseAbi } from 'viem';
+import { tron } from 'viem/chains';
+
+// viem खुद Retry-After तक रुकता है
+const client = createPublicClient({
+  chain: tron,
+  transport: http('https://node.tronrental.com/jsonrpc', {
+    fetchOptions: { headers: { 'TRON-PRO-API-KEY': '<YOUR_KEY>' } },
+  }),
+});
+
+const balance = await client.readContract({
+  address: '0xa614f803b6fd780986a42c78ec9c7f77e6ded13c',
+  abi: parseAbi(['function balanceOf(address) view returns (uint256)']),
+  functionName: 'balanceOf',
+  args: ['0x…'],
+});
+```
+
+```python web3.py
+from web3 import Web3
+
+w3 = Web3(Web3.HTTPProvider(
+    "https://node.tronrental.com/jsonrpc",
+    request_kwargs={"headers": {"TRON-PRO-API-KEY": "<YOUR_KEY>"}},
+))
+# web3.py को checksum वाला पता चाहिए
+usdt = Web3.to_checksum_address("0xa614f803b6fd780986a42c78ec9c7f77e6ded13c")
+
+head = w3.eth.block_number
+logs = w3.eth.get_logs({"address": usdt, "fromBlock": head - 9, "toBlock": head})
+```
+</CodeGroup>
+
+## इवेंट पर नज़र रखें
+
+फ़िल्टर उपलब्ध नहीं हैं, इसलिए ethers का `contract.on(…)` कुछ नहीं पाता। इसकी जगह पोल करें: आख़िरी ब्लॉक का
+नंबर लें, फिर पिछली पोल के बाद का सब कुछ एक ही `eth_getLogs` से पढ़ें। यह हर पोल पर एक ब्लॉक रिक्वेस्ट है और
+ट्रायल समेत हर प्लान की सीमा में आती है।
+
+```javascript ethers v6
+// एक पते पर आने वाले USDT; provider और usdt ऊपर के उदाहरण से हैं
+const incoming = usdt.filters.Transfer(null, '0x…');
+let next = await provider.getBlockNumber();
+
+while (true) {
+  const head = await provider.getBlockNumber(); // रीड, 1 WU
+  if (head >= next) {
+    const last = Math.min(head, next + 999); // प्रति कॉल अधिकतम 1,000 ब्लॉक
+    const events = await usdt.queryFilter(incoming, next, last); // एक ब्लॉक रिक्वेस्ट
+    for (const event of events) console.log(event.transactionHash, event.args.value);
+    next = last + 1;
+  }
+  await new Promise((resolve) => setTimeout(resolve, 3000)); // लगभग हर 3 सेकंड में नया ब्लॉक
+}
+```
+
+## लागत
+
+नियम `/wallet` जैसे ही हैं, देखें [कोटा इकाइयाँ](/hi/node-api/quota-units)। `X-Node-API-WU` हेडर हर जवाब की लागत
+बताता है।
+
+| कॉल | WU |
+|---|---|
+| `eth_blockNumber`, `eth_getBalance`, `eth_call`, `eth_getTransactionReceipt` | 1 |
+| `eth_estimateGas` | 10 |
+| `eth_getBlockByNumber`, केवल ट्रांज़ैक्शन हैश | 1 |
+| पूरे ट्रांज़ैक्शन के साथ `eth_getBlockByNumber`, ताज़ा ब्लॉक | 3 |
+| `eth_getBlockReceipts`, ताज़ा ब्लॉक | 2 |
+| `eth_getBlockReceipts`, पुराना ब्लॉक | आकार से: 390 KB पर लगभग 20 |
+| `eth_getLogs`, कुछ नहीं मिला या कुछ ही लॉग | 1 |
+| `eth_getLogs`, 1 ब्लॉक के सभी USDT ट्रांसफ़र | लगभग 4 |
+| `eth_getLogs`, 10 ब्लॉक के सभी USDT ट्रांसफ़र | लगभग 33 |
+
+`eth_getLogs` का शुल्क जवाब के आकार पर गुणांक `1.6` से लगता है; इसके लिए ताज़ा ब्लॉक वाली तय कीमत नहीं है।
+
+**एनर्जी का अनुमान।** `eth_estimateGas` पर्याप्त सीमा खोजने के लिए कॉन्ट्रैक्ट को कई बार चलाता है, इसलिए यह 10 WU
+का है, और उसका जवाब असली खर्च से ज़्यादा हो सकता है: 64,285 एनर्जी खर्च करने वाले USDT ट्रांसफ़र के लिए 72,321।
+कॉल में लगने वाली एनर्जी जानने के लिए `/wallet` के तहत `triggerconstantcontract` 1 WU का है: `energy_used` पढ़ें।
+
+## बैच
+
+बैच 512 KB तक की बॉडी में अधिकतम 100 रिक्वेस्ट की सूची है।
+
+- रिक्वेस्ट एक के बाद एक चलती हैं। हर रिक्वेस्ट का शुल्क और सीमा **अलग-अलग** गिनी जाती है: बैच से प्रति सेकंड
+  सीमाएँ पार नहीं होतीं। Start पर एक बैच में दो ब्लॉक रिक्वेस्ट हों, तो दूसरी अस्वीकार हो जाती है।
+- बैच खुद `200` लौटाता है। हर आइटम में `error` देखें; सीमा पार होने पर `-32005` आता है और कारण `error.data.code`
+  में होता है। किसी एक आइटम के लिए `Retry-After` नहीं होता: एक सेकंड रुकें और अस्वीकृत रिक्वेस्ट फिर से भेजें।
+- `X-Node-API-WU` पूरे बैच का जोड़ है।
+
+## त्रुटियाँ
+
+अस्वीकृति में [सीमाएँ और त्रुटियाँ](/hi/node-api/errors) वाला `code` `error.data.code` में आता है:
+
+```json
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "error": {"code": -32005, "message": "block calls/s limit exceeded", "data": {"code": "rate_block"}}
+}
+```
+
+| `error.code` | HTTP स्टेटस | मतलब | क्या करें |
+|---|---|---|---|
+| `-32700` | `200` | बॉडी मान्य JSON नहीं है | बॉडी ठीक करें |
+| `-32600` | `200` | JSON-RPC 2.0 रिक्वेस्ट नहीं है: `id` या `"jsonrpc": "2.0"` नहीं है, अज्ञात फ़ील्ड है, बैच खाली है | रिक्वेस्ट ठीक करें |
+| `-32601` | `200` | ऐसा कोई मेथड नहीं। शुल्क नहीं लगता | देखें [मेथड](#मेथड) |
+| `-32602` | `200` | गलत पैरामीटर: base58 पता, असमर्थित ब्लॉक टैग, अज्ञात फ़िल्टर फ़ील्ड | पैरामीटर ठीक करें |
+| `-32005` | `200` | `eth_getLogs` में 1,000 से ज़्यादा ब्लॉक या 10,000 से ज़्यादा लॉग, बैच में 100 से ज़्यादा रिक्वेस्ट | रेंज छोटी करें, बैच बाँटें |
+| `-32005` | `429` | प्लान की सीमा: `rate_block`, `rate_read`, `trials`, `quota`, `overage_budget` | पहले तीन में `Retry-After` तक रुकें; बाकी में बैलेंस टॉप अप करें या प्लान बदलें |
+| `-32000` | `401`, `403`, `502`, `503` | कुंजी, प्लान या नोड: `error.data.code` देखें | देखें [अस्वीकृति कोड](/hi/node-api/errors#अस्वीकृति-कोड) |
+
+नोड की अपनी लौटाई त्रुटि भी एक जवाब है और `/wallet` की तरह कम से कम 1 WU की होती है।
+[डिग्रेडेड मोड](/hi/node-api/errors#डिग्रेडेड-मोड) में पुराने ब्लॉक और हर `eth_getLogs` पर `503 degraded` मिलता है।

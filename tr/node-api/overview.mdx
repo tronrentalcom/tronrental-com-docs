@@ -1,6 +1,6 @@
 ---
 title: "Node API"
-description: "TRON tam düğümlerine HTTP ve gRPC üzerinden abonelikle erişim"
+description: "TRON tam düğümlerine HTTP, gRPC ve JSON-RPC üzerinden abonelikle erişim"
 ---
 
 ## Node API nedir
@@ -19,6 +19,7 @@ sunucunuzdan hiç çıkmaz.
 | HTTP, tam düğüm | `https://node.tronrental.com/wallet/<method>` |
 | HTTP, onaylanmış veriler | `https://node.tronrental.com/walletsolidity/<method>` |
 | gRPC | `node.tronrental.com:443`, TLS — `protocol.Wallet` ve `protocol.WalletSolidity` servisleri |
+| JSON-RPC (`eth_*`) | `https://node.tronrental.com/jsonrpc`, yalnızca `POST` — bkz. [JSON-RPC](/tr/node-api/json-rpc) |
 
 `/walletsolidity/*`, java-tron'da olduğu gibi yalnızca kesinleşmiş (onaylanmış) bloklardan yanıt
 verir. Düğümün bu iki yolda sunduğu her yöntem kullanılabilir. HTTP `GET` ve `POST` kabul eder: `GET`
@@ -62,6 +63,7 @@ gösterir — bu çağrı için `1`. Bkz. [Kota birimleri](/tr/node-api/quota-un
 
 - `/wallet/*` ve `/walletsolidity/*` altındaki tüm düğüm yöntemleri ile `protocol.Wallet` ve
   `protocol.WalletSolidity` gRPC servislerinin unary yöntemleri.
+- Okuma için `/jsonrpc` altında Ethereum tarzı JSON-RPC — bkz. [JSON-RPC](/tr/node-api/json-rpc).
 - Anahtar bir başlıkta, URL yolunda ya da gRPC meta verisinde.
 - Plana bağlı olarak, her biri kendi anahtarına, IP beyaz listesine ve kullanım sayacına sahip 10'a
   kadar uç nokta.
@@ -85,7 +87,8 @@ gösterir — bu çağrı için `1`. Bkz. [Kota birimleri](/tr/node-api/quota-un
 
 <Tip>
 Bir kontrat çağrısının ne kadar enerji kullanacağını tahmin etmek için aynı parametrelerle
-`triggerconstantcontract` çağırın ve yanıttaki `energy_used` değerini okuyun.
+`triggerconstantcontract` çağırın ve yanıttaki `energy_used` değerini okuyun. Bu 1 WU tutar;
+`estimateenergy` de çalışır ama en az 10 WU tutar.
 </Tip>
 
 ## Yanıt başlıkları
@@ -107,6 +110,9 @@ gRPC üzerinden aynı değerler sondaki meta veride gelir: `x-node-api-wu`, `x-n
   </Card>
   <Card title="Kod örnekleri" icon="code" href="/tr/node-api/examples">
     TronWeb, tronpy, curl ve grpcurl ile bağlanma, USDT gönderme ve USDT izleme.
+  </Card>
+  <Card title="JSON-RPC" icon="cube" href="/tr/node-api/json-rpc">
+    ethers, viem ve web3.py ile `eth_*` çağrıları.
   </Card>
   <Card title="Geçmiş ve olaylar" icon="clock-rotate-left" href="/tr/node-api/history">
     `/v1` altında adres geçmişi, TRC-20 transferleri ve olaylar.

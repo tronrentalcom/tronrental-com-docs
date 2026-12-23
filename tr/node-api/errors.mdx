@@ -10,7 +10,7 @@ harcar:
 
 | Sınıf | Çağrılar | Sınırlama birimi |
 |---|---|---|
-| Blok | `getnowblock`, `getblockbynum`, `getblockbyid`, `"detail": true` ile `getblock`, `getblockbylimitnext`, `getblockbylatestnum`, `gettransactioninfobyblocknum` ve bunların gRPC karşılıkları | saniyedeki çağrı |
+| Blok | `getnowblock`, `getblockbynum`, `getblockbyid`, `"detail": true` ile `getblock`, `getblockbylimitnext`, `getblockbylatestnum`, `gettransactioninfobyblocknum` ve bunların gRPC karşılıkları; [JSON-RPC](/tr/node-api/json-rpc) içinde `eth_getBlockByNumber`, `eth_getBlockByHash`, `eth_getBlockReceipts`, `eth_getLogs` | saniyedeki çağrı |
 | İşlem gönderimi | `broadcasttransaction`, `broadcasthex`, gRPC `BroadcastTransaction` | saniyedeki işlem |
 | Okuma | diğer her şey | saniyedeki WU |
 
@@ -51,9 +51,9 @@ Retler ücretlendirilmez ve `X-Node-API-WU` taşımaz; tek istisna `X-Node-API-W
 | `403` | `no_plan` | Hesabın Node API planı yok | Bir plan satın alın |
 | `403` | `plan_expired` | Abonelik aktif değil: yenileme ödenmedi, abonelik sona erdi ya da deneme bitti | Bakiye yükleyin veya bir plan satın alın |
 | `403` | `account_blocked` | Hesabın API erişimi askıya alındı | Destekle iletişime geçin |
-| `404` | `not_found` | Node API'nin sunduğu bir yol değil: `/wallet/*`, `/walletsolidity/*` ve [Geçmiş ve olaylar](/tr/node-api/history) sayfasındaki yollar dışında ya da harf ve rakam dışında karakter içeren bir yöntem adı | Yolu kontrol edin |
+| `404` | `not_found` | Node API'nin sunduğu bir yol değil: `/wallet/*`, `/walletsolidity/*`, `/jsonrpc` ve [Geçmiş ve olaylar](/tr/node-api/history) sayfasındaki yollar dışında ya da harf ve rakam dışında karakter içeren bir yöntem adı | Yolu kontrol edin |
 | `404` | `method_not_found` | Düğümde böyle bir yöntem yok. Yöntem adları java-tron'daki gibi büyük/küçük harfe duyarlıdır: `getaccount`, ama `getReward`. 0 WU tutar | Yazımı kontrol edin |
-| `405` | `method_not_allowed` | `GET` veya `POST` dışında bir HTTP yöntemi | `GET` veya `POST` kullanın |
+| `405` | `method_not_allowed` | `GET` veya `POST` dışında bir HTTP yöntemi; `/jsonrpc` için `POST` dışında bir yöntem | `GET` veya `POST` kullanın; `/jsonrpc` için `POST` |
 | `413` | `body_too_large` | İstek gövdesi 512 KB sınırını aşıyor | Daha küçük bir gövde gönderin |
 | `429` | `rate_read` | Okuma limitine (saniyedeki WU) ulaşıldı | `Retry-After` kadar bekleyin |
 | `429` | `rate_block` | Blok isteği limitine (saniyedeki çağrı) ulaşıldı | `Retry-After` kadar bekleyin |
@@ -62,7 +62,7 @@ Retler ücretlendirilmez ve `X-Node-API-WU` taşımaz; tek istisna `X-Node-API-W
 | `429` | `quota` | Aşımı olmayan bir planda (deneme) kota doldu | Bir plan satın alın |
 | `429` | `overage_budget` | Kota doldu ve bakiye artık aşımı karşılamıyor | Bakiye yükleyin |
 | `502` | `node_error` | Düğüm yanıt vermedi ya da 30 saniye içinde yanıt vermedi | Yeniden deneyin |
-| `503` | `degraded` | Kısıtlı mod sırasında daha eski bir blok, makbuzları veya bir blok aralığı | Daha sonra yeniden deneyin — aşağıya bakın |
+| `503` | `degraded` | Kısıtlı mod sırasında daha eski bir blok, makbuzları, bir blok aralığı veya `eth_getLogs` | Daha sonra yeniden deneyin — aşağıya bakın |
 | `503` | `capacity` | Servisin ortak kapasitesi dolu | `Retry-After` kadar bekleyin |
 | `503` | `capacity_write` | Servisin ortak işlem gönderimi kapasitesi dolu | `Retry-After` kadar bekleyin |
 | `503` | `busy` | 2 saniye içinde düğüme boş bağlantı bulunamadı | `Retry-After` kadar bekleyin |
@@ -71,6 +71,8 @@ Retler ücretlendirilmez ve `X-Node-API-WU` taşımaz; tek istisna `X-Node-API-W
 
 Geçmiş ve olay yolları hatalı bir parametreye kendi formatlarında `400` ile yanıt verir ve iki kod
 ekler: `index_unavailable` ve `node_behind` — bkz. [Geçmiş ve olaylar](/tr/node-api/history#hatalar).
+
+JSON-RPC'de aynı kodlar `error.data.code` içinde gelir — bkz. [JSON-RPC](/tr/node-api/json-rpc#hatalar).
 
 gRPC üzerinden aynı kodlar, HTTP durumu yerine bir gRPC durumuyla birlikte `x-node-api-reason` sondaki
 meta verisinde gelir — bkz. [gRPC](/tr/node-api/grpc).
@@ -85,7 +87,7 @@ bir düğümde çalışmaya devam eder. Bu sırada:
 - saniyedeki WU cinsinden okuma limitiniz yarıya iner; blok isteği ve işlem gönderimi limitleri
   olduğu gibi kalır;
 - yeni bloklar — zincir ucundan en fazla 20 blok geride olanlar — ve makbuzları her zamanki gibi
-  sunulur; daha eski bloklar, makbuzları ve blok aralıkları ise `503 degraded` ile reddedilir;
+  sunulur; daha eski bloklar, makbuzları, blok aralıkları ve `eth_getLogs` ise `503 degraded` ile reddedilir;
 - ortak kapasite daha küçüktür, bu yüzden `503 capacity` olasılığı daha yüksektir.
 
 İşlem gönderimi asla kısıtlanmaz. Normal mod kendiliğinden geri döner; bir şey yapmanız gerekmez.

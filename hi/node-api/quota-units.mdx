@@ -26,8 +26,8 @@ WU = max(1, round((1.5 + 0.11 × KB) / 3.5 × factor))
 
 | कॉल | गुणांक |
 |---|---|
-| पूरे ब्लॉक: `getnowblock`, `getblockbynum`, `getblockbyid`, `"detail": true` के साथ `getblock`, और रेंज `getblockbylimitnext` और `getblockbylatestnum` | `0.65` |
-| पूरे ब्लॉक की रसीदें: `gettransactioninfobyblocknum` | `1.6` |
+| पूरे ब्लॉक: `getnowblock`, `getblockbynum`, `getblockbyid`, `"detail": true` के साथ `getblock`, और रेंज `getblockbylimitnext` और `getblockbylatestnum`; JSON-RPC में `eth_getBlockByNumber`, `eth_getBlockByHash` | `0.65` |
+| पूरे ब्लॉक की रसीदें और इवेंट लॉग: `gettransactioninfobyblocknum`, `eth_getBlockReceipts`, `eth_getLogs` | `1.6` |
 | बाकी सब, जिसमें `"detail": false` के साथ `getblock` (केवल हेडर) भी शामिल है | `1` |
 
 यही नियम `/walletsolidity/*` और gRPC पर लागू होते हैं, जहाँ रिस्पॉन्स protobuf में मापा जाता है और इन
@@ -45,6 +45,9 @@ WU = max(1, round((1.5 + 0.11 × KB) / 3.5 × factor))
 
 गुणांक `1` के साथ लगभग 34 KB तक के रिस्पॉन्स 1 WU के होते हैं।
 
+एनर्जी के अनुमान — `estimateenergy`, उसका gRPC जुड़वाँ और `eth_estimateGas` — कम से कम **10 WU** के होते हैं,
+क्योंकि नोड कॉन्ट्रैक्ट को कई बार चलाता है। `triggerconstantcontract` 1 WU का है।
+
 ## ताज़ा ब्लॉक
 
 नेटवर्क के **हेड से 20 के भीतर** का ब्लॉक — लगभग आख़िरी एक मिनट — तय **3 WU** का होता है, और उसकी
@@ -52,7 +55,7 @@ WU = max(1, round((1.5 + 0.11 × KB) / 3.5 × factor))
 रिस्पॉन्स की: 1 WU। पुराने ब्लॉक और उनकी रसीदों का शुल्क फ़ॉर्मूले से लगता है।
 
 रेंज (`getblockbylimitnext`, `getblockbylatestnum`) का शुल्क हमेशा फ़ॉर्मूले से, पूरे रिस्पॉन्स पर
-लगता है, और वे प्रति कॉल अधिकतम 10 ब्लॉक लौटाती हैं।
+लगता है, और वे प्रति कॉल अधिकतम 10 ब्लॉक लौटाती हैं। `eth_getLogs` का शुल्क भी सूत्र से लगता है।
 
 ## इतिहास और इवेंट
 

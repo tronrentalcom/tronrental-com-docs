@@ -10,7 +10,7 @@ classe:
 
 | Classe | Chamadas | Limitada em |
 |---|---|---|
-| Bloco | `getnowblock`, `getblockbynum`, `getblockbyid`, `getblock` com `"detail": true`, `getblockbylimitnext`, `getblockbylatestnum`, `gettransactioninfobyblocknum` e os seus equivalentes gRPC | chamadas por segundo |
+| Bloco | `getnowblock`, `getblockbynum`, `getblockbyid`, `getblock` com `"detail": true`, `getblockbylimitnext`, `getblockbylatestnum`, `gettransactioninfobyblocknum` e os seus equivalentes gRPC; no [JSON-RPC](/pt/node-api/json-rpc), `eth_getBlockByNumber`, `eth_getBlockByHash`, `eth_getBlockReceipts`, `eth_getLogs` | chamadas por segundo |
 | Envio de transações | `broadcasttransaction`, `broadcasthex`, `BroadcastTransaction` do gRPC | transações por segundo |
 | Leitura | todo o resto | WU por segundo |
 
@@ -51,9 +51,9 @@ As recusas não são cobradas e não trazem `X-Node-API-WU`, exceto `method_not_
 | `403` | `no_plan` | A conta não tem plano do Node API | Assine um plano |
 | `403` | `plan_expired` | A assinatura não está ativa: a renovação não foi paga, a assinatura terminou ou o teste acabou | Recarregue o saldo ou assine um plano |
 | `403` | `account_blocked` | O acesso à API da conta está suspenso | Fale com o suporte |
-| `404` | `not_found` | Não é um caminho que o Node API atende: fora de `/wallet/*`, `/walletsolidity/*` e dos caminhos de [Histórico e eventos](/pt/node-api/history), ou um nome de método com caracteres que não são letras e dígitos | Verifique o caminho |
+| `404` | `not_found` | Não é um caminho que o Node API atende: fora de `/wallet/*`, `/walletsolidity/*`, `/jsonrpc` e dos caminhos de [Histórico e eventos](/pt/node-api/history), ou um nome de método com caracteres que não são letras e dígitos | Verifique o caminho |
 | `404` | `method_not_found` | O nó não tem esse método. Os nomes dos métodos diferenciam maiúsculas de minúsculas, como no java-tron: `getaccount`, mas `getReward`. Custa 0 WU | Verifique a grafia |
-| `405` | `method_not_allowed` | Um método HTTP diferente de `GET` ou `POST` | Use `GET` ou `POST` |
+| `405` | `method_not_allowed` | Um método HTTP diferente de `GET` ou `POST`; em `/jsonrpc`, diferente de `POST` | Use `GET` ou `POST`; em `/jsonrpc`, `POST` |
 | `413` | `body_too_large` | O corpo da requisição passa de 512 KB | Envie um corpo menor |
 | `429` | `rate_read` | Limite de leitura (WU por segundo) atingido | Aguarde `Retry-After` |
 | `429` | `rate_block` | Limite de requisições de blocos (chamadas por segundo) atingido | Aguarde `Retry-After` |
@@ -62,7 +62,7 @@ As recusas não são cobradas e não trazem `X-Node-API-WU`, exceto `method_not_
 | `429` | `quota` | A cota acabou em um plano sem excedente (o teste) | Assine um plano |
 | `429` | `overage_budget` | A cota acabou e o saldo não cobre mais o excedente | Recarregue o saldo |
 | `502` | `node_error` | O nó não respondeu, ou não respondeu em 30 segundos | Tente novamente |
-| `503` | `degraded` | Um bloco mais antigo, seus recibos ou um intervalo de blocos durante o modo degradado | Tente mais tarde — veja abaixo |
+| `503` | `degraded` | Um bloco mais antigo, seus recibos, um intervalo de blocos ou `eth_getLogs` durante o modo degradado | Tente mais tarde — veja abaixo |
 | `503` | `capacity` | A capacidade compartilhada do serviço está esgotada | Aguarde `Retry-After` |
 | `503` | `capacity_write` | A capacidade compartilhada de envio de transações do serviço está esgotada | Aguarde `Retry-After` |
 | `503` | `busy` | Nenhuma conexão livre com o nó em 2 segundos | Aguarde `Retry-After` |
@@ -71,6 +71,8 @@ As recusas não são cobradas e não trazem `X-Node-API-WU`, exceto `method_not_
 
 Os caminhos de histórico e eventos respondem a um parâmetro inválido com `400` no seu próprio formato e
 acrescentam dois códigos, `index_unavailable` e `node_behind` — veja [Histórico e eventos](/pt/node-api/history#erros).
+
+No JSON-RPC os mesmos códigos vêm em `error.data.code` — veja [JSON-RPC](/pt/node-api/json-rpc#erros).
 
 No gRPC, os mesmos códigos chegam nos metadados finais `x-node-api-reason`, com um status gRPC no lugar
 do HTTP — veja [gRPC](/pt/node-api/grpc).
@@ -85,7 +87,7 @@ funcionando em um nó de reserva. Enquanto isso:
 - o seu limite de leitura em WU por segundo cai pela metade; os limites de requisições de blocos e de
   envio de transações continuam como estão;
 - os blocos recentes — a até 20 da ponta — e seus recibos são servidos normalmente, enquanto blocos mais
-  antigos, seus recibos e intervalos de blocos são recusados com `503 degraded`;
+  antigos, seus recibos, intervalos de blocos e `eth_getLogs` são recusados com `503 degraded`;
 - a capacidade compartilhada é menor, então `503 capacity` fica mais provável.
 
 O envio de transações nunca é cortado. O modo normal volta sozinho; você não precisa fazer nada. Se a

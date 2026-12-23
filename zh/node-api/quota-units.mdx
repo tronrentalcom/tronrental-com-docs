@@ -22,8 +22,8 @@ WU = max(1, round((1.5 + 0.11 × KB) / 3.5 × factor))
 
 | 调用 | 系数 |
 |---|---|
-| 完整区块：`getnowblock`、`getblockbynum`、`getblockbyid`、带 `"detail": true` 的 `getblock`，以及区间方法 `getblockbylimitnext` 和 `getblockbylatestnum` | `0.65` |
-| 整个区块的回执：`gettransactioninfobyblocknum` | `1.6` |
+| 完整区块：`getnowblock`、`getblockbynum`、`getblockbyid`、带 `"detail": true` 的 `getblock`，以及区间方法 `getblockbylimitnext` 和 `getblockbylatestnum`；JSON-RPC 中为 `eth_getBlockByNumber`、`eth_getBlockByHash` | `0.65` |
+| 整个区块的回执和事件日志：`gettransactioninfobyblocknum`、`eth_getBlockReceipts`、`eth_getLogs` | `1.6` |
 | 其他所有调用，包括带 `"detail": false` 的 `getblock`（仅区块头） | `1` |
 
 同样的规则适用于 `/walletsolidity/*` 和 gRPC；在 gRPC 中，响应按 protobuf 大小计量，这些方法对应的 gRPC 方法（`GetNowBlock2`、`GetBlockByNum2`、`GetBlock`……）算作同类调用。
@@ -39,11 +39,13 @@ WU = max(1, round((1.5 + 0.11 × KB) / 3.5 × factor))
 
 系数为 `1` 时，约 34 KB 以内的响应消耗 1 WU。
 
+能量估算（`estimateenergy`、其对应的 gRPC 方法和 `eth_estimateGas`）至少消耗 **10 WU**，因为节点会多次执行合约。`triggerconstantcontract` 消耗 1 WU。
+
 ## 新区块
 
 距网络链头 **20 个以内**的区块——大约最近一分钟内的区块——固定收费 **3 WU**，其回执 **2 WU**，无论大小。尚未产生的区块按其（空）响应计费：1 WU。更早的区块及其回执按公式计费。
 
-区间方法（`getblockbylimitnext`、`getblockbylatestnum`）始终按公式对整个响应计费，每次调用最多返回 10 个区块。
+区间方法（`getblockbylimitnext`、`getblockbylatestnum`）始终按公式对整个响应计费，每次调用最多返回 10 个区块。`eth_getLogs` 同样按公式计费。
 
 ## 历史与事件
 

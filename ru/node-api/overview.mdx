@@ -1,6 +1,6 @@
 ---
 title: "Node API"
-description: "Доступ к полным нодам TRON по подписке через HTTP и gRPC"
+description: "Доступ к полным нодам TRON по подписке через HTTP, gRPC и JSON-RPC"
 ---
 
 ## Что такое Node API
@@ -19,6 +19,7 @@ HTTP-методы под `/wallet/*` и `/walletsolidity/*` и те же сер�
 | HTTP, полная нода | `https://node.tronrental.com/wallet/<method>` |
 | HTTP, подтверждённые данные | `https://node.tronrental.com/walletsolidity/<method>` |
 | gRPC | `node.tronrental.com:443`, TLS — сервисы `protocol.Wallet` и `protocol.WalletSolidity` |
+| JSON-RPC (`eth_*`) | `https://node.tronrental.com/jsonrpc`, только `POST` — см. [JSON-RPC](/ru/node-api/json-rpc) |
 
 `/walletsolidity/*` отвечает только по солидифицированным (подтверждённым) блокам, как и java-tron.
 Доступен каждый метод, который нода обслуживает на этих двух путях. HTTP принимает `GET` и `POST`: при
@@ -62,6 +63,7 @@ curl -i -X POST https://node.tronrental.com/wallet/getaccount \
 
 - Все методы ноды под `/wallet/*` и `/walletsolidity/*`, а также унарные методы сервисов gRPC
   `protocol.Wallet` и `protocol.WalletSolidity`.
+- JSON-RPC в стиле Ethereum под `/jsonrpc`, для чтения, — см. [JSON-RPC](/ru/node-api/json-rpc).
 - Ключ в заголовке, в пути URL или в метаданных gRPC.
 - До 10 эндпоинтов в зависимости от тарифа, у каждого свой ключ, белый список IP и счётчик.
 - Свежие блоки по фиксированной цене: блок в пределах 20 от головы стоит 3 WU, а его квитанции — 2 WU,
@@ -83,7 +85,8 @@ curl -i -X POST https://node.tronrental.com/wallet/getaccount \
 
 <Tip>
 Чтобы оценить, сколько энергии израсходует вызов контракта, вызовите `triggerconstantcontract` с теми
-же параметрами и возьмите `energy_used` из ответа.
+же параметрами и возьмите `energy_used` из ответа. Это стоит 1 WU; `estimateenergy` тоже работает, но стоит
+минимум 10 WU.
 </Tip>
 
 ## Заголовки ответа
@@ -105,6 +108,9 @@ curl -i -X POST https://node.tronrental.com/wallet/getaccount \
   </Card>
   <Card title="Примеры кода" icon="code" href="/ru/node-api/examples">
     Подключение, перевод USDT и слежение за USDT с TronWeb, tronpy, curl и grpcurl.
+  </Card>
+  <Card title="JSON-RPC" icon="cube" href="/ru/node-api/json-rpc">
+    Вызовы `eth_*` с ethers, viem и web3.py.
   </Card>
   <Card title="История и события" icon="clock-rotate-left" href="/ru/node-api/history">
     История адресов, переводы TRC-20 и события под `/v1`.
