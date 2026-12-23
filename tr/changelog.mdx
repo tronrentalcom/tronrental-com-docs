@@ -10,6 +10,10 @@ TronRental web sitesindeki, kontrol panelinizdeki ve API'deki yeni özellikler v
 Enerjiyi yalnızca bir saat için değil, 5 ila 59 dakika arasındaki her süre için kiralayın: web sitesinde, Telegram botunda ve API üzerinden. API'de `duration`, `5m` ile `59m` arasında herhangi bir tam dakika sayısını kabul eder. Dakikalık süreler bakiyenizden ödenir; fatura ile enerji hâlâ bir saatliğine satın alınır. [TRON Enerji Satın Al](https://tronrental.com/tr/buy-tron-energy)
 </Update>
 
+<Update label="2026-12-23" description="Enerji siparişini erken geri alma" tags={["Energy", "API"]}>
+Adres, enerjinin kiralandığı transferi yapar yapmaz siparişin enerjisini süre sonunu beklemeden geri alın: `POST /orders/{order_id}/reclaim` artık yalnızca bant genişliği siparişlerini değil, enerji siparişlerini de kabul eder. Kullanılmayan süre iade edilmez. Erken geri alınamayan bir sipariş `409 ORDER_NOT_RECLAIMABLE` ile reddedilir. [Siparişi geri al](/tr/api-reference/orders/reclaim-order)
+</Update>
+
 <Update label="2026-12-17" description="Bakiyeden staking yeni stake'lere kapandı" tags={["Staking", "API"]}>
 TronRental artık bakiyenizden yeni stake kabul etmiyor. Daha önce yapılan stake'ler ödül kazanmaya devam eder; bunları kontrol panelinde eskisi gibi talep edebilir ve geri çekebilirsiniz. Şimdi TRX stake etmek için gözetimsiz (non-custodial) staking kullanın: TRX kendi cüzdanınızda kalır. Uyumluluğu bozan değişiklik: `stake` ajan aracı kaldırıldı ve bağlı bir uygulama bu rotada `403 AGENT_ROUTE_CLOSED` yanıtı alır; `unstake`, `cancel_unstake` ve `claim_stake` çalışmaya devam eder. [Staking](https://tronrental.com/tr/staking)
 </Update>
