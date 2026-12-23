@@ -6,6 +6,10 @@ rss: true
 
 Novos recursos e mudanças no site da TronRental, no seu painel e na API. Filtre por tag ou assine o feed RSS.
 
+<Update label="2026-12-23" description="Aluguel de energia a partir de 5 minutos" tags={["Energy", "API"]}>
+Alugue energia por qualquer prazo de 5 a 59 minutos, e não apenas por uma hora: no site, no bot do Telegram e pela API, em que `duration` aceita qualquer número inteiro de minutos de `5m` a `59m`. Os prazos em minutos são pagos com o seu saldo; com uma fatura, a energia continua sendo comprada por uma hora. [Comprar energia TRON](https://tronrental.com/pt/buy-tron-energy)
+</Update>
+
 <Update label="2026-12-17" description="Staking a partir do saldo fechado a novos stakes" tags={["Staking", "API"]}>
 A TronRental não aceita mais novos stakes a partir do seu saldo. Os stakes feitos antes continuam rendendo recompensas, e você pode resgatá-los e retirá-los no painel como antes. Para fazer staking de TRX agora, use o staking não custodial: os TRX ficam na sua própria carteira. Mudança incompatível: a ferramenta de agente `stake` foi removida, e um app conectado recebe `403 AGENT_ROUTE_CLOSED` nessa rota; `unstake`, `cancel_unstake` e `claim_stake` continuam funcionando. [Staking de TRX](https://tronrental.com/pt/staking)
 </Update>
