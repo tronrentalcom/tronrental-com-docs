@@ -10,6 +10,10 @@ Novedades y cambios en el sitio web de TronRental, en tu panel y en la API. Filt
 Alquila energía por cualquier plazo de 5 a 59 minutos, no solo por una hora: en el sitio web, en el bot de Telegram y mediante la API, donde `duration` acepta cualquier número entero de minutos de `5m` a `59m`. Los plazos en minutos se pagan con tu saldo; con una factura la energía se sigue comprando por una hora. [Comprar energía TRON](https://tronrental.com/es/buy-tron-energy)
 </Update>
 
+<Update label="2026-12-23" description="Recuperar antes una orden de energía" tags={["Energy", "API"]}>
+Recupera la energía de una orden en cuanto la dirección haya hecho la transferencia para la que se alquiló, sin esperar al final del plazo: `POST /orders/{order_id}/reclaim` ahora acepta también órdenes de energía, no solo de bandwidth. El tiempo no usado no se reembolsa. Una orden que no se puede recuperar antes se rechaza con `409 ORDER_NOT_RECLAIMABLE`. [Recuperar orden](/es/api-reference/orders/reclaim-order)
+</Update>
+
 <Update label="2026-12-17" description="Staking desde tu saldo cerrado a nuevos stakes" tags={["Staking", "API"]}>
 TronRental ya no acepta nuevos stakes desde tu saldo. Los stakes hechos antes siguen generando recompensas, y puedes reclamarlos y retirarlos en el panel como antes. Para hacer staking de TRX ahora, usa el staking no custodial: los TRX se quedan en tu propia billetera. Cambio incompatible: la herramienta de agente `stake` se eliminó, y una app conectada recibe `403 AGENT_ROUTE_CLOSED` en esa ruta; `unstake`, `cancel_unstake` y `claim_stake` siguen funcionando. [Staking de TRX](https://tronrental.com/es/staking)
 </Update>

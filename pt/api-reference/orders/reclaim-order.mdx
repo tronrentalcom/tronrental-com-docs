@@ -1,17 +1,21 @@
 ---
 title: Recuperar pedido
 api: POST /v1/orders/{order_id}/reclaim
-description: "Recuperar a largura de banda de um pedido antes do fim do prazo"
+description: "Recuperar a energia ou a largura de banda de um pedido antes do fim do prazo"
 ---
 
 ## Recuperar pedido
 
-Remove na hora a delegação da largura de banda do seu pedido — por exemplo, quando o endereço já fez a transferência para a qual o recurso foi alugado — sem esperar o fim do prazo. **O tempo não usado não é reembolsado.** Somente pedidos de largura de banda podem ser recuperados antes do prazo.
+Remove na hora a delegação da energia ou da largura de banda do seu pedido — por exemplo, quando o endereço já fez a transferência para a qual o recurso foi alugado — sem esperar o fim do prazo. **O tempo não usado não é reembolsado.**
+
+<Note>
+  **Pedidos de energia.** A recuperação retira a parte deste pedido da energia ainda livre no endereço, inclusive a que veio com um pedido mais novo. Para substituir um pedido, recupere primeiro o antigo e depois compre o novo. Alguns pedidos de energia não podem ser recuperados antes do prazo: a energia deles é liberada automaticamente no fim do prazo, e a requisição responde `409 ORDER_NOT_RECLAIMABLE`.
+</Note>
 
 ### Parâmetros de caminho
 
 <ParamField path="order_id" type="number" required>
-  ID do pedido — o `id` retornado por Buy Bandwidth.
+  ID do pedido — o `id` retornado por Buy Energy ou Buy Bandwidth.
 </ParamField>
 
 ### Resposta
@@ -20,21 +24,23 @@ Retorna o objeto do pedido, igual ao Get Order. `status` mostra o que aconteceu:
 
 | Status | Significado |
 |--------|-------------|
-| `reclaimed` | A largura de banda foi removida enquanto a requisição aguardava (ela aguarda até cerca de 10 segundos); `undelegate_txid` é a transação na blockchain |
+| `reclaimed` | O recurso foi removido enquanto a requisição aguardava (ela aguarda até cerca de 10 segundos); `undelegate_txid` é a transação na blockchain |
 | `filled` | A remoção não terminou durante a requisição; o próximo ciclo de recuperação a conclui, normalmente em até 30 segundos. O resultado chega no webhook `order.updated`, ou consulte Get Order |
 | `reclaiming` | Uma recuperação deste pedido já está em andamento |
 | `reclaim_failed` | A remoção não foi concluída do nosso lado após as tentativas. Nada a fazer da sua parte |
 
-Uma chamada repetida para um pedido que já está em `reclaiming`, `reclaimed` ou `reclaim_failed` retorna o pedido sem alterações, então repetir é seguro. A chave de API precisa da permissão `buy_bandwidth`.
+Uma chamada repetida para um pedido que já está em `reclaiming`, `reclaimed` ou `reclaim_failed` retorna o pedido sem alterações, então repetir é seguro.
+
+A chave de API precisa da permissão do tipo do pedido: `buy_energy` para energia, `buy_bandwidth` para largura de banda. Um app conectado (OAuth) precisa de `buy_bandwidth` para os dois tipos e também de `buy_energy` para um pedido de energia.
 
 ### Erros
 
 | Código | Status | Quando |
 |------|--------|------|
 | `ORDER_NOT_FOUND` | `404` | Não existe esse pedido na sua conta |
-| `ORDER_NOT_RECLAIMABLE` | `409` | O pedido ainda não foi entregue (`filled`) ou falhou; ou a largura de banda é liberada automaticamente no fim do prazo e não pode ser recuperada antes |
-| `BAD_REQUEST` | `400` | Não é um pedido de largura de banda |
-| `FORBIDDEN` | `403` | A chave de API não tem a permissão `buy_bandwidth` |
+| `ORDER_NOT_RECLAIMABLE` | `409` | O pedido ainda não foi entregue (`filled`) ou falhou; ou a energia ou a largura de banda dele é liberada automaticamente no fim do prazo e não pode ser recuperada antes |
+| `BAD_REQUEST` | `400` | Não é um pedido de energia nem de largura de banda |
+| `FORBIDDEN` | `403` | A chave de API não tem a permissão deste tipo de pedido |
 
 ### Exemplo
 

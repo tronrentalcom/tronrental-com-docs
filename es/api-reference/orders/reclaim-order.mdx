@@ -1,17 +1,21 @@
 ---
 title: Recuperar orden
 api: POST /v1/orders/{order_id}/reclaim
-description: "Recuperar el ancho de banda de una orden antes de que termine su plazo"
+description: "Recuperar la energía o el ancho de banda de una orden antes de que termine su plazo"
 ---
 
 ## Recuperar orden
 
-Retira de inmediato la delegación del ancho de banda de tu orden —por ejemplo, cuando la dirección ya hizo la transferencia para la que se alquiló— sin esperar al final del plazo. **El tiempo no usado no se reembolsa.** Solo las órdenes de ancho de banda se pueden recuperar antes de tiempo.
+Retira de inmediato la delegación de la energía o del ancho de banda de tu orden —por ejemplo, cuando la dirección ya hizo la transferencia para la que se alquiló— sin esperar al final del plazo. **El tiempo no usado no se reembolsa.**
+
+<Note>
+  **Órdenes de energía.** La recuperación retira la parte de esta orden de la energía que aún queda libre en la dirección, incluida la que trajo una orden más reciente. Para reemplazar una orden, recupera primero la anterior y después compra la nueva. Algunas órdenes de energía no se pueden recuperar antes de tiempo: su energía se libera automáticamente al terminar el plazo y la solicitud responde `409 ORDER_NOT_RECLAIMABLE`.
+</Note>
 
 ### Parámetros de ruta
 
 <ParamField path="order_id" type="number" required>
-  ID de la orden: el `id` que devuelve Buy Bandwidth.
+  ID de la orden: el `id` que devuelve Buy Energy o Buy Bandwidth.
 </ParamField>
 
 ### Respuesta
@@ -20,21 +24,23 @@ Devuelve el objeto de la orden, igual que Get Order. `status` indica lo que pas�
 
 | Estado | Significado |
 |--------|-------------|
-| `reclaimed` | El ancho de banda se retiró mientras la solicitud esperaba (espera hasta unos 10 segundos); `undelegate_txid` es la transacción en la cadena |
+| `reclaimed` | El recurso se retiró mientras la solicitud esperaba (espera hasta unos 10 segundos); `undelegate_txid` es la transacción en la cadena |
 | `filled` | La retirada no terminó durante la solicitud; la completa el siguiente ciclo de recuperación, normalmente en menos de 30 segundos. El resultado llega en el webhook `order.updated`, o consulta Get Order |
 | `reclaiming` | Ya hay una recuperación de esta orden en curso |
 | `reclaim_failed` | La retirada no se completó de nuestro lado tras los reintentos. No tiene que hacer nada |
 
-Una llamada repetida para una orden que ya está en `reclaiming`, `reclaimed` o `reclaim_failed` devuelve la orden sin cambios, así que reintentar es seguro. La clave de API necesita el permiso `buy_bandwidth`.
+Una llamada repetida para una orden que ya está en `reclaiming`, `reclaimed` o `reclaim_failed` devuelve la orden sin cambios, así que reintentar es seguro.
+
+La clave de API necesita el permiso del tipo de orden: `buy_energy` para energía, `buy_bandwidth` para ancho de banda. Una app conectada (OAuth) necesita `buy_bandwidth` para ambos tipos y, además, `buy_energy` para una orden de energía.
 
 ### Errores
 
 | Código | Estado | Cuándo |
 |------|--------|------|
 | `ORDER_NOT_FOUND` | `404` | No existe esa orden en tu cuenta |
-| `ORDER_NOT_RECLAIMABLE` | `409` | La orden aún no se ha entregado (`filled`) o falló; o su ancho de banda se libera automáticamente al terminar el plazo y no se puede recuperar antes |
-| `BAD_REQUEST` | `400` | No es una orden de ancho de banda |
-| `FORBIDDEN` | `403` | La clave de API no tiene el permiso `buy_bandwidth` |
+| `ORDER_NOT_RECLAIMABLE` | `409` | La orden aún no se ha entregado (`filled`) o falló; o su energía o ancho de banda se libera automáticamente al terminar el plazo y no se puede recuperar antes |
+| `BAD_REQUEST` | `400` | No es una orden de energía ni de ancho de banda |
+| `FORBIDDEN` | `403` | La clave de API no tiene el permiso de este tipo de orden |
 
 ### Ejemplo
 
