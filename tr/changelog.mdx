@@ -14,6 +14,14 @@ Enerjiyi yalnızca bir saat için değil, 5 ila 59 dakika arasındaki her süre 
 Adres, enerjinin kiralandığı transferi yapar yapmaz siparişin enerjisini süre sonunu beklemeden geri alın: `POST /orders/{order_id}/reclaim` artık yalnızca bant genişliği siparişlerini değil, enerji siparişlerini de kabul eder. Kullanılmayan süre iade edilmez. Erken geri alınamayan bir sipariş `409 ORDER_NOT_RECLAIMABLE` ile reddedilir. [Siparişi geri al](/tr/api-reference/orders/reclaim-order)
 </Update>
 
+<Update label="2026-12-23" description="Node API: Ethereum tarzı JSON-RPC" tags={["Node API"]}>
+Node API, `/jsonrpc` adresinde Ethereum tarzı `eth_*` çağrılarını diğer yöntemlerle aynı anahtarla yanıtlar. Bakiyeleri, sözleşmeleri, blokları ve logları ethers, viem veya web3.py ile okuyun. JSON-RPC yalnızca okur: işlemleri `/wallet` üzerinden gönderin. [JSON-RPC](/tr/node-api/json-rpc)
+</Update>
+
+<Update label="2026-12-23" description="new_deposit_address ajan aracı kaldırıldı" tags={["Payments", "API"]}>
+Uyumluluğu bozan değişiklik: `new_deposit_address` ajan aracı kaldırıldı; API anahtarları ve bağlı uygulamalar artık yeni bir yatırma adresi oluşturamaz. Yeni adresi kontrol panelinde hesap sahibi olarak veya Ayarlar yetkisine sahip bir ekip üyesi olarak alın. `get_deposit_address` ve `list_deposits` eskisi gibi çalışır. [Araçlar](/tr/agents/reference/tools)
+</Update>
+
 <Update label="2026-12-17" description="Bakiyeden staking yeni stake'lere kapandı" tags={["Staking", "API"]}>
 TronRental artık bakiyenizden yeni stake kabul etmiyor. Daha önce yapılan stake'ler ödül kazanmaya devam eder; bunları kontrol panelinde eskisi gibi talep edebilir ve geri çekebilirsiniz. Şimdi TRX stake etmek için gözetimsiz (non-custodial) staking kullanın: TRX kendi cüzdanınızda kalır. Uyumluluğu bozan değişiklik: `stake` ajan aracı kaldırıldı ve bağlı bir uygulama bu rotada `403 AGENT_ROUTE_CLOSED` yanıtı alır; `unstake`, `cancel_unstake` ve `claim_stake` çalışmaya devam eder. [Staking](https://tronrental.com/tr/staking)
 </Update>

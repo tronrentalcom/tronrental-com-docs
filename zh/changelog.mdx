@@ -14,6 +14,14 @@ TronRental 网站、控制台和 API 的新功能与变更。可按标签筛选�
 地址完成租用所为的那笔转账后，即可收回订单的能量，无需等到租期结束：`POST /orders/{order_id}/reclaim` 现在也接受能量订单，而不再仅限带宽订单。未使用的时间不退款。不能提前回收的订单会被拒绝，并返回 `409 ORDER_NOT_RECLAIMABLE`。[提前回收订单](/zh/api-reference/orders/reclaim-order)
 </Update>
 
+<Update label="2026-12-23" description="Node API：以太坊风格的 JSON-RPC" tags={["Node API"]}>
+Node API 在 `/jsonrpc` 响应以太坊风格的 `eth_*` 调用，使用与其他方法相同的密钥。可通过 ethers、viem 或 web3.py 读取余额、合约、区块和日志。JSON-RPC 只读：发送交易请使用 `/wallet`。[JSON-RPC](/zh/node-api/json-rpc)
+</Update>
+
+<Update label="2026-12-23" description="智能体工具 new_deposit_address 已移除" tags={["Payments", "API"]}>
+破坏性变更：智能体工具 `new_deposit_address` 已移除，API 密钥和已连接的应用不再能生成新的充值地址。新地址请在控制台中生成：由账户所有者或拥有“设置”权限的团队成员操作。`get_deposit_address` 和 `list_deposits` 照常可用。[工具](/zh/agents/reference/tools)
+</Update>
+
 <Update label="2026-12-17" description="余额质押不再接受新质押" tags={["Staking", "API"]}>
 TronRental 不再接受从余额发起的新质押。此前开设的质押继续获得奖励，您仍可像以前一样在控制台中领取和解除质押。如需现在质押 TRX，请使用非托管质押：TRX 留在您自己的钱包中。破坏性变更：智能体工具 `stake` 已移除，已连接的应用调用该路由会收到 `403 AGENT_ROUTE_CLOSED`；`unstake`、`cancel_unstake` 和 `claim_stake` 仍可使用。 [质押](https://tronrental.com/zh/staking)
 </Update>

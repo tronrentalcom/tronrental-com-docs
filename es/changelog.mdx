@@ -14,6 +14,14 @@ Alquila energía por cualquier plazo de 5 a 59 minutos, no solo por una hora: en
 Recupera la energía de una orden en cuanto la dirección haya hecho la transferencia para la que se alquiló, sin esperar al final del plazo: `POST /orders/{order_id}/reclaim` ahora acepta también órdenes de energía, no solo de bandwidth. El tiempo no usado no se reembolsa. Una orden que no se puede recuperar antes se rechaza con `409 ORDER_NOT_RECLAIMABLE`. [Recuperar orden](/es/api-reference/orders/reclaim-order)
 </Update>
 
+<Update label="2026-12-23" description="Node API: JSON-RPC al estilo de Ethereum" tags={["Node API"]}>
+Node API responde a llamadas `eth_*` al estilo de Ethereum en `/jsonrpc`, con la misma clave que los demás métodos. Lee saldos, contratos, bloques y logs con ethers, viem o web3.py. JSON-RPC solo lee: envía las transacciones con `/wallet`. [JSON-RPC](/es/node-api/json-rpc)
+</Update>
+
+<Update label="2026-12-23" description="Herramienta de agente new_deposit_address eliminada" tags={["Payments", "API"]}>
+Cambio incompatible: la herramienta de agente `new_deposit_address` se eliminó, y las claves API y las apps conectadas ya no pueden emitir una nueva dirección de depósito. Obtén una nueva dirección en el panel como propietario de la cuenta o como miembro del equipo con el permiso Configuración. `get_deposit_address` y `list_deposits` funcionan como antes. [Herramientas](/es/agents/reference/tools)
+</Update>
+
 <Update label="2026-12-17" description="Staking desde tu saldo cerrado a nuevos stakes" tags={["Staking", "API"]}>
 TronRental ya no acepta nuevos stakes desde tu saldo. Los stakes hechos antes siguen generando recompensas, y puedes reclamarlos y retirarlos en el panel como antes. Para hacer staking de TRX ahora, usa el staking no custodial: los TRX se quedan en tu propia billetera. Cambio incompatible: la herramienta de agente `stake` se eliminó, y una app conectada recibe `403 AGENT_ROUTE_CLOSED` en esa ruta; `unstake`, `cancel_unstake` y `claim_stake` siguen funcionando. [Staking de TRX](https://tronrental.com/es/staking)
 </Update>
