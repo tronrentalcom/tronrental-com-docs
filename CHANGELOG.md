@@ -2,6 +2,12 @@
 
 What's new in TronRental. The same log, with tag filters and an RSS feed, is published at https://docs.tronrental.com/changelog.
 
+## 2026-12-23 · Energy rental from 5 minutes
+
+Tags: Energy, API
+
+Rent energy for any term from 5 to 59 minutes, not only for an hour: on the website, in the Telegram bot and through the API, where `duration` takes any whole number of minutes from `5m` to `59m`. Minute terms are paid from your balance; an invoice still buys energy for an hour. [Buy TRON Energy](https://tronrental.com/en/buy-tron-energy)
+
 ## 2026-12-17 · Staking from your balance closed to new stakes
 
 Tags: Staking, API
