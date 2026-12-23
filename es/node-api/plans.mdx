@@ -15,8 +15,8 @@ description: "Planes de Node API, límites, excedente, prueba, renovación y có
 
 - **Lecturas** — toda llamada que no sea un bloque ni un envío de transacción, limitada en WU por
   segundo.
-- **Solicitudes de bloques** — bloques completos, recibos de bloques y rangos de bloques, limitadas en
-  llamadas por segundo.
+- **Solicitudes de bloques** — bloques completos, recibos de bloques, rangos de bloques y logs de
+  eventos (`eth_getLogs`), limitadas en llamadas por segundo.
 - **Envío de transacciones** — `broadcasttransaction`, `broadcasthex` y `BroadcastTransaction` de gRPC,
   limitado en transacciones por segundo.
 

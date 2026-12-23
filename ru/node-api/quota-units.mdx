@@ -25,8 +25,8 @@ WU = max(1, round((1.5 + 0.11 × KB) / 3.5 × factor))
 
 | Вызов | Коэффициент |
 |---|---|
-| Целые блоки: `getnowblock`, `getblockbynum`, `getblockbyid`, `getblock` с `"detail": true`, а также диапазоны `getblockbylimitnext` и `getblockbylatestnum` | `0.65` |
-| Квитанции целого блока: `gettransactioninfobyblocknum` | `1.6` |
+| Целые блоки: `getnowblock`, `getblockbynum`, `getblockbyid`, `getblock` с `"detail": true`, а также диапазоны `getblockbylimitnext` и `getblockbylatestnum`; в JSON-RPC — `eth_getBlockByNumber`, `eth_getBlockByHash` | `0.65` |
+| Квитанции целого блока и логи событий: `gettransactioninfobyblocknum`, `eth_getBlockReceipts`, `eth_getLogs` | `1.6` |
 | Всё остальное, включая `getblock` с `"detail": false` (только заголовок) | `1` |
 
 Те же правила действуют для `/walletsolidity/*` и для gRPC, где ответ измеряется в protobuf, а
@@ -44,6 +44,9 @@ gRPC-аналоги этих методов (`GetNowBlock2`, `GetBlockByNum2`, `
 
 С коэффициентом `1` ответы примерно до 34 KB стоят 1 WU.
 
+Оценка энергии — `estimateenergy`, его gRPC-аналог и `eth_estimateGas` — стоит минимум **10 WU**: нода
+выполняет контракт несколько раз. `triggerconstantcontract` стоит 1 WU.
+
 ## Свежие блоки
 
 Блок в пределах **20 от головы** сети — примерно за последнюю минуту — стоит фиксированные **3 WU**, а
@@ -51,7 +54,7 @@ gRPC-аналоги этих методов (`GetNowBlock2`, `GetBlockByNum2`, `
 стоит его (пустой) ответ: 1 WU. Более старые блоки и их квитанции тарифицируются по формуле.
 
 Диапазоны (`getblockbylimitnext`, `getblockbylatestnum`) всегда тарифицируются по формуле, по всему
-ответу, и возвращают не больше 10 блоков за вызов.
+ответу, и возвращают не больше 10 блоков за вызов. `eth_getLogs` тоже тарифицируется по формуле.
 
 ## История и события
 

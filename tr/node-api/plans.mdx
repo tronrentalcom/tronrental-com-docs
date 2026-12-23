@@ -14,8 +14,8 @@ description: "Node API planları, limitler, aşım, deneme, yenileme ve ödemeni
 | Düğüm slotu | 1 WU/s başına 1.40 USDT | 30 gün | kota yok | 50–300 WU/s | 5/s | 30/s | 10 | — |
 
 - **Okuma** — ne blok ne de işlem gönderimi olan her çağrı; saniyedeki WU ile sınırlıdır.
-- **Blok istekleri** — tam bloklar, blok makbuzları ve blok aralıkları; saniyedeki çağrı sayısıyla
-  sınırlıdır.
+- **Blok istekleri** — tam bloklar, blok makbuzları, blok aralıkları ve olay logları
+  (`eth_getLogs`); saniyedeki çağrı sayısıyla sınırlıdır.
 - **İşlem gönderimi** — `broadcasttransaction`, `broadcasthex` ve gRPC `BroadcastTransaction`;
   saniyedeki işlem sayısıyla sınırlıdır.
 

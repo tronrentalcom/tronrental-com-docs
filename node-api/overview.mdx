@@ -1,6 +1,6 @@
 ---
 title: "Node API"
-description: "Subscription access to TRON full nodes over HTTP and gRPC"
+description: "Subscription access to TRON full nodes over HTTP, gRPC and JSON-RPC"
 ---
 
 ## What Node API is
@@ -19,6 +19,7 @@ leaves your server.
 | HTTP, full node | `https://node.tronrental.com/wallet/<method>` |
 | HTTP, confirmed data | `https://node.tronrental.com/walletsolidity/<method>` |
 | gRPC | `node.tronrental.com:443`, TLS — services `protocol.Wallet` and `protocol.WalletSolidity` |
+| JSON-RPC (`eth_*`) | `https://node.tronrental.com/jsonrpc`, `POST` only — see [JSON-RPC](/node-api/json-rpc) |
 
 `/walletsolidity/*` answers from solidified (confirmed) blocks only, as java-tron does. Every method
 the node serves on these two paths is available. HTTP accepts `GET` and `POST`: with `GET` the node
@@ -61,6 +62,7 @@ call cost — `1` for this one. See [Quota units](/node-api/quota-units).
 
 - Every node method under `/wallet/*` and `/walletsolidity/*`, and the unary methods of the gRPC
   services `protocol.Wallet` and `protocol.WalletSolidity`.
+- Ethereum-style JSON-RPC under `/jsonrpc`, for reading — see [JSON-RPC](/node-api/json-rpc).
 - The key in a header, in the URL path, or in gRPC metadata.
 - Up to 10 endpoints, depending on the plan, each with its own key, IP allowlist and usage counter.
 - Fresh blocks at a flat price: a block within 20 of the head costs 3 WU and its receipts 2 WU,
@@ -81,7 +83,8 @@ call cost — `1` for this one. See [Quota units](/node-api/quota-units).
 
 <Tip>
 To estimate the energy a contract call will use, call `triggerconstantcontract` with the same
-parameters and read `energy_used` from the answer.
+parameters and read `energy_used` from the answer. It costs 1 WU; `estimateenergy` works too, but costs
+at least 10 WU.
 </Tip>
 
 ## Response headers
@@ -103,6 +106,9 @@ Over gRPC the same values come in trailing metadata: `x-node-api-wu`, `x-node-ap
   </Card>
   <Card title="Code examples" icon="code" href="/node-api/examples">
     Connect, send USDT and watch USDT with TronWeb, tronpy, curl and grpcurl.
+  </Card>
+  <Card title="JSON-RPC" icon="cube" href="/node-api/json-rpc">
+    `eth_*` calls with ethers, viem and web3.py.
   </Card>
   <Card title="History and events" icon="clock-rotate-left" href="/node-api/history">
     Address history, TRC-20 transfers and events under `/v1`.

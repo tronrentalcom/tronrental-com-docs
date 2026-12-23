@@ -1,0 +1,271 @@
+---
+title: "JSON-RPC"
+description: "Chamadas eth_* no estilo Ethereum a nós TRON: métodos, limites, custo e exemplos com ethers, viem e web3.py"
+---
+
+## O que é
+
+`/jsonrpc` é o JSON-RPC no estilo Ethereum do nó java-tron, no mesmo host e com a mesma chave dos demais
+métodos do Node API. Use-o para ler saldos, contratos, blocos e logs com as ferramentas que você já conhece
+do Ethereum: ethers, viem, web3.py.
+
+Ele só lê. Para enviar uma transação, use [`/wallet`](/pt/node-api/examples#enviar-usdt).
+
+| Parâmetro | Valor |
+|---|---|
+| Endereço | `https://node.tronrental.com/jsonrpc` |
+| Chave | No cabeçalho `TRON-PRO-API-KEY` ou no caminho: `https://node.tronrental.com/<YOUR_KEY>/jsonrpc` |
+| Método HTTP | Somente `POST` |
+| Chain ID | `728126428` (`0x2b6653dc`) |
+
+```bash
+curl -X POST https://node.tronrental.com/jsonrpc \
+  -H 'TRON-PRO-API-KEY: <YOUR_KEY>' \
+  -H 'Content-Type: application/json' \
+  -d '{"jsonrpc": "2.0", "id": 1, "method": "eth_blockNumber", "params": []}'
+```
+
+```json
+{"jsonrpc": "2.0", "id": 1, "result": "0x54fc0d5"}
+```
+
+Toda requisição precisa de `"jsonrpc": "2.0"` e de um `id` que seja string ou número.
+
+## Os métodos de bloco compartilham um limite
+
+Estes quatro métodos são requisições de blocos. Todos gastam **um único** limite por segundo, junto com os
+métodos de bloco de `/wallet` e do gRPC:
+
+- `eth_getLogs`
+- `eth_getBlockByNumber`
+- `eth_getBlockByHash`
+- `eth_getBlockReceipts`
+
+| Plano | Requisições de blocos por segundo |
+|---|---|
+| Teste, Start | 1 |
+| Growth | 2 |
+| Pro, slot de nó | 5 |
+
+No Start, se você chamar `eth_getLogs` logo depois de `eth_getBlockByNumber`, a segunda chamada recebe
+`429 rate_block`. Para ficar dentro do limite:
+
+- **Consulte o último bloco com `eth_blockNumber`.** É uma leitura, não uma requisição de bloco, e custa
+  1 WU.
+- **Leia um intervalo com um único `eth_getLogs`.** Uma chamada sobre 100 blocos gasta tanto do limite
+  quanto uma chamada sobre um só bloco.
+- **Em um `429`, espere os segundos indicados em `Retry-After`** e tente de novo.
+
+Todos os outros métodos são leituras e gastam o limite de leitura em WU por segundo. Veja
+[Limites e erros](/pt/node-api/errors).
+
+## Métodos
+
+| Grupo | Métodos |
+|---|---|
+| Blocos e logs | `eth_getBlockByNumber`, `eth_getBlockByHash`, `eth_getBlockReceipts`, `eth_getLogs` |
+| Contas e contratos | `eth_getBalance`, `eth_getCode`, `eth_getStorageAt`, `eth_call`, `eth_estimateGas` |
+| Transações | `eth_getTransactionByHash`, `eth_getTransactionReceipt`, `eth_getTransactionByBlockHashAndIndex`, `eth_getTransactionByBlockNumberAndIndex`, `eth_getBlockTransactionCountByHash`, `eth_getBlockTransactionCountByNumber` |
+| Rede | `eth_blockNumber`, `eth_chainId`, `eth_gasPrice`, `eth_syncing`, `eth_protocolVersion`, `net_version`, `net_listening`, `net_peerCount`, `web3_clientVersion`, `web3_sha3` |
+
+Os nomes dos métodos diferenciam maiúsculas de minúsculas. O nó também responde ao seu próprio
+`buildTransaction` e aos métodos de mineração e de blocos uncle, que não trazem dados úteis no TRON.
+
+**Indisponíveis** — estes métodos recebem o erro `-32601` e não custam nada:
+
+| Métodos | Use no lugar |
+|---|---|
+| `eth_sendRawTransaction`, `eth_sendTransaction`, `eth_sign…`, `eth_getTransactionCount` | [Montar e transmitir por `/wallet`](/pt/node-api/examples#enviar-usdt). As transações TRON não têm nonce |
+| `eth_newFilter`, `eth_newBlockFilter`, `eth_getFilterChanges`, `eth_getFilterLogs`, `eth_uninstallFilter` | [Consultar `eth_getLogs` periodicamente](#acompanhar-eventos) |
+| `eth_subscribe` e WebSocket | [Consultar `eth_getLogs` periodicamente](#acompanhar-eventos) |
+
+## Como o TRON difere do Ethereum
+
+- **Os endereços são em hex.** Passe `0x` e 20 bytes: `0xa614f803b6fd780986a42c78ec9c7f77e6ded13c` para
+  USDT. Um endereço base58 (`T…`) recebe `-32602`. Com o TronWeb:
+  `'0x' + TronWeb.address.toHex('T…').slice(2)`.
+- **Os valores são em sun.** 1 TRX são 1.000.000 de sun, então o TRX tem 6 casas decimais, não 18. No
+  ethers use `formatUnits(balance, 6)`, não `formatEther`.
+- **Gas é energia.** `eth_estimateGas` e `gasUsed` são em energia, e `eth_gasPrice` é o preço de uma unidade
+  em sun.
+- **Só existe o estado mais recente.** `eth_getBalance`, `eth_getCode`, `eth_getStorageAt` e `eth_call`
+  aceitam `latest`; um número de bloco recebe `-32602`.
+- **As tags de bloco** são `latest`, `earliest` e `finalized`. `pending` e `safe` recebem `-32602`.
+- **Campos do bloco.** `stateRoot` vem vazio (`0x`), e o ethers se recusa a interpretar esse bloco:
+  `getBlock()` lança `BAD_DATA`. Chame `provider.send('eth_getBlockByNumber', ['latest', false])`.
+
+## eth_getLogs
+
+O filtro aceita `fromBlock`, `toBlock`, `address`, `topics` e `blockHash`; qualquer outro campo recebe
+`-32602`. Sem `fromBlock`, a busca começa no último bloco.
+
+- **No máximo 1.000 blocos por chamada.** Um intervalo maior recebe `-32005` e não custa nada.
+- **No máximo 10.000 logs por resposta.** Acima disso o nó responde `-32005`. Para todas as transferências
+  USDT esse teto chega antes, em cerca de 100 blocos: cada bloco tem umas 100. Reduza o intervalo ou filtre
+  por remetente ou destinatário em `topics`.
+
+Transferências de USDT para um endereço nos últimos blocos:
+
+```bash
+curl -X POST https://node.tronrental.com/jsonrpc \
+  -H 'TRON-PRO-API-KEY: <YOUR_KEY>' \
+  -H 'Content-Type: application/json' \
+  -d '{"jsonrpc": "2.0", "id": 1, "method": "eth_getLogs", "params": [{
+        "address": "0xa614f803b6fd780986a42c78ec9c7f77e6ded13c",
+        "fromBlock": "0x54fbd00", "toBlock": "0x54fc0d5",
+        "topics": [
+          "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+          null,
+          "0x000000000000000000000000<endereço de 20 bytes sem 0x>"
+        ]}]}'
+```
+
+## Conectar
+
+<CodeGroup>
+```javascript ethers v6
+import { Contract, FetchRequest, JsonRpcProvider, formatUnits } from 'ethers';
+
+const request = new FetchRequest('https://node.tronrental.com/jsonrpc');
+request.setHeader('TRON-PRO-API-KEY', '<YOUR_KEY>');
+// Em um 429 o ethers tenta de novo em milissegundos e desiste: espere Retry-After segundos
+request.retryFunc = async (_request, response) => {
+  const seconds = Number(response.getHeader('retry-after') || 1);
+  await new Promise((resolve) => setTimeout(resolve, seconds * 1000));
+  return true;
+};
+
+// batchMaxCount: 1 — assim um limite chega como 429, não como erro dentro de um lote
+const provider = new JsonRpcProvider(request, 728126428, { staticNetwork: true, batchMaxCount: 1 });
+
+const usdt = new Contract(
+  '0xa614f803b6fd780986a42c78ec9c7f77e6ded13c',
+  [
+    'function balanceOf(address) view returns (uint256)',
+    'event Transfer(address indexed from, address indexed to, uint256 value)',
+  ],
+  provider,
+);
+const balance = await usdt.balanceOf('0x…');
+console.log(formatUnits(balance, 6), 'USDT');
+```
+
+```javascript viem
+import { createPublicClient, http, parseAbi } from 'viem';
+import { tron } from 'viem/chains';
+
+// o viem espera Retry-After sozinho
+const client = createPublicClient({
+  chain: tron,
+  transport: http('https://node.tronrental.com/jsonrpc', {
+    fetchOptions: { headers: { 'TRON-PRO-API-KEY': '<YOUR_KEY>' } },
+  }),
+});
+
+const balance = await client.readContract({
+  address: '0xa614f803b6fd780986a42c78ec9c7f77e6ded13c',
+  abi: parseAbi(['function balanceOf(address) view returns (uint256)']),
+  functionName: 'balanceOf',
+  args: ['0x…'],
+});
+```
+
+```python web3.py
+from web3 import Web3
+
+w3 = Web3(Web3.HTTPProvider(
+    "https://node.tronrental.com/jsonrpc",
+    request_kwargs={"headers": {"TRON-PRO-API-KEY": "<YOUR_KEY>"}},
+))
+# o web3.py exige endereços com checksum
+usdt = Web3.to_checksum_address("0xa614f803b6fd780986a42c78ec9c7f77e6ded13c")
+
+head = w3.eth.block_number
+logs = w3.eth.get_logs({"address": usdt, "fromBlock": head - 9, "toBlock": head})
+```
+</CodeGroup>
+
+## Acompanhar eventos
+
+Os filtros não estão disponíveis, então `contract.on(…)` no ethers não recebe nada. Faça consultas
+periódicas: pegue o número do último bloco e leia tudo o que surgiu desde a consulta anterior com um único
+`eth_getLogs`. É uma requisição de bloco por consulta e cabe em qualquer plano, inclusive no teste.
+
+```javascript ethers v6
+// USDT que chega a um endereço; provider e usdt são do exemplo acima
+const incoming = usdt.filters.Transfer(null, '0x…');
+let next = await provider.getBlockNumber();
+
+while (true) {
+  const head = await provider.getBlockNumber(); // leitura, 1 WU
+  if (head >= next) {
+    const last = Math.min(head, next + 999); // no máximo 1.000 blocos por chamada
+    const events = await usdt.queryFilter(incoming, next, last); // uma requisição de bloco
+    for (const event of events) console.log(event.transactionHash, event.args.value);
+    next = last + 1;
+  }
+  await new Promise((resolve) => setTimeout(resolve, 3000)); // um bloco novo a cada ~3 s
+}
+```
+
+## Custo
+
+As regras são as mesmas de `/wallet`, veja [Unidades de cota](/pt/node-api/quota-units). O cabeçalho
+`X-Node-API-WU` informa o custo de cada resposta.
+
+| Chamada | WU |
+|---|---|
+| `eth_blockNumber`, `eth_getBalance`, `eth_call`, `eth_getTransactionReceipt` | 1 |
+| `eth_estimateGas` | 10 |
+| `eth_getBlockByNumber`, só os hashes das transações | 1 |
+| `eth_getBlockByNumber` com transações completas, bloco recente | 3 |
+| `eth_getBlockReceipts`, bloco recente | 2 |
+| `eth_getBlockReceipts`, bloco mais antigo | pelo tamanho: cerca de 20 por 390 KB |
+| `eth_getLogs`, sem resultados ou com poucos logs | 1 |
+| `eth_getLogs`, todas as transferências USDT de 1 bloco | cerca de 4 |
+| `eth_getLogs`, todas as transferências USDT de 10 blocos | cerca de 33 |
+
+`eth_getLogs` é cobrado pelo tamanho da resposta com o fator `1.6`; não há preço de bloco recente para ele.
+
+**Estimar a energia.** `eth_estimateGas` executa o contrato várias vezes para achar um limite suficiente,
+por isso custa 10 WU, e a resposta pode ficar acima do que a chamada gasta: 72.321 para uma transferência
+USDT que usa 64.285 de energia. Para saber a energia que uma chamada usa, `triggerconstantcontract` em
+`/wallet` custa 1 WU: leia `energy_used`.
+
+## Lotes
+
+Um lote é um array de até 100 requisições em um corpo de até 512 KB.
+
+- As requisições são executadas uma após a outra. Cada uma é cobrada e limitada **separadamente**: um lote
+  não contorna os limites por segundo. Com duas requisições de blocos em um lote no Start, a segunda é
+  recusada.
+- O lote em si responde `200`. Procure `error` em cada elemento; um limite é `-32005` com o motivo em
+  `error.data.code`. Não há `Retry-After` para um elemento isolado: espere um segundo e reenvie as
+  requisições recusadas.
+- `X-Node-API-WU` é a soma do lote.
+
+## Erros
+
+Uma recusa traz o `code` de [Limites e erros](/pt/node-api/errors) em `error.data.code`:
+
+```json
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "error": {"code": -32005, "message": "block calls/s limit exceeded", "data": {"code": "rate_block"}}
+}
+```
+
+| `error.code` | Status HTTP | Significado | O que fazer |
+|---|---|---|---|
+| `-32700` | `200` | O corpo não é um JSON válido | Corrija o corpo |
+| `-32600` | `200` | Não é uma requisição JSON-RPC 2.0: falta `id` ou `"jsonrpc": "2.0"`, há um campo desconhecido, o lote está vazio | Corrija a requisição |
+| `-32601` | `200` | Esse método não existe. Não custa nada | Veja [Métodos](#métodos) |
+| `-32602` | `200` | Parâmetros inválidos: um endereço base58, uma tag de bloco não aceita, um campo de filtro desconhecido | Corrija os parâmetros |
+| `-32005` | `200` | Mais de 1.000 blocos ou 10.000 logs em `eth_getLogs`, mais de 100 requisições em um lote | Reduza o intervalo, divida o lote |
+| `-32005` | `429` | Um limite do plano: `rate_block`, `rate_read`, `trials`, `quota`, `overage_budget` | Nos três primeiros espere `Retry-After`; nos demais recarregue o saldo ou mude de plano |
+| `-32000` | `401`, `403`, `502`, `503` | A chave, o plano ou o nó: veja `error.data.code` | Veja [Códigos de recusa](/pt/node-api/errors#códigos-de-recusa) |
+
+Um erro que o próprio nó retorna é uma resposta e custa pelo menos 1 WU, como em `/wallet`. No
+[modo degradado](/pt/node-api/errors#modo-degradado), os blocos mais antigos e todo `eth_getLogs` recebem
+`503 degraded`.

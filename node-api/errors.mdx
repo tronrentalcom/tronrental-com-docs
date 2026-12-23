@@ -10,7 +10,7 @@ class:
 
 | Class | Calls | Limited in |
 |---|---|---|
-| Block | `getnowblock`, `getblockbynum`, `getblockbyid`, `getblock` with `"detail": true`, `getblockbylimitnext`, `getblockbylatestnum`, `gettransactioninfobyblocknum`, and their gRPC twins | calls per second |
+| Block | `getnowblock`, `getblockbynum`, `getblockbyid`, `getblock` with `"detail": true`, `getblockbylimitnext`, `getblockbylatestnum`, `gettransactioninfobyblocknum`, and their gRPC twins; in [JSON-RPC](/node-api/json-rpc), `eth_getBlockByNumber`, `eth_getBlockByHash`, `eth_getBlockReceipts`, `eth_getLogs` | calls per second |
 | Broadcast | `broadcasttransaction`, `broadcasthex`, gRPC `BroadcastTransaction` | transactions per second |
 | Read | everything else | WU per second |
 
@@ -50,9 +50,9 @@ Refusals are not charged and carry no `X-Node-API-WU`, except `method_not_found`
 | `403` | `no_plan` | The account has no Node API plan | Buy a plan |
 | `403` | `plan_expired` | The subscription is not active: the renewal is unpaid, the subscription has ended, or the trial is over | Top up or buy a plan |
 | `403` | `account_blocked` | API access for the account is suspended | Contact support |
-| `404` | `not_found` | Not a path Node API serves: outside `/wallet/*`, `/walletsolidity/*` and the paths in [History and events](/node-api/history), or a method name with characters other than letters and digits | Check the path |
+| `404` | `not_found` | Not a path Node API serves: outside `/wallet/*`, `/walletsolidity/*`, `/jsonrpc` and the paths in [History and events](/node-api/history), or a method name with characters other than letters and digits | Check the path |
 | `404` | `method_not_found` | The node has no such method. Method names are case-sensitive, as in java-tron: `getaccount`, but `getReward`. Costs 0 WU | Check the spelling |
-| `405` | `method_not_allowed` | An HTTP method other than `GET` or `POST` | Use `GET` or `POST` |
+| `405` | `method_not_allowed` | An HTTP method other than `GET` or `POST`; on `/jsonrpc`, other than `POST` | Use `GET` or `POST`; on `/jsonrpc`, `POST` |
 | `413` | `body_too_large` | The request body is above 512 KB | Send a smaller body |
 | `429` | `rate_read` | Read limit (WU per second) reached | Wait `Retry-After` |
 | `429` | `rate_block` | Block call limit (calls per second) reached | Wait `Retry-After` |
@@ -61,7 +61,7 @@ Refusals are not charged and carry no `X-Node-API-WU`, except `method_not_found`
 | `429` | `quota` | The quota is used up on a plan without overage (the trial) | Buy a plan |
 | `429` | `overage_budget` | The quota is used up and the balance no longer covers overage | Top up the balance |
 | `502` | `node_error` | The node did not answer, or did not answer within 30 seconds | Retry |
-| `503` | `degraded` | An older block, its receipts or a block range during degraded mode | Retry later — see below |
+| `503` | `degraded` | An older block, its receipts, a block range or `eth_getLogs` during degraded mode | Retry later — see below |
 | `503` | `capacity` | The shared capacity of the service is full | Wait `Retry-After` |
 | `503` | `capacity_write` | The shared broadcast capacity of the service is full | Wait `Retry-After` |
 | `503` | `busy` | No free connection to the node within 2 seconds | Wait `Retry-After` |
@@ -70,6 +70,8 @@ Refusals are not charged and carry no `X-Node-API-WU`, except `method_not_found`
 
 The history and events paths answer a bad parameter with `400` in their own format and add two
 codes, `index_unavailable` and `node_behind` — see [History and events](/node-api/history#errors).
+
+In JSON-RPC the same codes come in `error.data.code` — see [JSON-RPC](/node-api/json-rpc#errors).
 
 Over gRPC the same codes come in the `x-node-api-reason` trailing metadata, with a gRPC status instead
 of the HTTP one — see [gRPC](/node-api/grpc).
@@ -83,7 +85,7 @@ running on a reserve node. While it does:
   `x-node-api-mode: degraded`);
 - your read limit in WU per second is halved; block call and broadcast limits stay as they are;
 - fresh blocks — within 20 of the head — and their receipts are served as usual, while older blocks,
-  their receipts and block ranges are refused with `503 degraded`;
+  their receipts, block ranges and `eth_getLogs` are refused with `503 degraded`;
 - the shared capacity is smaller, so `503 capacity` is more likely.
 
 Broadcasts are never cut. The normal mode comes back by itself; you do not need to do anything. If your

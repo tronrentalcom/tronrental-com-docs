@@ -1,6 +1,6 @@
 ---
 title: "Node API"
-description: "HTTP और gRPC पर TRON फ़ुल नोड्स तक सब्सक्रिप्शन पहुँच"
+description: "HTTP, gRPC और JSON-RPC पर TRON फ़ुल नोड्स तक सब्सक्रिप्शन पहुँच"
 ---
 
 ## Node API क्या है
@@ -19,6 +19,7 @@ Node API आपके बैकएंड को हमारे TRON फ़ु�
 | HTTP, फ़ुल नोड | `https://node.tronrental.com/wallet/<method>` |
 | HTTP, पुष्ट डेटा | `https://node.tronrental.com/walletsolidity/<method>` |
 | gRPC | `node.tronrental.com:443`, TLS — सेवाएँ `protocol.Wallet` और `protocol.WalletSolidity` |
+| JSON-RPC (`eth_*`) | `https://node.tronrental.com/jsonrpc`, केवल `POST` — देखें [JSON-RPC](/hi/node-api/json-rpc) |
 
 `/walletsolidity/*` केवल सॉलिडिफ़ाइड (पुष्ट) ब्लॉकों से जवाब देता है, जैसा java-tron करता है। इन दोनों
 पाथ पर नोड जो भी मेथड देता है, वह सब उपलब्ध है। HTTP `GET` और `POST` स्वीकार करता है: `GET` के साथ नोड
@@ -61,6 +62,7 @@ curl -i -X POST https://node.tronrental.com/wallet/getaccount \
 
 - `/wallet/*` और `/walletsolidity/*` के तहत हर नोड मेथड, और gRPC सेवाओं `protocol.Wallet` और
   `protocol.WalletSolidity` के यूनरी मेथड।
+- पढ़ने के लिए `/jsonrpc` के तहत Ethereum जैसा JSON-RPC — देखें [JSON-RPC](/hi/node-api/json-rpc)।
 - कुंजी हेडर में, URL पाथ में या gRPC मेटाडेटा में।
 - प्लान के अनुसार अधिकतम 10 एंडपॉइंट, हर एक की अपनी कुंजी, IP अनुमति सूची और उपयोग काउंटर।
 - ताज़ा ब्लॉक तय कीमत पर: हेड से 20 के भीतर का ब्लॉक 3 WU का है और उसकी रसीदें 2 WU की, आकार चाहे
@@ -82,7 +84,8 @@ curl -i -X POST https://node.tronrental.com/wallet/getaccount \
 
 <Tip>
 किसी कॉन्ट्रैक्ट कॉल में लगने वाली एनर्जी का अनुमान लगाने के लिए उन्हीं पैरामीटर के साथ
-`triggerconstantcontract` कॉल करें और जवाब से `energy_used` पढ़ें।
+`triggerconstantcontract` कॉल करें और जवाब से `energy_used` पढ़ें। यह 1 WU का है; `estimateenergy` भी चलता
+है, पर कम से कम 10 WU का है।
 </Tip>
 
 ## रिस्पॉन्स हेडर
@@ -104,6 +107,9 @@ gRPC पर यही मान ट्रेलिंग मेटाडेट�
   </Card>
   <Card title="कोड उदाहरण" icon="code" href="/hi/node-api/examples">
     TronWeb, tronpy, curl और grpcurl के साथ कनेक्ट करें, USDT भेजें और USDT पर नज़र रखें।
+  </Card>
+  <Card title="JSON-RPC" icon="cube" href="/hi/node-api/json-rpc">
+    ethers, viem और web3.py के साथ `eth_*` कॉल।
   </Card>
   <Card title="इतिहास और इवेंट" icon="clock-rotate-left" href="/hi/node-api/history">
     `/v1` के तहत पते का इतिहास, TRC-20 ट्रांसफ़र और इवेंट।

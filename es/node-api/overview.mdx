@@ -1,6 +1,6 @@
 ---
 title: "Node API"
-description: "Acceso por suscripción a nodos completos de TRON por HTTP y gRPC"
+description: "Acceso por suscripción a nodos completos de TRON por HTTP, gRPC y JSON-RPC"
 ---
 
 ## Qué es Node API
@@ -19,6 +19,7 @@ sale de tu servidor.
 | HTTP, nodo completo | `https://node.tronrental.com/wallet/<method>` |
 | HTTP, datos confirmados | `https://node.tronrental.com/walletsolidity/<method>` |
 | gRPC | `node.tronrental.com:443`, TLS — servicios `protocol.Wallet` y `protocol.WalletSolidity` |
+| JSON-RPC (`eth_*`) | `https://node.tronrental.com/jsonrpc`, solo `POST` — consulta [JSON-RPC](/es/node-api/json-rpc) |
 
 `/walletsolidity/*` responde solo a partir de bloques solidificados (confirmados), como hace java-tron.
 Están disponibles todos los métodos que el nodo sirve en estas dos rutas. HTTP acepta `GET` y `POST`:
@@ -63,6 +64,7 @@ unidades de cuota costó la llamada — `1` en este caso. Consulta [Unidades de 
 
 - Todos los métodos del nodo bajo `/wallet/*` y `/walletsolidity/*`, y los métodos unarios de los
   servicios gRPC `protocol.Wallet` y `protocol.WalletSolidity`.
+- JSON-RPC al estilo de Ethereum bajo `/jsonrpc`, para leer — consulta [JSON-RPC](/es/node-api/json-rpc).
 - La clave en un encabezado, en la ruta de la URL o en los metadatos gRPC.
 - Hasta 10 endpoints, según el plan, cada uno con su propia clave, lista blanca de IP y contador de uso.
 - Bloques recientes a precio fijo: un bloque a 20 o menos de la cabeza cuesta 3 WU y sus recibos 2 WU,
@@ -84,7 +86,8 @@ unidades de cuota costó la llamada — `1` en este caso. Consulta [Unidades de 
 
 <Tip>
 Para estimar la energía que usará una llamada a un contrato, llama a `triggerconstantcontract` con los
-mismos parámetros y lee `energy_used` en la respuesta.
+mismos parámetros y lee `energy_used` en la respuesta. Cuesta 1 WU; `estimateenergy` también funciona,
+pero cuesta al menos 10 WU.
 </Tip>
 
 ## Encabezados de respuesta
@@ -106,6 +109,9 @@ Por gRPC, los mismos valores llegan en los metadatos finales: `x-node-api-wu`, `
   </Card>
   <Card title="Ejemplos de código" icon="code" href="/es/node-api/examples">
     Conectar, enviar USDT y seguir USDT con TronWeb, tronpy, curl y grpcurl.
+  </Card>
+  <Card title="JSON-RPC" icon="cube" href="/es/node-api/json-rpc">
+    Llamadas `eth_*` con ethers, viem y web3.py.
   </Card>
   <Card title="Historial y eventos" icon="clock-rotate-left" href="/es/node-api/history">
     Historial de direcciones, transferencias TRC-20 y eventos bajo `/v1`.

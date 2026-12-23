@@ -14,7 +14,8 @@ description: "Node API plans, limits, overage, trial, renewal and how payment wo
 | Node slot | 1.40 USDT per 1 WU/s | 30 days | no quota | 50–300 WU/s | 5/s | 30/s | 10 | — |
 
 - **Reads** — every call that is neither a block nor a broadcast, limited in WU per second.
-- **Block calls** — whole blocks, block receipts and block ranges, limited in calls per second.
+- **Block calls** — whole blocks, block receipts, block ranges and event logs (`eth_getLogs`), limited in
+  calls per second.
 - **Broadcasts** — `broadcasttransaction`, `broadcasthex` and gRPC `BroadcastTransaction`, limited in
   transactions per second.
 

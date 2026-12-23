@@ -1,0 +1,271 @@
+---
+title: "JSON-RPC"
+description: "TRON düğümlerine Ethereum tarzı eth_* çağrıları: yöntemler, limitler, maliyet ve ethers, viem, web3.py örnekleri"
+---
+
+## Nedir
+
+`/jsonrpc`, java-tron düğümünün Ethereum tarzı JSON-RPC arayüzüdür; diğer Node API yöntemleriyle aynı
+sunucuda ve aynı anahtarla çalışır. Bakiyeleri, kontratları, blokları ve logları Ethereum'dan bildiğiniz
+araçlarla okuyabilirsiniz: ethers, viem, web3.py.
+
+Yalnızca okur. İşlem göndermek için [`/wallet`](/tr/node-api/examples#usdt-gönderme) kullanın.
+
+| Ayar | Değer |
+|---|---|
+| Adres | `https://node.tronrental.com/jsonrpc` |
+| Anahtar | `TRON-PRO-API-KEY` başlığında ya da yolda: `https://node.tronrental.com/<YOUR_KEY>/jsonrpc` |
+| HTTP yöntemi | Yalnızca `POST` |
+| Chain ID | `728126428` (`0x2b6653dc`) |
+
+```bash
+curl -X POST https://node.tronrental.com/jsonrpc \
+  -H 'TRON-PRO-API-KEY: <YOUR_KEY>' \
+  -H 'Content-Type: application/json' \
+  -d '{"jsonrpc": "2.0", "id": 1, "method": "eth_blockNumber", "params": []}'
+```
+
+```json
+{"jsonrpc": "2.0", "id": 1, "result": "0x54fc0d5"}
+```
+
+Her istekte `"jsonrpc": "2.0"` ve dize ya da sayı olan bir `id` bulunmalıdır.
+
+## Blok yöntemleri tek bir limiti paylaşır
+
+Bu dört yöntem blok isteğidir. Hepsi, `/wallet` ve gRPC'nin blok yöntemleriyle birlikte saniye başına **tek
+bir** limitten harcar:
+
+- `eth_getLogs`
+- `eth_getBlockByNumber`
+- `eth_getBlockByHash`
+- `eth_getBlockReceipts`
+
+| Plan | Saniyedeki blok isteği |
+|---|---|
+| Deneme, Start | 1 |
+| Growth | 2 |
+| Pro, düğüm slotu | 5 |
+
+Start planında `eth_getBlockByNumber` çağrısının hemen ardından `eth_getLogs` çağrılırsa ikinci çağrı
+`429 rate_block` alır. Limitin içinde kalmak için:
+
+- **Son bloğun numarasını `eth_blockNumber` ile alın.** Bu bir okumadır, blok isteği değildir ve 1 WU
+  tutar.
+- **Bir aralığı tek bir `eth_getLogs` ile okuyun.** 100 blokluk bir çağrı, limitten tek blokluk bir çağrı
+  kadar harcar.
+- **`429` alırsanız `Retry-After` içindeki saniye kadar bekleyin,** sonra yeniden deneyin.
+
+Diğer tüm yöntemler okumadır ve saniyedeki WU ile ölçülen okuma limitinden harcar. Bkz.
+[Limitler ve hatalar](/tr/node-api/errors).
+
+## Yöntemler
+
+| Grup | Yöntemler |
+|---|---|
+| Bloklar ve loglar | `eth_getBlockByNumber`, `eth_getBlockByHash`, `eth_getBlockReceipts`, `eth_getLogs` |
+| Hesaplar ve kontratlar | `eth_getBalance`, `eth_getCode`, `eth_getStorageAt`, `eth_call`, `eth_estimateGas` |
+| İşlemler | `eth_getTransactionByHash`, `eth_getTransactionReceipt`, `eth_getTransactionByBlockHashAndIndex`, `eth_getTransactionByBlockNumberAndIndex`, `eth_getBlockTransactionCountByHash`, `eth_getBlockTransactionCountByNumber` |
+| Ağ | `eth_blockNumber`, `eth_chainId`, `eth_gasPrice`, `eth_syncing`, `eth_protocolVersion`, `net_version`, `net_listening`, `net_peerCount`, `web3_clientVersion`, `web3_sha3` |
+
+Yöntem adları büyük/küçük harfe duyarlıdır. Düğüm kendi `buildTransaction` yöntemine ve TRON'da yararlı veri
+taşımayan madencilik ve uncle yöntemlerine de yanıt verir.
+
+**Kullanılamayanlar** — bu yöntemler `-32601` hatası alır ve ücretsizdir:
+
+| Yöntemler | Bunun yerine |
+|---|---|
+| `eth_sendRawTransaction`, `eth_sendTransaction`, `eth_sign…`, `eth_getTransactionCount` | [`/wallet` üzerinden oluşturup yayınlayın](/tr/node-api/examples#usdt-gönderme). TRON işlemlerinde nonce yoktur |
+| `eth_newFilter`, `eth_newBlockFilter`, `eth_getFilterChanges`, `eth_getFilterLogs`, `eth_uninstallFilter` | [`eth_getLogs` ile yoklayın](#olayları-izleme) |
+| `eth_subscribe` ve WebSocket | [`eth_getLogs` ile yoklayın](#olayları-izleme) |
+
+## TRON'un Ethereum'dan farkları
+
+- **Adresler hex biçimindedir.** `0x` ve 20 bayt gönderin: USDT için
+  `0xa614f803b6fd780986a42c78ec9c7f77e6ded13c`. base58 adresi (`T…`) `-32602` alır. TronWeb ile:
+  `'0x' + TronWeb.address.toHex('T…').slice(2)`.
+- **Tutarlar sun cinsindendir.** 1 TRX 1.000.000 sun eder; yani TRX'in 18 değil 6 ondalık basamağı vardır.
+  ethers'ta `formatEther` değil `formatUnits(balance, 6)` kullanın.
+- **Gas enerjidir.** `eth_estimateGas` ve `gasUsed` enerji cinsindendir; `eth_gasPrice` bir birimin sun
+  cinsinden fiyatıdır.
+- **Yalnızca son durum vardır.** `eth_getBalance`, `eth_getCode`, `eth_getStorageAt` ve `eth_call` `latest`
+  kabul eder; blok numarası `-32602` alır.
+- **Blok etiketleri** `latest`, `earliest` ve `finalized` değerleridir. `pending` ve `safe` `-32602` alır.
+- **Blok alanları.** `stateRoot` boştur (`0x`) ve ethers böyle bir bloğu ayrıştırmayı reddeder: `getBlock()`
+  `BAD_DATA` hatası verir. Bunun yerine `provider.send('eth_getBlockByNumber', ['latest', false])` çağırın.
+
+## eth_getLogs
+
+Filtre `fromBlock`, `toBlock`, `address`, `topics` ve `blockHash` alanlarını kabul eder; başka her alan
+`-32602` alır. `fromBlock` yoksa arama son bloktan başlar.
+
+- **Çağrı başına en fazla 1.000 blok.** Daha geniş bir aralık `-32005` alır ve ücretsizdir.
+- **Yanıt başına en fazla 10.000 log.** Bunun üzerinde düğüm `-32005` döndürür. Tüm USDT transferleri için
+  bu sınıra daha önce, yaklaşık 100 blokta ulaşılır: bir blokta yaklaşık 100 transfer vardır. Aralığı
+  daraltın ya da `topics` içinde gönderene veya alıcıya göre filtreleyin.
+
+Son bloklarda bir adrese gelen USDT transferleri:
+
+```bash
+curl -X POST https://node.tronrental.com/jsonrpc \
+  -H 'TRON-PRO-API-KEY: <YOUR_KEY>' \
+  -H 'Content-Type: application/json' \
+  -d '{"jsonrpc": "2.0", "id": 1, "method": "eth_getLogs", "params": [{
+        "address": "0xa614f803b6fd780986a42c78ec9c7f77e6ded13c",
+        "fromBlock": "0x54fbd00", "toBlock": "0x54fc0d5",
+        "topics": [
+          "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+          null,
+          "0x000000000000000000000000<0x olmadan 20 baytlık adres>"
+        ]}]}'
+```
+
+## Bağlanma
+
+<CodeGroup>
+```javascript ethers v6
+import { Contract, FetchRequest, JsonRpcProvider, formatUnits } from 'ethers';
+
+const request = new FetchRequest('https://node.tronrental.com/jsonrpc');
+request.setHeader('TRON-PRO-API-KEY', '<YOUR_KEY>');
+// 429 alınca ethers milisaniyeler içinde yeniden dener ve vazgeçer: Retry-After saniye bekleyin
+request.retryFunc = async (_request, response) => {
+  const seconds = Number(response.getHeader('retry-after') || 1);
+  await new Promise((resolve) => setTimeout(resolve, seconds * 1000));
+  return true;
+};
+
+// batchMaxCount: 1 — böylece limit, toplu istek içinde hata olarak değil 429 olarak gelir
+const provider = new JsonRpcProvider(request, 728126428, { staticNetwork: true, batchMaxCount: 1 });
+
+const usdt = new Contract(
+  '0xa614f803b6fd780986a42c78ec9c7f77e6ded13c',
+  [
+    'function balanceOf(address) view returns (uint256)',
+    'event Transfer(address indexed from, address indexed to, uint256 value)',
+  ],
+  provider,
+);
+const balance = await usdt.balanceOf('0x…');
+console.log(formatUnits(balance, 6), 'USDT');
+```
+
+```javascript viem
+import { createPublicClient, http, parseAbi } from 'viem';
+import { tron } from 'viem/chains';
+
+// viem Retry-After süresini kendisi bekler
+const client = createPublicClient({
+  chain: tron,
+  transport: http('https://node.tronrental.com/jsonrpc', {
+    fetchOptions: { headers: { 'TRON-PRO-API-KEY': '<YOUR_KEY>' } },
+  }),
+});
+
+const balance = await client.readContract({
+  address: '0xa614f803b6fd780986a42c78ec9c7f77e6ded13c',
+  abi: parseAbi(['function balanceOf(address) view returns (uint256)']),
+  functionName: 'balanceOf',
+  args: ['0x…'],
+});
+```
+
+```python web3.py
+from web3 import Web3
+
+w3 = Web3(Web3.HTTPProvider(
+    "https://node.tronrental.com/jsonrpc",
+    request_kwargs={"headers": {"TRON-PRO-API-KEY": "<YOUR_KEY>"}},
+))
+# web3.py checksum'lı adres ister
+usdt = Web3.to_checksum_address("0xa614f803b6fd780986a42c78ec9c7f77e6ded13c")
+
+head = w3.eth.block_number
+logs = w3.eth.get_logs({"address": usdt, "fromBlock": head - 9, "toBlock": head})
+```
+</CodeGroup>
+
+## Olayları izleme
+
+Filtreler kullanılamadığı için ethers'taki `contract.on(…)` hiçbir şey almaz. Bunun yerine yoklama yapın:
+son bloğun numarasını alın, ardından önceki yoklamadan bu yana olan her şeyi tek bir `eth_getLogs` ile
+okuyun. Bu, yoklama başına bir blok isteğidir ve deneme dahil her plana sığar.
+
+```javascript ethers v6
+// Bir adrese gelen USDT; provider ve usdt yukarıdaki örnekten
+const incoming = usdt.filters.Transfer(null, '0x…');
+let next = await provider.getBlockNumber();
+
+while (true) {
+  const head = await provider.getBlockNumber(); // okuma, 1 WU
+  if (head >= next) {
+    const last = Math.min(head, next + 999); // çağrı başına en fazla 1.000 blok
+    const events = await usdt.queryFilter(incoming, next, last); // tek blok isteği
+    for (const event of events) console.log(event.transactionHash, event.args.value);
+    next = last + 1;
+  }
+  await new Promise((resolve) => setTimeout(resolve, 3000)); // yaklaşık 3 saniyede bir yeni blok
+}
+```
+
+## Maliyet
+
+Kurallar `/wallet` ile aynıdır, bkz. [Kota birimleri](/tr/node-api/quota-units). `X-Node-API-WU` başlığı her
+yanıtın maliyetini gösterir.
+
+| Çağrı | WU |
+|---|---|
+| `eth_blockNumber`, `eth_getBalance`, `eth_call`, `eth_getTransactionReceipt` | 1 |
+| `eth_estimateGas` | 10 |
+| `eth_getBlockByNumber`, yalnızca işlem hash'leri | 1 |
+| Tam işlemlerle `eth_getBlockByNumber`, yeni blok | 3 |
+| `eth_getBlockReceipts`, yeni blok | 2 |
+| `eth_getBlockReceipts`, eski blok | boyuta göre: 390 KB için yaklaşık 20 |
+| `eth_getLogs`, sonuç yok veya birkaç log | 1 |
+| `eth_getLogs`, 1 bloktaki tüm USDT transferleri | yaklaşık 4 |
+| `eth_getLogs`, 10 bloktaki tüm USDT transferleri | yaklaşık 33 |
+
+`eth_getLogs`, `1.6` katsayısıyla yanıtın boyutuna göre ücretlendirilir; onun için yeni blok fiyatı yoktur.
+
+**Enerji tahmini.** `eth_estimateGas` yeterli limiti bulmak için kontratı birkaç kez çalıştırır; bu yüzden
+10 WU tutar ve yanıtı çağrının harcadığından yüksek olabilir: 64.285 enerji harcayan bir USDT transferi için
+72.321. Bir çağrının harcadığı enerjiyi öğrenmek için `/wallet` altındaki `triggerconstantcontract` 1 WU
+tutar: `energy_used` değerini okuyun.
+
+## Toplu istekler
+
+Toplu istek, en fazla 512 KB'lık bir gövdede en fazla 100 istekten oluşan bir dizidir.
+
+- İstekler sırayla çalışır. Her biri **ayrı ayrı** ücretlendirilir ve sınırlanır: toplu istek saniye başına
+  limitleri aşmanın yolu değildir. Start planında bir toplu istekte iki blok isteği varsa ikincisi
+  reddedilir.
+- Toplu isteğin kendisi `200` döndürür. Her öğede `error` olup olmadığına bakın; limit, nedeni
+  `error.data.code` içinde olan `-32005` hatasıdır. Tek bir öğe için `Retry-After` yoktur: bir saniye
+  bekleyip reddedilen istekleri yeniden gönderin.
+- `X-Node-API-WU` toplu isteğin toplamıdır.
+
+## Hatalar
+
+Ret, [Limitler ve hatalar](/tr/node-api/errors) sayfasındaki `code` değerini `error.data.code` içinde taşır:
+
+```json
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "error": {"code": -32005, "message": "block calls/s limit exceeded", "data": {"code": "rate_block"}}
+}
+```
+
+| `error.code` | HTTP durumu | Anlamı | Ne yapmalı |
+|---|---|---|---|
+| `-32700` | `200` | Gövde geçerli JSON değil | Gövdeyi düzeltin |
+| `-32600` | `200` | JSON-RPC 2.0 isteği değil: `id` veya `"jsonrpc": "2.0"` yok, bilinmeyen bir alan var, toplu istek boş | İsteği düzeltin |
+| `-32601` | `200` | Böyle bir yöntem yok. Ücretsizdir | Bkz. [Yöntemler](#yöntemler) |
+| `-32602` | `200` | Hatalı parametreler: base58 adresi, desteklenmeyen blok etiketi, bilinmeyen filtre alanı | Parametreleri düzeltin |
+| `-32005` | `200` | `eth_getLogs` içinde 1.000'den fazla blok veya 10.000'den fazla log, toplu istekte 100'den fazla istek | Aralığı daraltın, toplu isteği bölün |
+| `-32005` | `429` | Plan limiti: `rate_block`, `rate_read`, `trials`, `quota`, `overage_budget` | İlk üçü için `Retry-After` kadar bekleyin; diğerleri için bakiye yükleyin veya planı değiştirin |
+| `-32000` | `401`, `403`, `502`, `503` | Anahtar, plan veya düğüm: `error.data.code` değerine bakın | Bkz. [Ret kodları](/tr/node-api/errors#ret-kodları) |
+
+Düğümün kendi döndürdüğü hata bir yanıttır ve `/wallet` altında olduğu gibi en az 1 WU tutar.
+[Kısıtlı modda](/tr/node-api/errors#kısıtlı-mod) eski bloklar ve tüm `eth_getLogs` çağrıları `503 degraded`
+alır.

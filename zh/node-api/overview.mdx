@@ -1,6 +1,6 @@
 ---
 title: "Node API"
-description: "按订阅通过 HTTP 和 gRPC 访问 TRON 全节点"
+description: "按订阅通过 HTTP、gRPC 和 JSON-RPC 访问 TRON 全节点"
 ---
 
 ## 什么是 Node API
@@ -16,6 +16,7 @@ Node API 让您的后端可以访问我们的 TRON 全节点。它就是 java-tr
 | HTTP，全节点 | `https://node.tronrental.com/wallet/<method>` |
 | HTTP，已确认数据 | `https://node.tronrental.com/walletsolidity/<method>` |
 | gRPC | `node.tronrental.com:443`，TLS — 服务 `protocol.Wallet` 和 `protocol.WalletSolidity` |
+| JSON-RPC (`eth_*`) | `https://node.tronrental.com/jsonrpc`，仅 `POST` — 参见 [JSON-RPC](/zh/node-api/json-rpc) |
 
 与 java-tron 一样，`/walletsolidity/*` 只根据已固化（已确认）的区块作答。节点在这两个路径下提供的每个方法均可使用。
 HTTP 接受 `GET` 和 `POST`：使用 `GET` 时节点读取查询字符串，使用 `POST` 时读取 JSON 请求体——二者不会同时读取。
@@ -51,6 +52,7 @@ curl -i -X POST https://node.tronrental.com/wallet/getaccount \
 ## 包含内容
 
 - `/wallet/*` 和 `/walletsolidity/*` 下的全部节点方法，以及 gRPC 服务 `protocol.Wallet` 和 `protocol.WalletSolidity` 的一元方法。
+- `/jsonrpc` 下以太坊风格的 JSON-RPC，仅供读取——参见 [JSON-RPC](/zh/node-api/json-rpc)。
 - 密钥可放在请求头、URL 路径或 gRPC 元数据中。
 - 最多 10 个端点（视套餐而定），每个都有独立的密钥、IP 白名单和用量计数器。
 - 新区块固定计价：距链头 20 个以内的区块无论大小均为 3 WU，其回执为 2 WU。
@@ -65,7 +67,7 @@ curl -i -X POST https://node.tronrental.com/wallet/getaccount \
 - **其他 gRPC 服务**以及 gRPC 服务器反射。参见 [gRPC](/zh/node-api/grpc)。
 
 <Tip>
-要估算一次合约调用将消耗的能量，请用相同的参数调用 `triggerconstantcontract`，并读取响应中的 `energy_used`。
+要估算一次合约调用将消耗的能量，请用相同的参数调用 `triggerconstantcontract`，并读取响应中的 `energy_used`。费用为 1 WU；`estimateenergy` 也可用，但至少 10 WU。
 </Tip>
 
 ## 响应头
@@ -86,6 +88,9 @@ curl -i -X POST https://node.tronrental.com/wallet/getaccount \
   </Card>
   <Card title="代码示例" icon="code" href="/zh/node-api/examples">
     使用 TronWeb、tronpy、curl 和 grpcurl 接入、发送 USDT 和监听 USDT。
+  </Card>
+  <Card title="JSON-RPC" icon="cube" href="/zh/node-api/json-rpc">
+    使用 ethers、viem 和 web3.py 进行 `eth_*` 调用。
   </Card>
   <Card title="历史与事件" icon="clock-rotate-left" href="/zh/node-api/history">
     `/v1` 下的地址历史、TRC-20 转账和事件。

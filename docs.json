@@ -207,6 +207,7 @@
                   "node-api/authentication",
                   "node-api/examples",
                   "node-api/grpc",
+                  "node-api/json-rpc",
                   "node-api/history"
                 ]
               },
@@ -435,6 +436,7 @@
                   "ru/node-api/authentication",
                   "ru/node-api/examples",
                   "ru/node-api/grpc",
+                  "ru/node-api/json-rpc",
                   "ru/node-api/history"
                 ]
               },
@@ -663,6 +665,7 @@
                   "zh/node-api/authentication",
                   "zh/node-api/examples",
                   "zh/node-api/grpc",
+                  "zh/node-api/json-rpc",
                   "zh/node-api/history"
                 ]
               },
@@ -891,6 +894,7 @@
                   "es/node-api/authentication",
                   "es/node-api/examples",
                   "es/node-api/grpc",
+                  "es/node-api/json-rpc",
                   "es/node-api/history"
                 ]
               },
@@ -1119,6 +1123,7 @@
                   "tr/node-api/authentication",
                   "tr/node-api/examples",
                   "tr/node-api/grpc",
+                  "tr/node-api/json-rpc",
                   "tr/node-api/history"
                 ]
               },
@@ -1347,6 +1352,7 @@
                   "pt/node-api/authentication",
                   "pt/node-api/examples",
                   "pt/node-api/grpc",
+                  "pt/node-api/json-rpc",
                   "pt/node-api/history"
                 ]
               },
@@ -1575,6 +1581,7 @@
                   "hi/node-api/authentication",
                   "hi/node-api/examples",
                   "hi/node-api/grpc",
+                  "hi/node-api/json-rpc",
                   "hi/node-api/history"
                 ]
               },

@@ -1,6 +1,6 @@
 ---
 title: "Node API"
-description: "Acesso por assinatura a nós completos TRON via HTTP e gRPC"
+description: "Acesso por assinatura a nós completos TRON via HTTP, gRPC e JSON-RPC"
 ---
 
 ## O que é o Node API
@@ -19,6 +19,7 @@ servidor.
 | HTTP, nó completo | `https://node.tronrental.com/wallet/<method>` |
 | HTTP, dados confirmados | `https://node.tronrental.com/walletsolidity/<method>` |
 | gRPC | `node.tronrental.com:443`, TLS — serviços `protocol.Wallet` e `protocol.WalletSolidity` |
+| JSON-RPC (`eth_*`) | `https://node.tronrental.com/jsonrpc`, somente `POST` — veja [JSON-RPC](/pt/node-api/json-rpc) |
 
 `/walletsolidity/*` responde apenas com base em blocos solidificados (confirmados), como no java-tron.
 Todos os métodos que o nó atende nesses dois caminhos estão disponíveis. O HTTP aceita `GET` e `POST`:
@@ -62,6 +63,7 @@ cota a chamada custou — `1` nesta. Veja [Unidades de cota](/pt/node-api/quota-
 
 - Todos os métodos do nó em `/wallet/*` e `/walletsolidity/*`, e os métodos unários dos serviços gRPC
   `protocol.Wallet` e `protocol.WalletSolidity`.
+- JSON-RPC no estilo Ethereum em `/jsonrpc`, para leitura — veja [JSON-RPC](/pt/node-api/json-rpc).
 - A chave em um cabeçalho, no caminho da URL ou nos metadados gRPC.
 - Até 10 endpoints, conforme o plano, cada um com sua própria chave, lista de IPs permitidos e
   contador de uso.
@@ -84,7 +86,8 @@ cota a chamada custou — `1` nesta. Veja [Unidades de cota](/pt/node-api/quota-
 
 <Tip>
 Para estimar a energia que uma chamada de contrato vai usar, chame `triggerconstantcontract` com os
-mesmos parâmetros e leia `energy_used` na resposta.
+mesmos parâmetros e leia `energy_used` na resposta. Custa 1 WU; `estimateenergy` também funciona, mas
+custa pelo menos 10 WU.
 </Tip>
 
 ## Cabeçalhos de resposta
@@ -106,6 +109,9 @@ No gRPC, os mesmos valores chegam nos metadados finais (trailing metadata): `x-n
   </Card>
   <Card title="Exemplos de código" icon="code" href="/pt/node-api/examples">
     Conectar, enviar USDT e monitorar USDT com TronWeb, tronpy, curl e grpcurl.
+  </Card>
+  <Card title="JSON-RPC" icon="cube" href="/pt/node-api/json-rpc">
+    Chamadas `eth_*` com ethers, viem e web3.py.
   </Card>
   <Card title="Histórico e eventos" icon="clock-rotate-left" href="/pt/node-api/history">
     Histórico de endereços, transferências TRC-20 e eventos em `/v1`.

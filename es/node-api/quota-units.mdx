@@ -26,8 +26,8 @@ WU = max(1, round((1.5 + 0.11 × KB) / 3.5 × factor))
 
 | Llamada | Factor |
 |---|---|
-| Bloques completos: `getnowblock`, `getblockbynum`, `getblockbyid`, `getblock` con `"detail": true`, y los rangos `getblockbylimitnext` y `getblockbylatestnum` | `0.65` |
-| Recibos de un bloque completo: `gettransactioninfobyblocknum` | `1.6` |
+| Bloques completos: `getnowblock`, `getblockbynum`, `getblockbyid`, `getblock` con `"detail": true`, y los rangos `getblockbylimitnext` y `getblockbylatestnum`; en JSON-RPC, `eth_getBlockByNumber`, `eth_getBlockByHash` | `0.65` |
+| Recibos de un bloque completo y logs de eventos: `gettransactioninfobyblocknum`, `eth_getBlockReceipts`, `eth_getLogs` | `1.6` |
 | Todo lo demás, incluido `getblock` con `"detail": false` (solo el encabezado) | `1` |
 
 Las mismas reglas se aplican a `/walletsolidity/*` y a gRPC, donde la respuesta se mide en protobuf y
@@ -45,6 +45,9 @@ los mismos tipos de llamada.
 
 Con el factor `1`, las respuestas de hasta unos 34 KB cuestan 1 WU.
 
+Las estimaciones de energía — `estimateenergy`, su equivalente gRPC y `eth_estimateGas` — cuestan al menos
+**10 WU**, porque el nodo ejecuta el contrato varias veces. `triggerconstantcontract` cuesta 1 WU.
+
 ## Bloques recientes
 
 Un bloque a **20 o menos de la cabeza** de la red — aproximadamente el último minuto — cuesta un precio
@@ -53,7 +56,7 @@ cuesta lo que cuesta su respuesta (vacía): 1 WU. Los bloques más antiguos y su
 la fórmula.
 
 Los rangos (`getblockbylimitnext`, `getblockbylatestnum`) se cobran siempre según la fórmula, sobre la
-respuesta completa, y devuelven como máximo 10 bloques por llamada.
+respuesta completa, y devuelven como máximo 10 bloques por llamada. `eth_getLogs` también se cobra por la fórmula.
 
 ## Historial y eventos
 

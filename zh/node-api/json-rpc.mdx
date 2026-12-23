@@ -1,0 +1,242 @@
+---
+title: "JSON-RPC"
+description: "以太坊风格的 eth_* 方式调用 TRON 节点：方法、限制、费用，以及 ethers、viem 和 web3.py 示例"
+---
+
+## 这是什么
+
+`/jsonrpc` 是 java-tron 节点的以太坊风格 JSON-RPC，与其他 Node API 方法使用同一主机和同一密钥。您可以用熟悉的以太坊工具（ethers、viem、web3.py）读取余额、合约、区块和日志。
+
+它只能读取。发送交易请使用 [`/wallet`](/zh/node-api/examples#发送-usdt)。
+
+| 项目 | 值 |
+|---|---|
+| 地址 | `https://node.tronrental.com/jsonrpc` |
+| 密钥 | 放在 `TRON-PRO-API-KEY` 请求头中，或放在路径中：`https://node.tronrental.com/<YOUR_KEY>/jsonrpc` |
+| HTTP 方法 | 仅 `POST` |
+| Chain ID | `728126428`（`0x2b6653dc`） |
+
+```bash
+curl -X POST https://node.tronrental.com/jsonrpc \
+  -H 'TRON-PRO-API-KEY: <YOUR_KEY>' \
+  -H 'Content-Type: application/json' \
+  -d '{"jsonrpc": "2.0", "id": 1, "method": "eth_blockNumber", "params": []}'
+```
+
+```json
+{"jsonrpc": "2.0", "id": 1, "result": "0x54fc0d5"}
+```
+
+每个请求都需要 `"jsonrpc": "2.0"` 和 `id`，`id` 为字符串或数字。
+
+## 区块方法共用一个限制
+
+以下四个方法属于区块请求。它们共同消耗**同一个**每秒限制，并与 `/wallet` 和 gRPC 的区块方法共用：
+
+- `eth_getLogs`
+- `eth_getBlockByNumber`
+- `eth_getBlockByHash`
+- `eth_getBlockReceipts`
+
+| 套餐 | 每秒区块请求数 |
+|---|---|
+| Trial、Start | 1 |
+| Growth | 2 |
+| Pro、节点槽位 | 5 |
+
+在 Start 套餐下，如果 `eth_getBlockByNumber` 之后立即调用 `eth_getLogs`，第二个调用会得到 `429 rate_block`。要保持在限制之内：
+
+- **用 `eth_blockNumber` 获取最新区块号。** 它属于读取，不是区块请求，费用为 1 WU。
+- **用一次 `eth_getLogs` 读取整个区间。** 一次查询 100 个区块与一次查询 1 个区块消耗的限制相同。
+- **收到 `429` 时，等待 `Retry-After` 中的秒数，** 然后重试。
+
+其他所有方法都属于读取，消耗以每秒 WU 计的读取限制。参见[限制与错误](/zh/node-api/errors)。
+
+## 方法
+
+| 分组 | 方法 |
+|---|---|
+| 区块和日志 | `eth_getBlockByNumber`、`eth_getBlockByHash`、`eth_getBlockReceipts`、`eth_getLogs` |
+| 账户和合约 | `eth_getBalance`、`eth_getCode`、`eth_getStorageAt`、`eth_call`、`eth_estimateGas` |
+| 交易 | `eth_getTransactionByHash`、`eth_getTransactionReceipt`、`eth_getTransactionByBlockHashAndIndex`、`eth_getTransactionByBlockNumberAndIndex`、`eth_getBlockTransactionCountByHash`、`eth_getBlockTransactionCountByNumber` |
+| 网络 | `eth_blockNumber`、`eth_chainId`、`eth_gasPrice`、`eth_syncing`、`eth_protocolVersion`、`net_version`、`net_listening`、`net_peerCount`、`web3_clientVersion`、`web3_sha3` |
+
+方法名区分大小写。节点还会响应其自有的 `buildTransaction`，以及挖矿和叔块方法，但后两类在 TRON 上没有有用的数据。
+
+**不可用**——以下方法会得到错误 `-32601`，不计费：
+
+| 方法 | 替代方式 |
+|---|---|
+| `eth_sendRawTransaction`、`eth_sendTransaction`、`eth_sign…`、`eth_getTransactionCount` | [通过 `/wallet` 构建并广播](/zh/node-api/examples#发送-usdt)。TRON 交易没有 nonce |
+| `eth_newFilter`、`eth_newBlockFilter`、`eth_getFilterChanges`、`eth_getFilterLogs`、`eth_uninstallFilter` | [轮询 `eth_getLogs`](#跟踪事件) |
+| `eth_subscribe` 和 WebSocket | [轮询 `eth_getLogs`](#跟踪事件) |
+
+## TRON 与以太坊的区别
+
+- **地址使用十六进制。** 传入 `0x` 加 20 字节：USDT 为 `0xa614f803b6fd780986a42c78ec9c7f77e6ded13c`。base58 地址（`T…`）会得到 `-32602`。使用 TronWeb 转换：`'0x' + TronWeb.address.toHex('T…').slice(2)`。
+- **金额以 sun 计。** 1 TRX 等于 1,000,000 sun，因此 TRX 有 6 位小数，而不是 18 位。在 ethers 中请使用 `formatUnits(balance, 6)`，不要使用 `formatEther`。
+- **Gas 就是能量。** `eth_estimateGas` 和 `gasUsed` 以能量计，`eth_gasPrice` 是每单位能量的价格，以 sun 计。
+- **只有最新状态。** `eth_getBalance`、`eth_getCode`、`eth_getStorageAt` 和 `eth_call` 接受 `latest`；传入区块号会得到 `-32602`。
+- **区块标签**为 `latest`、`earliest` 和 `finalized`。`pending` 和 `safe` 会得到 `-32602`。
+- **区块字段。** `stateRoot` 为空（`0x`），ethers 会拒绝解析这样的区块：`getBlock()` 抛出 `BAD_DATA`。请改用 `provider.send('eth_getBlockByNumber', ['latest', false])`。
+
+## eth_getLogs
+
+过滤器接受 `fromBlock`、`toBlock`、`address`、`topics` 和 `blockHash`；其他字段会得到 `-32602`。不带 `fromBlock` 时，从最新区块开始查询。
+
+- **每次调用最多 1,000 个区块。** 更大的区间会得到 `-32005`，不计费。
+- **每个响应最多 10,000 条日志。** 超出时节点返回 `-32005`。查询全部 USDT 转账时会先遇到这一上限，大约在 100 个区块处：每个区块约有 100 笔。请缩小区间，或在 `topics` 中按发送方或接收方过滤。
+
+最近区块中转入某一地址的 USDT：
+
+```bash
+curl -X POST https://node.tronrental.com/jsonrpc \
+  -H 'TRON-PRO-API-KEY: <YOUR_KEY>' \
+  -H 'Content-Type: application/json' \
+  -d '{"jsonrpc": "2.0", "id": 1, "method": "eth_getLogs", "params": [{
+        "address": "0xa614f803b6fd780986a42c78ec9c7f77e6ded13c",
+        "fromBlock": "0x54fbd00", "toBlock": "0x54fc0d5",
+        "topics": [
+          "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+          null,
+          "0x000000000000000000000000<不带 0x 的 20 字节地址>"
+        ]}]}'
+```
+
+## 接入
+
+<CodeGroup>
+```javascript ethers v6
+import { Contract, FetchRequest, JsonRpcProvider, formatUnits } from 'ethers';
+
+const request = new FetchRequest('https://node.tronrental.com/jsonrpc');
+request.setHeader('TRON-PRO-API-KEY', '<YOUR_KEY>');
+// 收到 429 时 ethers 会在几毫秒内重试并放弃：改为等待 Retry-After 秒
+request.retryFunc = async (_request, response) => {
+  const seconds = Number(response.getHeader('retry-after') || 1);
+  await new Promise((resolve) => setTimeout(resolve, seconds * 1000));
+  return true;
+};
+
+// batchMaxCount: 1 — 这样触发限制时返回 429，而不是批量中的错误
+const provider = new JsonRpcProvider(request, 728126428, { staticNetwork: true, batchMaxCount: 1 });
+
+const usdt = new Contract(
+  '0xa614f803b6fd780986a42c78ec9c7f77e6ded13c',
+  [
+    'function balanceOf(address) view returns (uint256)',
+    'event Transfer(address indexed from, address indexed to, uint256 value)',
+  ],
+  provider,
+);
+const balance = await usdt.balanceOf('0x…');
+console.log(formatUnits(balance, 6), 'USDT');
+```
+
+```javascript viem
+import { createPublicClient, http, parseAbi } from 'viem';
+import { tron } from 'viem/chains';
+
+// viem 会自动等待 Retry-After
+const client = createPublicClient({
+  chain: tron,
+  transport: http('https://node.tronrental.com/jsonrpc', {
+    fetchOptions: { headers: { 'TRON-PRO-API-KEY': '<YOUR_KEY>' } },
+  }),
+});
+
+const balance = await client.readContract({
+  address: '0xa614f803b6fd780986a42c78ec9c7f77e6ded13c',
+  abi: parseAbi(['function balanceOf(address) view returns (uint256)']),
+  functionName: 'balanceOf',
+  args: ['0x…'],
+});
+```
+
+```python web3.py
+from web3 import Web3
+
+w3 = Web3(Web3.HTTPProvider(
+    "https://node.tronrental.com/jsonrpc",
+    request_kwargs={"headers": {"TRON-PRO-API-KEY": "<YOUR_KEY>"}},
+))
+# web3.py 要求使用带校验和的地址
+usdt = Web3.to_checksum_address("0xa614f803b6fd780986a42c78ec9c7f77e6ded13c")
+
+head = w3.eth.block_number
+logs = w3.eth.get_logs({"address": usdt, "fromBlock": head - 9, "toBlock": head})
+```
+</CodeGroup>
+
+## 跟踪事件
+
+过滤器不可用，因此 ethers 中的 `contract.on(…)` 收不到任何事件。请改用轮询：先获取最新区块号，再用一次 `eth_getLogs` 读取上次轮询之后的全部内容。每次轮询只有一次区块请求，适用于所有套餐，包括试用。
+
+```javascript ethers v6
+// 转入某一地址的 USDT；provider 和 usdt 来自上面的示例
+const incoming = usdt.filters.Transfer(null, '0x…');
+let next = await provider.getBlockNumber();
+
+while (true) {
+  const head = await provider.getBlockNumber(); // 读取，1 WU
+  if (head >= next) {
+    const last = Math.min(head, next + 999); // 每次调用最多 1,000 个区块
+    const events = await usdt.queryFilter(incoming, next, last); // 一次区块请求
+    for (const event of events) console.log(event.transactionHash, event.args.value);
+    next = last + 1;
+  }
+  await new Promise((resolve) => setTimeout(resolve, 3000)); // 约每 3 秒一个新区块
+}
+```
+
+## 费用
+
+规则与 `/wallet` 相同，参见[配额单位](/zh/node-api/quota-units)。`X-Node-API-WU` 响应头会显示每个响应的费用。
+
+| 调用 | WU |
+|---|---|
+| `eth_blockNumber`、`eth_getBalance`、`eth_call`、`eth_getTransactionReceipt` | 1 |
+| `eth_estimateGas` | 10 |
+| `eth_getBlockByNumber`，仅交易哈希 | 1 |
+| 带完整交易的 `eth_getBlockByNumber`，新区块 | 3 |
+| `eth_getBlockReceipts`，新区块 | 2 |
+| `eth_getBlockReceipts`，旧区块 | 按大小：390 KB 约 20 |
+| `eth_getLogs`，无结果或只有几条日志 | 1 |
+| `eth_getLogs`，1 个区块的全部 USDT 转账 | 约 4 |
+| `eth_getLogs`，10 个区块的全部 USDT 转账 | 约 33 |
+
+`eth_getLogs` 按响应大小计费，系数为 `1.6`；它没有新区块固定价。
+
+**估算能量。** `eth_estimateGas` 会多次执行合约以找到足够的上限，因此费用为 10 WU，其结果也可能高于实际消耗：一笔消耗 64,285 能量的 USDT 转账，它返回 72,321。要了解调用的实际消耗，请使用 `/wallet` 下的 `triggerconstantcontract`，费用为 1 WU，读取 `energy_used`。
+
+## 批量请求
+
+批量请求是最多包含 100 个请求的数组，请求体不超过 512 KB。
+
+- 请求依次执行。每个请求**单独**计费并单独受限：批量请求不能绕过每秒限制。在 Start 套餐下，如果一个批量中有两个区块请求，第二个会被拒绝。
+- 批量请求本身返回 `200`。请检查每个元素中的 `error`：触发限制时为 `-32005`，原因在 `error.data.code` 中。单个元素没有 `Retry-After`：请等待一秒后重新发送被拒绝的请求。
+- `X-Node-API-WU` 是整个批量的总和。
+
+## 错误
+
+拒绝会在 `error.data.code` 中带有[限制与错误](/zh/node-api/errors)里的 `code`：
+
+```json
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "error": {"code": -32005, "message": "block calls/s limit exceeded", "data": {"code": "rate_block"}}
+}
+```
+
+| `error.code` | HTTP 状态 | 含义 | 处理方式 |
+|---|---|---|---|
+| `-32700` | `200` | 请求体不是有效的 JSON | 修正请求体 |
+| `-32600` | `200` | 不是 JSON-RPC 2.0 请求：缺少 `id` 或 `"jsonrpc": "2.0"`、有未知字段、批量为空 | 修正请求 |
+| `-32601` | `200` | 没有该方法。不计费 | 参见[方法](#方法) |
+| `-32602` | `200` | 参数错误：base58 地址、不支持的区块标签、未知的过滤器字段 | 修正参数 |
+| `-32005` | `200` | `eth_getLogs` 超过 1,000 个区块或 10,000 条日志，批量超过 100 个请求 | 缩小区间，拆分批量 |
+| `-32005` | `429` | 套餐限制：`rate_block`、`rate_read`、`trials`、`quota`、`overage_budget` | 前三种请等待 `Retry-After`；其余请充值或更换套餐 |
+| `-32000` | `401`、`403`、`502`、`503` | 密钥、套餐或节点问题：见 `error.data.code` | 参见[拒绝代码](/zh/node-api/errors#拒绝代码) |
+
+节点自身返回的错误也是一种响应，至少收取 1 WU，与 `/wallet` 相同。在[降级模式](/zh/node-api/errors#降级模式)下，旧区块和所有 `eth_getLogs` 都会得到 `503 degraded`。
