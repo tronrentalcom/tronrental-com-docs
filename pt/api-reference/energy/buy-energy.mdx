@@ -19,7 +19,14 @@ Delega energia ao endereço TRON especificado. O custo é deduzido do saldo da s
 </ParamField>
 
 <ParamField body="duration" type="string" required>
-  Duração do aluguel: `"1h"` (apenas 1 hora)
+  Duração do aluguel, um dos valores:
+
+  - `"1h"` — 1 hora
+  - `"5m"` … `"59m"` — qualquer número inteiro de minutos de 5 a 59. O aluguel custa sua tarifa horária menos um desconto, se houver um em vigor: é máximo em 5 minutos e cai a zero em 59. A taxa fixa é a mesma para qualquer duração.
+
+  Escreva os minutos como um número sem zero à esquerda, seguido de um `m` minúsculo: `"5m"`, `"30m"`. `"05m"`, `"5M"`,
+  `"60m"` ou `"1d"` são recusados com `400 INVALID_DURATION`. [Calcular preço](/pt/api-reference/energy/quote) retorna
+  o valor exato para a duração escolhida.
 </ParamField>
 
 <ParamField body="max_price_trx" type="string">

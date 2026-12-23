@@ -19,7 +19,12 @@ description: "为 TRON 地址购买能量"
 </ParamField>
 
 <ParamField body="duration" type="string" required>
-  租赁时长：`"1h"`（仅 1 小时）
+  租赁时长，取以下值之一：
+
+  - `"1h"` — 1 小时
+  - `"5m"` … `"59m"` — 5 至 59 之间的任意整数分钟。租赁费按您的小时费率计算，如有折扣则予以扣减：5 分钟时折扣最大，到 59 分钟时为零。固定手续费在任何时长下都相同。
+
+  分钟数写成不带前导零的数字，后跟小写 `m`：`"5m"`、`"30m"`。`"05m"`、`"5M"`、`"60m"` 或 `"1d"` 会以 `400 INVALID_DURATION` 被拒绝。[价格估算](/zh/api-reference/energy/quote)会返回所选时长的准确金额。
 </ParamField>
 
 <ParamField body="max_price_trx" type="string">

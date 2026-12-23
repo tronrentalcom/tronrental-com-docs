@@ -19,7 +19,14 @@ Delegates energy to the specified TRON address. The cost is deducted from your a
 </ParamField>
 
 <ParamField body="duration" type="string" required>
-  Rental duration: `"1h"` (1 hour only)
+  Rental duration, one of:
+
+  - `"1h"` — 1 hour
+  - `"5m"` … `"59m"` — any whole number of minutes from 5 to 59. The rental costs your hourly rate, less a discount if one is in effect: it is largest on 5 minutes and falls to zero on 59. The fixed fee is the same for every duration.
+
+  Write minutes as a number without a leading zero, followed by a lowercase `m`: `"5m"`, `"30m"`. `"05m"`, `"5M"`,
+  `"60m"` or `"1d"` are rejected with `400 INVALID_DURATION`. [Quote Price](/api-reference/energy/quote) returns
+  the exact amount for the duration you choose.
 </ParamField>
 
 <ParamField body="max_price_trx" type="string">
