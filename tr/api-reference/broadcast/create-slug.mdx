@@ -21,7 +21,7 @@ Bir broadcaster oluşturur ve gizli URL'sini `node_url` içinde döndürür. Bu 
 </ParamField>
 
 <ParamField body="delegate_bandwidth" type="boolean" default="true">
-  Bandwidth'i yetmeyen gönderene bandwidth da devredilsin. `false` — gönderen bandwidth'i kendisi öder; ücretsiz bandwidth'i yoksa TRX ile.
+  Gönderenin kendi bandwidth'i yeterli olsa bile, broadcaster'ın hizmet verdiği her işlem için bandwidth devredilsin. Her seferinde bakiyenizden düşülür. `false` — gönderen kendi bandwidth'ini kullanır; yetmezse TRX ile öder.
 </ParamField>
 
 <ParamField body="allowed_senders" type="string[]">

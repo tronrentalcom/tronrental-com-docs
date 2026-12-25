@@ -21,7 +21,7 @@ description: "为钱包创建 Energy Broadcaster URL"
 </ParamField>
 
 <ParamField body="delegate_bandwidth" type="boolean" default="true">
-  同时为缺少带宽的发送方代理带宽。`false`——发送方自行支付带宽；若没有免费带宽，则以 TRX 支付。
+  broadcaster 为其处理的每笔交易代理带宽，即使发送方自己的带宽足够。每次都会从你的余额中扣费。`false`——发送方使用自己的带宽，不足时以 TRX 支付。
 </ParamField>
 
 <ParamField body="allowed_senders" type="string[]">

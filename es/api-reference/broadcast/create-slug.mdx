@@ -21,7 +21,7 @@ Requiere el alcance `broadcaster`. [Obtener cuota](/es/api-reference/broadcast/g
 </ParamField>
 
 <ParamField body="delegate_bandwidth" type="boolean" default="true">
-  Delegar también bandwidth a un remitente que no tenga suficiente. `false`: el remitente paga el bandwidth por su cuenta, en TRX si no tiene bandwidth gratuito.
+  Delegar bandwidth en cada transacción que atiende el broadcaster, aunque el remitente tenga suficiente propio. Se carga a tu saldo cada vez. `false`: el remitente usa su propio bandwidth y paga en TRX cuando no le alcanza.
 </ParamField>
 
 <ParamField body="allowed_senders" type="string[]">

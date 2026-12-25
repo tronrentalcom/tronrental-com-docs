@@ -21,7 +21,7 @@ description: "किसी वॉलेट के लिए Energy Broadcaster U
 </ParamField>
 
 <ParamField body="delegate_bandwidth" type="boolean" default="true">
-  जिस भेजने वाले के पास बैंडविड्थ कम है, उसे बैंडविड्थ भी डेलिगेट करें। `false` — भेजने वाला बैंडविड्थ का भुगतान खुद करता है; मुफ़्त बैंडविड्थ न हो तो TRX में।
+  broadcaster जिस भी ट्रांज़ैक्शन को संभालता है, उसके लिए बैंडविड्थ डेलिगेट करें, भले ही भेजने वाले के पास अपनी पर्याप्त बैंडविड्थ हो। शुल्क हर बार आपके बैलेंस से कटता है। `false` — भेजने वाला अपनी बैंडविड्थ इस्तेमाल करता है और कम पड़ने पर TRX में भुगतान करता है।
 </ParamField>
 
 <ParamField body="allowed_senders" type="string[]">
