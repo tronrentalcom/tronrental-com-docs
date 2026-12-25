@@ -21,7 +21,7 @@ Requires the `broadcaster` scope. [Get Quota](/api-reference/broadcast/get-quota
 </ParamField>
 
 <ParamField body="delegate_bandwidth" type="boolean" default="true">
-  Also delegate bandwidth to a sender that lacks it. `false` — the sender pays for bandwidth itself, in TRX if it has no free bandwidth.
+  Delegate bandwidth for every transaction the broadcaster serves, even if the sender has enough of its own. Charged to your balance each time. `false` — the sender uses its own bandwidth, and pays in TRX when there is not enough.
 </ParamField>
 
 <ParamField body="allowed_senders" type="string[]">

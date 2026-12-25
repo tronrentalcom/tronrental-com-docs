@@ -21,7 +21,7 @@ description: "Создать URL Energy Broadcaster для кошелька"
 </ParamField>
 
 <ParamField body="delegate_bandwidth" type="boolean" default="true">
-  Делегировать отправителю ещё и bandwidth, если ему не хватает. `false` — отправитель платит за bandwidth сам, в TRX, если у него нет бесплатного bandwidth.
+  Делегировать bandwidth на каждую транзакцию, которую обслуживает бродкастер, даже если отправителю хватает своего. Каждый раз списывается с вашего баланса. `false` — отправитель тратит свой bandwidth, а если его не хватает, платит в TRX.
 </ParamField>
 
 <ParamField body="allowed_senders" type="string[]">
