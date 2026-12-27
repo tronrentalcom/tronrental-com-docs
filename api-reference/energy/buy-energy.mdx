@@ -71,6 +71,10 @@ Delegates energy to the specified TRON address. The cost is deducted from your a
   `unknown_delivered`.
 </ResponseField>
 
+<ResponseField name="delegations" type="object[]">
+  Only on an energy order over 1,000,000 that was delivered in parts, once it is no longer `processing`: every delivered delegation with its `txid` and `volume`. `txid` is then the first known hash of this list and covers only its own part, so add up `volume` here to check the delivery. A `txid` may be `null`: that energy is already on the address, and its hash may appear later in [Get Order](/api-reference/orders/get-order). An order delivered in one piece does not have this field.
+</ResponseField>
+
 <ResponseField name="price_trx" type="string">
   Total cost charged from your balance, in TRX
 </ResponseField>

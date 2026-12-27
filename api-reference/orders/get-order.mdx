@@ -34,6 +34,10 @@ Returns the full order object including `status`, `type`, `volume`, `price_trx`,
 **`null`, not `"0"`.** Both fields are `null` when the order paid for no activation — either the recipient account already existed, or somebody else's transaction created it. Note the difference from `activation_cost_trx` on the Buy Energy response, which is the string `"0"` in that case: comparing against `"0"` here would never match.
 </Note>
 
+<ResponseField name="delegations" type="object[]">
+  Only on an energy order over 1,000,000 that was delivered in parts, once it is no longer `processing`: every delivered delegation with its `txid` and `volume`. `delegate_txid` is then the first known hash of this list and covers only its own part, so add up `volume` here to check the delivery. A `txid` may be `null`: that energy is already on the address, and its hash may appear later. An order delivered in one piece does not have this field.
+</ResponseField>
+
 <ResponseField name="fail_reason" type="string | null">
   Why a `failed` order failed, as a code from the **Failure reasons** table on [Get Order](/api-reference/orders/get-order); `null` for any other status. Treat a code you do not know as `internal_error`: new codes may be added.
 </ResponseField>

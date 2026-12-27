@@ -34,6 +34,10 @@ Bir enerji veya bant genişliği siparişinin güncel durumunu ve tüm ayrıntı
 **`"0"` degil, `null`.** Siparis herhangi bir aktivasyon odemediginde (alici hesap zaten vardi ya da baskasinin islemi olusturdu) her iki alan da `null` olur. Buy Energy yanitindaki `activation_cost_trx` ile farkina dikkat edin: orada bu durumda `"0"` metnidir. Burada `"0"` ile karsilastirmak hicbir zaman eslesmez.
 </Note>
 
+<ResponseField name="delegations" type="object[]">
+  Yalnızca 1.000.000 üzerindeki ve parçalar halinde teslim edilen enerji siparişlerinde, sipariş artık `processing` durumunda değilken bulunur: teslim edilen her delegasyon, `txid` ve `volume` değerleriyle. Bu durumda `delegate_txid`, bu listedeki bilinen ilk hash'tir ve yalnızca kendi parçasına aittir; teslimatı buradaki `volume` değerlerini toplayarak kontrol edin. `txid` `null` olabilir: o enerji zaten adrestedir, hash'i daha sonra görünebilir. Tek parça teslim edilen siparişte bu alan yoktur.
+</ResponseField>
+
 <ResponseField name="fail_reason" type="string | null">
   `failed` bir siparişin neden başarısız olduğu, [Get Order](/tr/api-reference/orders/get-order) sayfasındaki **Başarısızlık nedenleri** tablosundan bir kod olarak; diğer durumlarda `null`. Bilmediğiniz bir kodu `internal_error` olarak değerlendirin: yeni kodlar eklenebilir.
 </ResponseField>

@@ -99,6 +99,10 @@ Cabeceras:
   Transacción que delegó el recurso.
 </ResponseField>
 
+<ResponseField name="delegations" type="object[]">
+  Solo en un pedido de energía de más de 1.000.000 entregado por partes, cuando ya no está en `processing`: cada delegación entregada con su `txid` y su `volume`. En ese caso `delegate_txid` es el primer hash conocido de esta lista y corresponde solo a su parte, así que comprueba la entrega sumando `volume` aquí. Un `txid` puede ser `null`: esa energía ya está en la dirección y su hash puede aparecer más tarde en [Obtener orden](/es/api-reference/orders/get-order). Un pedido entregado de una sola vez no tiene este campo.
+</ResponseField>
+
 <ResponseField name="undelegate_txid" type="string | null">
   Transacción que lo recuperó al terminar el alquiler.
 </ResponseField>
