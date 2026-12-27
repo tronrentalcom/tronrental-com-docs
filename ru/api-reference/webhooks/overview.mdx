@@ -450,7 +450,7 @@ description: "Получайте уведомления о событиях ак
 Пакет перестал обслуживать переводы.
 
 <ResponseField name="reason" type="string">
-  `transfer` — пакет исчерпан переводом; `subscription` — его исчерпало суточное списание; `manual` — пакет закрыла поддержка. После `manual` значение `remaining` может быть больше нуля, но эти переводы использовать уже нельзя.
+  `transfer` — пакет исчерпан переводом; `subscription` — его исчерпало суточное списание; `manual` — пакет закрыла поддержка; `deleted` - вы [удалили](/ru/api-reference/transfer-packages/delete) пакет на паузе. После `manual` и `deleted` значение `remaining` может быть больше нуля, но эти переводы использовать уже нельзя.
 </ResponseField>
 
 <ResponseField name="tx_hash" type="string | null">

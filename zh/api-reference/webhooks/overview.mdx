@@ -450,7 +450,7 @@ description: "实时接收账户事件通知"
 套餐已停止为转账服务。
 
 <ResponseField name="reason" type="string">
-  `transfer`——一笔转账用完了套餐；`subscription`——每日扣除用完了套餐；`manual`——客服关闭了套餐。`manual` 时 `remaining` 可能大于零，但这些转账已无法使用。
+  `transfer`——一笔转账用完了套餐；`subscription`——每日扣除用完了套餐；`manual`——客服关闭了套餐；`deleted`：您[删除](/zh/api-reference/transfer-packages/delete)了已暂停的套餐。`manual` 和 `deleted` 时 `remaining` 可能大于零，但这些转账已无法使用。
 </ResponseField>
 
 <ResponseField name="tx_hash" type="string | null">

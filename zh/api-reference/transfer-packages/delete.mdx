@@ -1,0 +1,83 @@
+---
+title: 删除套餐
+api: POST /v1/transfer-packages/{package_id}/delete
+description: "将已结束或已暂停的套餐从列表中永久移除"
+---
+
+## 删除套餐
+
+将一个套餐从您的列表中**永久**移除：它会从主列表、归档和[套餐列表](/zh/api-reference/transfer-packages/list)中消失，且无法恢复。其扣费记录仍保留在账户历史中。
+
+- **已结束**的套餐（`completed`、`expired`、`cancelled`、`failed_refunded`）会立即移除，不扣费也不退款。
+- **已暂停**的套餐会先被关闭，其未使用的转账将作废，**不予退款**。请在 `forfeit` 中传入准确的剩余数量以确认。
+- 生效中的套餐需先[暂停](/zh/api-reference/transfer-packages/pause)，未付款的套餐需先取消。如果套餐仍在激活，请等待其完成。
+
+<Warning>
+  删除已暂停的套餐会使其未使用的转账作废。如需保留，请[恢复](/zh/api-reference/transfer-packages/resume)套餐或让它保持暂停：暂停没有时间限制。
+</Warning>
+
+<Note>
+  团队成员创建的 API 密钥不能调用此接口：请求会被拒绝，返回 `403 AGENT_ROUTE_CLOSED`。请使用控制台或账户所有者的 API 密钥。
+</Note>
+
+### 路径参数
+
+<ParamField path="package_id" type="number" required>
+  套餐 ID，即[套餐列表](/zh/api-reference/transfer-packages/list)中的 `id`
+</ParamField>
+
+### 请求体
+
+<ParamField body="forfeit" type="number" default="0">
+  用于已暂停的套餐：您同意放弃多少笔未使用的转账。必须等于套餐当前的 `remaining`，否则请求会被拒绝并返回 `TRANSFERS_LEFT`，一切保持不变。已结束的套餐无需填写。
+</ParamField>
+
+对于已结束的套餐，请发送空对象：`{}`。
+
+### 响应
+
+<ResponseField name="id" type="number">
+  已删除套餐的 ID。
+</ResponseField>
+
+<ResponseField name="deleted" type="boolean">
+  始终为 `true`。
+</ResponseField>
+
+<ResponseField name="forfeited" type="number">
+  作废了多少笔未使用的转账；已结束的套餐为 `0`。
+</ResponseField>
+
+### 示例
+
+一个已暂停、剩余 310 笔转账的套餐：
+
+```bash
+curl -X POST https://api.tronrental.com/v1/transfer-packages/101/delete \
+  -H "X-API-Key: your_api_key" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "forfeit": 310
+  }'
+```
+
+```json Response
+{
+  "id": 101,
+  "deleted": true,
+  "forfeited": 310
+}
+```
+
+删除已暂停的套餐会发送 [`package.completed`](/zh/api-reference/webhooks/overview) webhook，其中 `reason: "deleted"`。删除已结束的套餐不会发送 webhook。
+
+### 错误
+
+以[标准形式](/zh/errors)返回，错误码位于 `detail.error.code`。出现其中任何一个错误后，一切保持不变。
+
+| 代码 | 状态 | 何时返回 |
+|------|--------|------|
+| `PACKAGE_NOT_FOUND` | `404` | 您的账户没有此 ID 的套餐，或该套餐已被删除 |
+| `PACKAGE_NOT_CLOSED` | `409` | 套餐处于生效中、等待付款、激活中或审核中：请先暂停、取消或等待 |
+| `TRANSFERS_LEFT` | `409` | 套餐已暂停，但 `forfeit` 与其未使用的转账数量不一致。正确的数量见错误消息 |
+| `ADDRESS_BUSY` | `409` | 该地址上有另一项操作正在进行，请一分钟后重试 |

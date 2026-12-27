@@ -1,0 +1,83 @@
+---
+title: Delete Package
+api: POST /v1/transfer-packages/{package_id}/delete
+description: "Remove a closed or paused package from your lists for good"
+---
+
+## Delete Package
+
+Removes one package from your lists **for good**: it disappears from the main list, the archive and [List Packages](/api-reference/transfer-packages/list), and cannot be brought back. Its charges stay in the history of your account.
+
+- A **closed** package (`completed`, `expired`, `cancelled`, `failed_refunded`) is removed at once. Nothing is charged or refunded.
+- A **paused** package is closed first, and its unused transfers are lost **without a refund**. Pass their exact number in `forfeit` to confirm.
+- An active package has to be [paused](/api-reference/transfer-packages/pause) first, an unpaid one cancelled. If a package is still being activated, wait until it finishes.
+
+<Warning>
+  Deleting a paused package burns its unused transfers. To keep them, [resume](/api-reference/transfer-packages/resume) the package or leave it paused: a pause has no time limit.
+</Warning>
+
+<Note>
+  An API key created by a team member cannot call this endpoint: the request is refused with `403 AGENT_ROUTE_CLOSED`. Use the dashboard or an API key of the account owner.
+</Note>
+
+### Path parameters
+
+<ParamField path="package_id" type="number" required>
+  Package ID - the `id` in [List Packages](/api-reference/transfer-packages/list)
+</ParamField>
+
+### Request body
+
+<ParamField body="forfeit" type="number" default="0">
+  For a paused package: how many unused transfers you agree to lose. It must equal the current `remaining` of the package, otherwise the request is refused with `TRANSFERS_LEFT` and nothing changes. Not needed for a closed package.
+</ParamField>
+
+For a closed package send an empty object: `{}`.
+
+### Response
+
+<ResponseField name="id" type="number">
+  ID of the deleted package.
+</ResponseField>
+
+<ResponseField name="deleted" type="boolean">
+  Always `true`.
+</ResponseField>
+
+<ResponseField name="forfeited" type="number">
+  How many unused transfers were lost; `0` for a closed package.
+</ResponseField>
+
+### Example
+
+A paused package with 310 unused transfers:
+
+```bash
+curl -X POST https://api.tronrental.com/v1/transfer-packages/101/delete \
+  -H "X-API-Key: your_api_key" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "forfeit": 310
+  }'
+```
+
+```json Response
+{
+  "id": 101,
+  "deleted": true,
+  "forfeited": 310
+}
+```
+
+Deleting a paused package sends the [`package.completed`](/api-reference/webhooks/overview) webhook with `reason: "deleted"`. Deleting a closed package sends no webhook.
+
+### Errors
+
+Returned in the [standard shape](/errors), under `detail.error.code`. After any of them nothing has changed.
+
+| Code | Status | When |
+|------|--------|------|
+| `PACKAGE_NOT_FOUND` | `404` | Your account has no package with this ID, or it is already deleted |
+| `PACKAGE_NOT_CLOSED` | `409` | The package is active, awaiting payment, being activated or under review: pause it, cancel it or wait |
+| `TRANSFERS_LEFT` | `409` | The package is paused, and `forfeit` does not equal the number of its unused transfers. The message gives the right number |
+| `ADDRESS_BUSY` | `409` | Another operation on the address is in progress - try again in a minute |

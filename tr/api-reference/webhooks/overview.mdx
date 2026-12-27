@@ -450,7 +450,7 @@ Burada bu transfer paketi tükettiyse `status` değeri `completed` olur.
 Paket transferleri karşılamayı bıraktı.
 
 <ResponseField name="reason" type="string">
-  `transfer` — paketi bir transfer tüketti; `subscription` — paketi günlük kesinti tüketti; `manual` — paketi destek ekibi kapattı. `manual` sonrasında `remaining` sıfırdan büyük olabilir, ancak bu transferler artık kullanılamaz.
+  `transfer` — paketi bir transfer tüketti; `subscription` — paketi günlük kesinti tüketti; `manual` — paketi destek ekibi kapattı; `deleted` - duraklatılmış bir paketi [sildiniz](/tr/api-reference/transfer-packages/delete). `manual` ve `deleted` sonrasında `remaining` sıfırdan büyük olabilir, ancak bu transferler artık kullanılamaz.
 </ResponseField>
 
 <ResponseField name="tx_hash" type="string | null">
