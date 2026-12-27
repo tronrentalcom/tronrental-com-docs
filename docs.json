@@ -157,6 +157,7 @@
                   "api-reference/transfer-packages/set-label",
                   "api-reference/transfer-packages/archive",
                   "api-reference/transfer-packages/restore",
+                  "api-reference/transfer-packages/delete",
                   "api-reference/transfer-packages/set-bw",
                   "api-reference/transfer-packages/pause",
                   "api-reference/transfer-packages/resume",
@@ -183,6 +184,7 @@
                   "api-reference/account/deposits",
                   "api-reference/account/withdrawals",
                   "api-reference/account/reports",
+                  "api-reference/account/energy-price-alerts",
                   "api-reference/account/api-key-scopes",
                   "api-reference/account/api-key-limits"
                 ]
@@ -387,6 +389,7 @@
                   "ru/api-reference/transfer-packages/set-label",
                   "ru/api-reference/transfer-packages/archive",
                   "ru/api-reference/transfer-packages/restore",
+                  "ru/api-reference/transfer-packages/delete",
                   "ru/api-reference/transfer-packages/set-bw",
                   "ru/api-reference/transfer-packages/pause",
                   "ru/api-reference/transfer-packages/resume",
@@ -412,6 +415,7 @@
                   "ru/api-reference/account/get-profile",
                   "ru/api-reference/account/deposits",
                   "ru/api-reference/account/withdrawals",
+                  "ru/api-reference/account/energy-price-alerts",
                   "ru/api-reference/account/api-key-scopes",
                   "ru/api-reference/account/api-key-limits"
                 ]
@@ -616,6 +620,7 @@
                   "zh/api-reference/transfer-packages/set-label",
                   "zh/api-reference/transfer-packages/archive",
                   "zh/api-reference/transfer-packages/restore",
+                  "zh/api-reference/transfer-packages/delete",
                   "zh/api-reference/transfer-packages/set-bw",
                   "zh/api-reference/transfer-packages/pause",
                   "zh/api-reference/transfer-packages/resume",
@@ -641,6 +646,7 @@
                   "zh/api-reference/account/get-profile",
                   "zh/api-reference/account/deposits",
                   "zh/api-reference/account/withdrawals",
+                  "zh/api-reference/account/energy-price-alerts",
                   "zh/api-reference/account/api-key-scopes",
                   "zh/api-reference/account/api-key-limits"
                 ]
@@ -845,6 +851,7 @@
                   "es/api-reference/transfer-packages/set-label",
                   "es/api-reference/transfer-packages/archive",
                   "es/api-reference/transfer-packages/restore",
+                  "es/api-reference/transfer-packages/delete",
                   "es/api-reference/transfer-packages/set-bw",
                   "es/api-reference/transfer-packages/pause",
                   "es/api-reference/transfer-packages/resume",
@@ -870,6 +877,7 @@
                   "es/api-reference/account/get-profile",
                   "es/api-reference/account/deposits",
                   "es/api-reference/account/withdrawals",
+                  "es/api-reference/account/energy-price-alerts",
                   "es/api-reference/account/api-key-scopes",
                   "es/api-reference/account/api-key-limits"
                 ]
@@ -1074,6 +1082,7 @@
                   "tr/api-reference/transfer-packages/set-label",
                   "tr/api-reference/transfer-packages/archive",
                   "tr/api-reference/transfer-packages/restore",
+                  "tr/api-reference/transfer-packages/delete",
                   "tr/api-reference/transfer-packages/set-bw",
                   "tr/api-reference/transfer-packages/pause",
                   "tr/api-reference/transfer-packages/resume",
@@ -1099,6 +1108,7 @@
                   "tr/api-reference/account/get-profile",
                   "tr/api-reference/account/deposits",
                   "tr/api-reference/account/withdrawals",
+                  "tr/api-reference/account/energy-price-alerts",
                   "tr/api-reference/account/api-key-scopes",
                   "tr/api-reference/account/api-key-limits"
                 ]
@@ -1303,6 +1313,7 @@
                   "pt/api-reference/transfer-packages/set-label",
                   "pt/api-reference/transfer-packages/archive",
                   "pt/api-reference/transfer-packages/restore",
+                  "pt/api-reference/transfer-packages/delete",
                   "pt/api-reference/transfer-packages/set-bw",
                   "pt/api-reference/transfer-packages/pause",
                   "pt/api-reference/transfer-packages/resume",
@@ -1328,6 +1339,7 @@
                   "pt/api-reference/account/get-profile",
                   "pt/api-reference/account/deposits",
                   "pt/api-reference/account/withdrawals",
+                  "pt/api-reference/account/energy-price-alerts",
                   "pt/api-reference/account/api-key-scopes",
                   "pt/api-reference/account/api-key-limits"
                 ]
@@ -1532,6 +1544,7 @@
                   "hi/api-reference/transfer-packages/set-label",
                   "hi/api-reference/transfer-packages/archive",
                   "hi/api-reference/transfer-packages/restore",
+                  "hi/api-reference/transfer-packages/delete",
                   "hi/api-reference/transfer-packages/set-bw",
                   "hi/api-reference/transfer-packages/pause",
                   "hi/api-reference/transfer-packages/resume",
@@ -1557,6 +1570,7 @@
                   "hi/api-reference/account/get-profile",
                   "hi/api-reference/account/deposits",
                   "hi/api-reference/account/withdrawals",
+                  "hi/api-reference/account/energy-price-alerts",
                   "hi/api-reference/account/api-key-scopes",
                   "hi/api-reference/account/api-key-limits"
                 ]

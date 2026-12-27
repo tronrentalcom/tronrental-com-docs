@@ -140,8 +140,10 @@ Retornados no formato padrão pelos endpoints de [Pacotes de Transferência](/pt
 | Código | Status | Descrição |
 |--------|--------|-------------|
 | `ADDRESS_PAUSED` | `400` | Compra de um pacote: seus pacotes neste endereço estão pausados. Mudança de pacotes: seus pacotes no novo endereço estão pausados. Retome-os primeiro |
-| `PACKAGE_NOT_FOUND` | `404` | Pausa, retomada ou mudança: a conta não tem nenhum pacote no estado exigido no endereço. Nomear, arquivar ou restaurar uma carteira: a conta não tem nenhum pacote no endereço |
+| `PACKAGE_NOT_FOUND` | `404` | Pausa, retomada ou mudança: a conta não tem nenhum pacote no estado exigido no endereço. Nomear, arquivar ou restaurar uma carteira: a conta não tem nenhum pacote no endereço. Excluir um pacote: a conta não tem nenhum pacote com este ID, ou ele já foi excluído |
 | `PACKAGE_NOT_SETTLED` | `400` | Pausa, retomada ou mudança: um pacote no endereço ainda está sendo ativado — tente novamente mais tarde |
+| `PACKAGE_NOT_CLOSED` | `409` | Excluir um pacote: ele está ativo, aguardando pagamento, sendo ativado ou em revisão |
+| `TRANSFERS_LEFT` | `409` | Excluir um pacote: ele está pausado e `forfeit` não é igual ao número de transferências não usadas |
 | `ADDRESS_SHARED` | `400` | Pausa ou mudança: outra conta tem um pacote ativo no endereço |
 | `SMART_MODE_ACTIVE` | `400` | Pausa, retomada ou mudança: o Smart Mode está ativo no endereço (na mudança — o antigo ou o novo) — desative-o primeiro |
 | `ADDRESS_BUSY` | `409` | Outra operação no endereço está em andamento — tente novamente em um minuto |

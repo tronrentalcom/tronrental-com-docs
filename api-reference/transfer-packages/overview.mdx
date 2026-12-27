@@ -38,6 +38,7 @@ If the wallet that sends the transfers changes, [move](/api-reference/transfer-p
 
 - [Name a wallet](/api-reference/transfer-packages/set-label) — your own name for an address, returned in `label` on every package of it.
 - [Archive](/api-reference/transfer-packages/archive) a wallet whose packages are all closed: it leaves the main list with its history kept, and [comes back](/api-reference/transfer-packages/restore) on request. Live packages are never archived.
+- [Delete](/api-reference/transfer-packages/delete) a closed or paused package for good. Unused transfers of a paused package are lost without a refund.
 - [List Packages by Page](/api-reference/transfer-packages/list-page) — the main list or the archive, 20 packages a page, packages that are not closed first.
 
 ### Pricing

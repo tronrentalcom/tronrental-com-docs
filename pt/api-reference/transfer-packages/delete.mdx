@@ -1,0 +1,83 @@
+---
+title: Excluir Pacote
+api: POST /v1/transfer-packages/{package_id}/delete
+description: "Remover para sempre um pacote encerrado ou pausado das suas listas"
+---
+
+## Excluir Pacote
+
+Remove um pacote das suas listas **para sempre**: ele some da lista principal, do arquivo e de [Listar Pacotes](/pt/api-reference/transfer-packages/list), e não pode ser recuperado. As cobranças dele continuam no histórico da sua conta.
+
+- Um pacote **encerrado** (`completed`, `expired`, `cancelled`, `failed_refunded`) é removido na hora. Nada é cobrado nem reembolsado.
+- Um pacote **pausado** é encerrado primeiro, e as transferências não usadas são perdidas **sem reembolso**. Para confirmar, informe o número exato delas em `forfeit`.
+- Um pacote ativo precisa ser [pausado](/pt/api-reference/transfer-packages/pause) antes, e um não pago, cancelado. Se o pacote ainda está sendo ativado, espere terminar.
+
+<Warning>
+  Ao excluir um pacote pausado, as transferências não usadas são perdidas. Para mantê-las, [retome](/pt/api-reference/transfer-packages/resume) o pacote ou deixe-o pausado: a pausa não tem limite de tempo.
+</Warning>
+
+<Note>
+  Uma chave de API criada por um membro da equipe não pode chamar este endpoint: a solicitação é recusada com `403 AGENT_ROUTE_CLOSED`. Use o painel ou uma chave de API do dono da conta.
+</Note>
+
+### Parâmetros de caminho
+
+<ParamField path="package_id" type="number" required>
+  ID do pacote - o campo `id` em [Listar Pacotes](/pt/api-reference/transfer-packages/list)
+</ParamField>
+
+### Corpo da requisição
+
+<ParamField body="forfeit" type="number" default="0">
+  Para um pacote pausado: quantas transferências não usadas você aceita perder. Deve ser igual ao `remaining` atual do pacote; caso contrário, a solicitação é recusada com `TRANSFERS_LEFT` e nada muda. Não é necessário para um pacote encerrado.
+</ParamField>
+
+Para um pacote encerrado, envie um objeto vazio: `{}`.
+
+### Resposta
+
+<ResponseField name="id" type="number">
+  ID do pacote excluído.
+</ResponseField>
+
+<ResponseField name="deleted" type="boolean">
+  Sempre `true`.
+</ResponseField>
+
+<ResponseField name="forfeited" type="number">
+  Quantas transferências não usadas foram perdidas; `0` em um pacote encerrado.
+</ResponseField>
+
+### Exemplo
+
+Um pacote pausado com 310 transferências não usadas:
+
+```bash
+curl -X POST https://api.tronrental.com/v1/transfer-packages/101/delete \
+  -H "X-API-Key: your_api_key" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "forfeit": 310
+  }'
+```
+
+```json Response
+{
+  "id": 101,
+  "deleted": true,
+  "forfeited": 310
+}
+```
+
+Ao excluir um pacote pausado, é enviado o webhook [`package.completed`](/pt/api-reference/webhooks/overview) com `reason: "deleted"`. Ao excluir um pacote encerrado, nenhum webhook é enviado.
+
+### Erros
+
+Retornados no [formato padrão](/pt/errors), em `detail.error.code`. Depois de qualquer um deles, nada mudou.
+
+| Código | Status | Quando |
+|--------|--------|--------|
+| `PACKAGE_NOT_FOUND` | `404` | Sua conta não tem nenhum pacote com este ID, ou ele já foi excluído |
+| `PACKAGE_NOT_CLOSED` | `409` | O pacote está ativo, aguardando pagamento, sendo ativado ou em revisão: pause, cancele ou espere |
+| `TRANSFERS_LEFT` | `409` | O pacote está pausado e `forfeit` não é igual ao número de transferências não usadas. A mensagem informa o número certo |
+| `ADDRESS_BUSY` | `409` | Outra operação no endereço está em andamento - tente novamente em um minuto |

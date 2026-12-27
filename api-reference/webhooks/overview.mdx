@@ -450,7 +450,7 @@ Here `status` is `completed` when this transfer used up the package.
 The package stopped serving transfers.
 
 <ResponseField name="reason" type="string">
-  `transfer` — a transfer used up the package; `subscription` — the daily charge used it up; `manual` — support closed the package. After `manual`, `remaining` can be above zero, but those transfers can no longer be used.
+  `transfer` — a transfer used up the package; `subscription` — the daily charge used it up; `manual` — support closed the package; `deleted` - you [deleted](/api-reference/transfer-packages/delete) a paused package. After `manual` and `deleted`, `remaining` can be above zero, but those transfers can no longer be used.
 </ResponseField>
 
 <ResponseField name="tx_hash" type="string | null">

@@ -450,7 +450,7 @@ description: "अपने खाते की घटनाओं की सू�
 पैकेज ने ट्रांसफ़र की सेवा बंद कर दी।
 
 <ResponseField name="reason" type="string">
-  `transfer` — एक ट्रांसफ़र ने पैकेज खत्म किया; `subscription` — दैनिक कटौती ने उसे खत्म किया; `manual` — सपोर्ट ने पैकेज बंद किया। `manual` के बाद `remaining` शून्य से अधिक हो सकता है, लेकिन वे ट्रांसफ़र अब उपयोग नहीं किए जा सकते।
+  `transfer` — एक ट्रांसफ़र ने पैकेज खत्म किया; `subscription` — दैनिक कटौती ने उसे खत्म किया; `manual` — सपोर्ट ने पैकेज बंद किया; `deleted` - आपने रोका गया पैकेज [हटाया](/hi/api-reference/transfer-packages/delete)। `manual` और `deleted` के बाद `remaining` शून्य से अधिक हो सकता है, लेकिन वे ट्रांसफ़र अब उपयोग नहीं किए जा सकते।
 </ResponseField>
 
 <ResponseField name="tx_hash" type="string | null">

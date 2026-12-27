@@ -1,0 +1,128 @@
+---
+title: Alertas de preço da energia
+api: PATCH /v1/account/alerts
+description: "Escolha quando avisamos você sobre o preço da energia"
+---
+
+## Alertas de preço da energia
+
+Define quando escrevemos sobre o preço da energia: no Telegram, por um dos modos abaixo; por e-mail, um resumo por dia. Os dois ficam desativados até você ativar. As mesmas configurações estão no [painel](https://tronrental.com/pt/dashboard/notifications) e no bot do Telegram, em `/settings`.
+
+Os alertas seguem o preço público da energia. Se a sua conta tem um preço pessoal, ele não os afeta.
+
+`GET /v1/account/alerts` retorna as configurações atuais no mesmo formato da resposta abaixo.
+
+<Note>
+  As mensagens no Telegram exigem um Telegram vinculado; os e-mails, um endereço de e-mail na conta. Uma chave de API criada por um membro da equipe não pode chamar este endpoint: a solicitação é recusada com `403 AGENT_ROUTE_CLOSED`.
+</Note>
+
+### Modos do Telegram
+
+| `mode` | Quando chega uma mensagem |
+|------|------|
+| `off` | Nunca. É o padrão |
+| `daily` | Uma vez por dia às 09:00 UTC: o preço atual, a mínima e a máxima de 24 horas |
+| `below` | Quando o preço fica abaixo do seu `below_sun`. A próxima só chega se o preço voltar a esse valor ou subir acima dele e cair de novo, no máximo uma vez a cada 6 horas |
+| `step` | Quando o preço mudou em `step` desde a última mensagem, para cima ou para baixo, no máximo uma vez a cada 10 minutos |
+| `every` | Quando o preço de 65.000 de energia, arredondado para 0,01 TRX, mudou desde a última mensagem, no máximo uma vez a cada 10 minutos. Podem ser mais de 100 mensagens por dia |
+
+Nos modos `step` e `every`, o primeiro preço depois da escolha do modo é apenas o ponto de partida: ele não gera mensagem.
+
+### Corpo da requisição
+
+Envie apenas o que quer mudar: as outras configurações mantêm seus valores.
+
+<ParamField body="energy_price_alert_telegram" type="object">
+  O modo do Telegram e seus números. Os números dos modos não escolhidos são ignorados.
+
+  <Expandable title="energy_price_alert_telegram">
+    <ParamField body="mode" type="string" required>
+      `off`, `daily`, `below`, `step`, `every`
+    </ParamField>
+    <ParamField body="below_sun" type="number | string">
+      Obrigatório para `below`: o seu preço em SUN por unidade de energia, de 1 a 100, com até 3 casas decimais
+    </ParamField>
+    <ParamField body="step" type="number">
+      Obrigatório para `step`: `3`, `5` ou `10` quando `step_unit` é `sun`; `10`, `20` ou `30` quando é `percent`
+    </ParamField>
+    <ParamField body="step_unit" type="string">
+      Obrigatório para `step`: `sun` ou `percent`
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+<ParamField body="energy_price_alert_email_enabled" type="boolean">
+  Um e-mail por dia às 09:00 UTC: o preço atual, a mínima e a máxima de 24 horas.
+</ParamField>
+
+<ParamField body="energy_price_alert_unit" type="string">
+  Como o preço aparece nas mensagens: `trx` (padrão), TRX por 65.000 de energia, cerca de uma transferência de USDT; `sun`, SUN por unidade de energia; `both`, os dois.
+</ParamField>
+
+<ParamField body="energy_price_alert_telegram_enabled" type="boolean">
+  O interruptor anterior, ainda aceito. `true` mantém o modo escolhido ou define `every` se estava em `off`; `false` define `off`. É ignorado quando `energy_price_alert_telegram` é enviado.
+</ParamField>
+
+### Resposta
+
+Todas as configurações de notificação da conta. Os campos `energy_price_alert_*` estão descritos acima; `energy_price_alert_telegram_enabled` é `true` quando o modo não é `off`. Os demais são o alerta de saldo baixo (`alert_*`), os e-mails sobre depósitos (`deposit_email_*`) e se a conta tem e-mail e Telegram vinculado (`has_email`, `has_telegram`).
+
+### Exemplo
+
+Avise quando a energia custar menos de 15,5 SUN:
+
+```bash
+curl -X PATCH https://api.tronrental.com/v1/account/alerts \
+  -H "X-API-Key: your_api_key" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "energy_price_alert_telegram": {
+      "mode": "below",
+      "below_sun": "15.5"
+    }
+  }'
+```
+
+```json Response
+{
+  "alert_threshold_trx": "100",
+  "alert_email_enabled": true,
+  "alert_telegram_enabled": false,
+  "deposit_email_enabled": true,
+  "deposit_email_admin_disabled": false,
+  "energy_price_alert_email_enabled": false,
+  "energy_price_alert_telegram_enabled": true,
+  "energy_price_alert_telegram": {
+    "mode": "below",
+    "below_sun": "15.5",
+    "step": null,
+    "step_unit": null
+  },
+  "energy_price_alert_unit": "trx",
+  "has_email": true,
+  "has_telegram": true
+}
+```
+
+O corpo para receber uma mensagem a cada mudança de 10%:
+
+```json
+{
+  "energy_price_alert_telegram": {
+    "mode": "step",
+    "step": 10,
+    "step_unit": "percent"
+  }
+}
+```
+
+### Erros
+
+`400` vem como `{"detail": "..."}` com uma mensagem de texto. Depois de qualquer erro, nada mudou.
+
+| Status | Quando |
+|------|------|
+| `400` | Um modo do Telegram é ativado, mas a conta não tem Telegram vinculado |
+| `400` | Os e-mails são ativados, mas a conta não tem endereço de e-mail |
+| `400` | Falta `below_sun` para `below`, ou `step` com `step_unit` não é um dos valores acima |
+| `422` | Um valor não permitido, por exemplo um `mode` desconhecido ou `below_sun` acima de 100 |

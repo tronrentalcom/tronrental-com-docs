@@ -1,0 +1,83 @@
+---
+title: Paketi Sil
+api: POST /v1/transfer-packages/{package_id}/delete
+description: "Kapanmış veya duraklatılmış bir paketi listelerinizden kalıcı olarak kaldırın"
+---
+
+## Paketi Sil
+
+Bir paketi listelerinizden **kalıcı olarak** kaldırır: paket ana listeden, arşivden ve [Paketleri Listele](/tr/api-reference/transfer-packages/list) yanıtından çıkar ve geri getirilemez. Ücretleri hesabınızın geçmişinde kalır.
+
+- **Kapanmış** bir paket (`completed`, `expired`, `cancelled`, `failed_refunded`) hemen kaldırılır. Ücret alınmaz, iade yapılmaz.
+- **Duraklatılmış** bir paket önce kapatılır ve kullanılmamış transferleri **para iadesi olmadan** silinir. Onaylamak için bunların tam sayısını `forfeit` alanında gönderin.
+- Aktif bir paketi önce [duraklatın](/tr/api-reference/transfer-packages/pause), ödenmemiş bir paketi iptal edin. Paket hâlâ etkinleştiriliyorsa bitmesini bekleyin.
+
+<Warning>
+  Duraklatılmış bir paketi silmek, kullanılmamış transferlerini yok eder. Onları korumak için paketi [devam ettirin](/tr/api-reference/transfer-packages/resume) veya duraklatılmış bırakın: duraklatmanın süre sınırı yoktur.
+</Warning>
+
+<Note>
+  Bir ekip üyesinin oluşturduğu API anahtarı bu uç noktayı çağıramaz: istek `403 AGENT_ROUTE_CLOSED` ile reddedilir. Paneli veya hesap sahibinin API anahtarını kullanın.
+</Note>
+
+### Yol parametreleri
+
+<ParamField path="package_id" type="number" required>
+  Paket ID'si - [Paketleri Listele](/tr/api-reference/transfer-packages/list) yanıtındaki `id`
+</ParamField>
+
+### İstek gövdesi
+
+<ParamField body="forfeit" type="number" default="0">
+  Duraklatılmış bir paket için: kaç kullanılmamış transferi kaybetmeyi kabul ettiğiniz. Paketin güncel `remaining` değerine eşit olmalıdır; aksi halde istek `TRANSFERS_LEFT` ile reddedilir ve hiçbir şey değişmez. Kapanmış bir paket için gerekmez.
+</ParamField>
+
+Kapanmış bir paket için boş bir nesne gönderin: `{}`.
+
+### Yanıt
+
+<ResponseField name="id" type="number">
+  Silinen paketin ID'si.
+</ResponseField>
+
+<ResponseField name="deleted" type="boolean">
+  Her zaman `true`.
+</ResponseField>
+
+<ResponseField name="forfeited" type="number">
+  Kaç kullanılmamış transferin silindiği; kapanmış bir pakette `0`.
+</ResponseField>
+
+### Örnek
+
+310 kullanılmamış transferi olan duraklatılmış bir paket:
+
+```bash
+curl -X POST https://api.tronrental.com/v1/transfer-packages/101/delete \
+  -H "X-API-Key: your_api_key" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "forfeit": 310
+  }'
+```
+
+```json Response
+{
+  "id": 101,
+  "deleted": true,
+  "forfeited": 310
+}
+```
+
+Duraklatılmış bir paket silindiğinde `reason: "deleted"` ile [`package.completed`](/tr/api-reference/webhooks/overview) webhook'u gönderilir. Kapanmış bir paket silindiğinde webhook gönderilmez.
+
+### Hatalar
+
+[Standart biçimde](/tr/errors), `detail.error.code` altında döner. Bunların herhangi birinden sonra hiçbir şey değişmemiştir.
+
+| Kod | Durum | Ne zaman |
+|------|--------|------|
+| `PACKAGE_NOT_FOUND` | `404` | Hesabınızda bu ID'ye sahip bir paket yok veya paket zaten silinmiş |
+| `PACKAGE_NOT_CLOSED` | `409` | Paket aktif, ödeme bekliyor, etkinleştiriliyor veya incelemede: duraklatın, iptal edin veya bekleyin |
+| `TRANSFERS_LEFT` | `409` | Paket duraklatılmış ve `forfeit` kullanılmamış transfer sayısına eşit değil. Doğru sayı mesajda yer alır |
+| `ADDRESS_BUSY` | `409` | Adreste başka bir işlem sürüyor - bir dakika sonra yeniden deneyin |

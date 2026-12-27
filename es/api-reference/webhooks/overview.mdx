@@ -450,7 +450,7 @@ Aquí `status` es `completed` cuando esta transferencia agotó el paquete.
 El paquete dejó de cubrir transferencias.
 
 <ResponseField name="reason" type="string">
-  `transfer`: una transferencia agotó el paquete; `subscription`: lo agotó el cargo diario; `manual`: soporte cerró el paquete. Tras `manual`, `remaining` puede ser mayor que cero, pero esas transferencias ya no se pueden usar.
+  `transfer`: una transferencia agotó el paquete; `subscription`: lo agotó el cargo diario; `manual`: soporte cerró el paquete; `deleted`: [eliminaste](/es/api-reference/transfer-packages/delete) un paquete en pausa. Tras `manual` y `deleted`, `remaining` puede ser mayor que cero, pero esas transferencias ya no se pueden usar.
 </ResponseField>
 
 <ResponseField name="tx_hash" type="string | null">

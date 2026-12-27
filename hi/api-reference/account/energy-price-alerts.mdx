@@ -1,0 +1,128 @@
+---
+title: ऊर्जा मूल्य अलर्ट
+api: PATCH /v1/account/alerts
+description: "चुनें कि ऊर्जा की कीमत के बारे में आपको कब बताया जाए"
+---
+
+## ऊर्जा मूल्य अलर्ट
+
+तय करता है कि ऊर्जा की कीमत के बारे में आपको कब लिखा जाए: Telegram में नीचे के किसी एक मोड के अनुसार, ईमेल पर दिन में एक सारांश। जब तक आप चालू न करें, दोनों बंद रहते हैं। यही सेटिंग्स [डैशबोर्ड](https://tronrental.com/hi/dashboard/notifications) में और Telegram बॉट के `/settings` में हैं।
+
+अलर्ट ऊर्जा की सार्वजनिक कीमत पर चलते हैं। यदि आपके खाते की व्यक्तिगत कीमत है, तो उसका इन पर असर नहीं पड़ता।
+
+`GET /v1/account/alerts` मौजूदा सेटिंग्स नीचे दिए रिस्पॉन्स के रूप में ही लौटाता है।
+
+<Note>
+  Telegram संदेशों के लिए खाते से जुड़ा Telegram चाहिए, ईमेल के लिए खाते में ईमेल पता। टीम सदस्य की बनाई API कुंजी इस एंडपॉइंट को कॉल नहीं कर सकती: अनुरोध `403 AGENT_ROUTE_CLOSED` के साथ अस्वीकार हो जाता है।
+</Note>
+
+### Telegram मोड
+
+| `mode` | संदेश कब आता है |
+|------|------|
+| `off` | कभी नहीं। डिफ़ॉल्ट यही है |
+| `daily` | दिन में एक बार 09:00 UTC पर: मौजूदा कीमत, 24 घंटे का न्यूनतम और अधिकतम |
+| `below` | जब कीमत आपके `below_sun` से नीचे जाए। अगला संदेश तभी आता है जब कीमत उस स्तर तक या उससे ऊपर लौटकर फिर गिरे, 6 घंटे में अधिकतम एक बार |
+| `step` | जब कीमत पिछले संदेश से `step` जितनी बदल जाए, ऊपर या नीचे, 10 मिनट में अधिकतम एक बार |
+| `every` | जब 65,000 ऊर्जा की कीमत (0.01 TRX तक पूर्णांकित) पिछले संदेश से बदल जाए, 10 मिनट में अधिकतम एक बार। दिन में 100 से ज़्यादा संदेश हो सकते हैं |
+
+`step` और `every` मोड में, मोड चुनने के बाद की पहली कीमत केवल शुरुआती बिंदु है: उस पर संदेश नहीं आता।
+
+### अनुरोध बॉडी
+
+केवल वही भेजें जो बदलना है: बाकी सेटिंग्स वैसी ही रहती हैं।
+
+<ParamField body="energy_price_alert_telegram" type="object">
+  Telegram मोड और उसकी संख्याएँ। न चुने गए मोड की संख्याएँ अनदेखी की जाती हैं।
+
+  <Expandable title="energy_price_alert_telegram">
+    <ParamField body="mode" type="string" required>
+      `off`, `daily`, `below`, `step`, `every`
+    </ParamField>
+    <ParamField body="below_sun" type="number | string">
+      `below` के लिए ज़रूरी: ऊर्जा की प्रति इकाई SUN में आपकी कीमत, 1 से 100 तक, अधिकतम 3 दशमलव स्थान
+    </ParamField>
+    <ParamField body="step" type="number">
+      `step` के लिए ज़रूरी: `step_unit` `sun` हो तो `3`, `5` या `10`; `percent` हो तो `10`, `20` या `30`
+    </ParamField>
+    <ParamField body="step_unit" type="string">
+      `step` के लिए ज़रूरी: `sun` या `percent`
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+<ParamField body="energy_price_alert_email_enabled" type="boolean">
+  दिन में एक ईमेल, 09:00 UTC पर: मौजूदा कीमत, 24 घंटे का न्यूनतम और अधिकतम।
+</ParamField>
+
+<ParamField body="energy_price_alert_unit" type="string">
+  संदेशों में कीमत कैसे दिखे: `trx` (डिफ़ॉल्ट) - 65,000 ऊर्जा के लिए TRX, लगभग एक USDT ट्रांसफ़र; `sun` - ऊर्जा की प्रति इकाई SUN; `both` - दोनों।
+</ParamField>
+
+<ParamField body="energy_price_alert_telegram_enabled" type="boolean">
+  पहले वाला चालू/बंद स्विच, अब भी स्वीकार होता है। `true` चुना हुआ मोड बनाए रखता है, या मोड `off` हो तो `every` कर देता है; `false` मोड को `off` करता है। `energy_price_alert_telegram` भेजने पर इसे अनदेखा किया जाता है।
+</ParamField>
+
+### रिस्पॉन्स
+
+खाते की सभी सूचना सेटिंग्स। `energy_price_alert_*` फ़ील्ड ऊपर बताए गए हैं; मोड `off` न हो तो `energy_price_alert_telegram_enabled` `true` होता है। बाकी हैं कम बैलेंस का अलर्ट (`alert_*`), जमा के ईमेल (`deposit_email_*`), और खाते में ईमेल व जुड़ा Telegram है या नहीं (`has_email`, `has_telegram`)।
+
+### उदाहरण
+
+जब ऊर्जा 15.5 SUN से सस्ती हो तब बताएँ:
+
+```bash
+curl -X PATCH https://api.tronrental.com/v1/account/alerts \
+  -H "X-API-Key: your_api_key" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "energy_price_alert_telegram": {
+      "mode": "below",
+      "below_sun": "15.5"
+    }
+  }'
+```
+
+```json Response
+{
+  "alert_threshold_trx": "100",
+  "alert_email_enabled": true,
+  "alert_telegram_enabled": false,
+  "deposit_email_enabled": true,
+  "deposit_email_admin_disabled": false,
+  "energy_price_alert_email_enabled": false,
+  "energy_price_alert_telegram_enabled": true,
+  "energy_price_alert_telegram": {
+    "mode": "below",
+    "below_sun": "15.5",
+    "step": null,
+    "step_unit": null
+  },
+  "energy_price_alert_unit": "trx",
+  "has_email": true,
+  "has_telegram": true
+}
+```
+
+हर 10% बदलाव पर संदेश के लिए बॉडी:
+
+```json
+{
+  "energy_price_alert_telegram": {
+    "mode": "step",
+    "step": 10,
+    "step_unit": "percent"
+  }
+}
+```
+
+### त्रुटियाँ
+
+`400` सामान्य संदेश के साथ `{"detail": "..."}` के रूप में आता है। किसी भी त्रुटि के बाद कुछ नहीं बदला होता।
+
+| स्थिति | कब |
+|------|------|
+| `400` | Telegram मोड चालू किया गया, पर खाते से Telegram जुड़ा नहीं है |
+| `400` | ईमेल चालू किया गया, पर खाते में ईमेल पता नहीं है |
+| `400` | `below` के लिए `below_sun` नहीं भेजा गया, या `step` और `step_unit` ऊपर दिए मानों में से नहीं हैं |
+| `422` | अमान्य मान, जैसे अज्ञात `mode` या 100 से अधिक `below_sun` |
