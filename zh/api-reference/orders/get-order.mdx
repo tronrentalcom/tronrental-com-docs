@@ -34,6 +34,10 @@ description: "通过 ID 查询能量或带宽订单的状态"
 **是 `null`，不是 `"0"`。** 当订单未支付激活时（接收方账户已存在，或由他人的交易创建），两个字段均为 `null`。请注意与 Buy Energy 响应中 `activation_cost_trx` 的区别：那里此种情况为字符串 `"0"`。在此接口用 `"0"` 比较将永远不会匹配。
 </Note>
 
+<ResponseField name="delegations" type="object[]">
+  仅出现在超过 1,000,000 且分批交付的能量订单上，并且订单已不再是 `processing`：列出每一笔已交付的委托及其 `txid` 和 `volume`。此时 `delegate_txid` 是该列表中第一个已知的哈希，只对应它自己的那一部分，因此请将这里的 `volume` 相加来核对交付量。`txid` 可能为 `null`：这部分能量已在地址上，其哈希可能稍后出现。一次性交付的订单没有此字段。
+</ResponseField>
+
 <ResponseField name="fail_reason" type="string | null">
   `failed` 订单失败的原因，取值为 [Get Order](/zh/api-reference/orders/get-order) 页面 **失败原因** 表中的代码；其他状态下为 `null`。遇到不认识的代码按 `internal_error` 处理：今后可能新增代码。
 </ResponseField>

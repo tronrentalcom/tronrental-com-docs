@@ -71,6 +71,10 @@ Delega energia ao endereço TRON especificado. O custo é deduzido do saldo da s
   `unknown_delivered`.
 </ResponseField>
 
+<ResponseField name="delegations" type="object[]">
+  Apenas em um pedido de energia acima de 1.000.000 entregue em partes, quando ele já não está em `processing`: cada delegação entregue com seu `txid` e `volume`. Nesse caso, `txid` é o primeiro hash conhecido desta lista e se refere somente à sua parte, então confira a entrega somando `volume` aqui. Um `txid` pode ser `null`: essa energia já está no endereço, e o hash pode aparecer mais tarde em [Obter pedido](/pt/api-reference/orders/get-order). Um pedido entregue de uma só vez não tem este campo.
+</ResponseField>
+
 <ResponseField name="price_trx" type="string">
   Total cost charged from your balance, in TRX
 </ResponseField>

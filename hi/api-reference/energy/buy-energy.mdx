@@ -69,6 +69,10 @@ description: "TRON एड्रेस के लिए एनर्जी खर
   Delegation broadcast के बाद on-chain transaction id। `provider_outcome` के `unknown_delivered` होने पर खाली रहता है।
 </ResponseField>
 
+<ResponseField name="delegations" type="object[]">
+  केवल 1,000,000 से अधिक के उस ऊर्जा ऑर्डर पर, जो हिस्सों में डिलीवर हुआ और अब `processing` में नहीं है: डिलीवर हुआ हर डेलिगेशन, अपने `txid` और `volume` के साथ। तब `txid` इस सूची का पहला ज्ञात हैश होता है और केवल अपने हिस्से का होता है, इसलिए डिलीवरी जाँचने के लिए यहाँ के `volume` जोड़ें। `txid` `null` हो सकता है: वह ऊर्जा पते पर पहुँच चुकी है, और उसका हैश बाद में [ऑर्डर प्राप्त करें](/hi/api-reference/orders/get-order) में आ सकता है। एक ही बार में डिलीवर हुए ऑर्डर में यह फ़ील्ड नहीं होता।
+</ResponseField>
+
 <ResponseField name="price_trx" type="string">
   Total cost charged from your balance, in TRX
 </ResponseField>

@@ -99,6 +99,10 @@ description: "实时接收账户事件通知"
   委托该资源的交易。
 </ResponseField>
 
+<ResponseField name="delegations" type="object[]">
+  仅出现在超过 1,000,000 且分批交付的能量订单上，并且订单已不再是 `processing`：列出每一笔已交付的委托及其 `txid` 和 `volume`。此时 `delegate_txid` 是该列表中第一个已知的哈希，只对应它自己的那一部分，因此请将这里的 `volume` 相加来核对交付量。`txid` 可能为 `null`：这部分能量已在地址上，其哈希可能稍后出现在 [查询订单](/zh/api-reference/orders/get-order) 中。一次性交付的订单没有此字段。
+</ResponseField>
+
 <ResponseField name="undelegate_txid" type="string | null">
   租期结束后收回该资源的交易。
 </ResponseField>

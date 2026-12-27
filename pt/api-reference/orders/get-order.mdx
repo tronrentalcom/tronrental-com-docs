@@ -34,6 +34,10 @@ Retorna o objeto completo do pedido, incluindo `status`, `type`, `volume`, `pric
 **`null`, nao `"0"`.** Ambos os campos sao `null` quando o pedido nao pagou nenhuma ativacao: a conta destinataria ja existia ou foi criada pela transacao de outra pessoa. Atencao a diferenca em relacao a `activation_cost_trx` na resposta de Buy Energy, que nesse caso e a string `"0"`: comparar com `"0"` aqui nunca daria correspondencia.
 </Note>
 
+<ResponseField name="delegations" type="object[]">
+  Apenas em um pedido de energia acima de 1.000.000 entregue em partes, quando ele já não está em `processing`: cada delegação entregue com seu `txid` e `volume`. Nesse caso, `delegate_txid` é o primeiro hash conhecido desta lista e se refere somente à sua parte, então confira a entrega somando `volume` aqui. Um `txid` pode ser `null`: essa energia já está no endereço, e o hash pode aparecer mais tarde. Um pedido entregue de uma só vez não tem este campo.
+</ResponseField>
+
 <ResponseField name="fail_reason" type="string | null">
   Por que um pedido `failed` falhou, como um código da tabela **Motivos de falha** em [Get Order](/pt/api-reference/orders/get-order); `null` em qualquer outro status. Trate um código desconhecido como `internal_error`: novos códigos podem ser adicionados.
 </ResponseField>

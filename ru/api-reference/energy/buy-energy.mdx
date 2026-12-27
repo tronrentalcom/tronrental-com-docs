@@ -61,6 +61,10 @@ description: "Покупка энергии для адреса TRON"
   `unknown_delivered`.
 </ResponseField>
 
+<ResponseField name="delegations" type="object[]">
+  Только у заказа энергии больше 1 000 000, доставленного частями, когда он уже не `processing`: каждая доставленная делегация с её `txid` и `volume`. В `txid` тогда первый известный хеш из этого списка, и он относится только к своей части, поэтому доставку проверяйте по сумме `volume` здесь. `txid` может быть `null`: эта энергия уже на адресе, а хеш может появиться позже в [Получить заказ](/ru/api-reference/orders/get-order). У заказа, доставленного целиком, этого поля нет.
+</ResponseField>
+
 <ResponseField name="price_trx" type="string">
   Сумма, списанная с баланса, в TRX
 </ResponseField>
