@@ -6,6 +6,30 @@ rss: true
 
 Novos recursos e mudanças no site da TronRental, no seu painel e na API. Filtre por tag ou assine o feed RSS.
 
+<Update label="2026-12-28" description="Cotação do USDT sem taxa" tags={["Payments", "Withdrawals"]}>
+O USDT agora é convertido em TRX pela cotação atual da Binance, sem taxa. Antes, 2% eram acrescentados à cotação, então o mesmo depósito em USDT agora traz 2% a mais de TRX para o seu saldo. A mesma cotação vale para faturas e pacotes de transferência pagos em USDT e também para saques em USDT. [Depósitos](/pt/api-reference/account/deposits)
+</Update>
+
+<Update label="2026-12-28" description="Reembolso de uma ativação que não entrou em um bloco" tags={["API"]}>
+Se a transação de ativação não entrar em um bloco, por exemplo porque outra pessoa ativou o endereço nos mesmos segundos, a cobrança volta automaticamente para o seu saldo. Cerca de 3 minutos após o primeiro evento `activation.updated`, chega um segundo, com o mesmo `data.id` e com `cost_trx` igual a `0`. Se você controla os gastos por webhooks, considere os dois eventos. [Webhooks — visão geral](/pt/api-reference/webhooks/overview)
+</Update>
+
+<Update label="2026-12-27" description="Hashes de delegação em pedidos grandes de energia" tags={["Energy", "API"]}>
+Um pedido de energia acima de 1.000.000 pode ser entregue em partes. A API e o webhook `order.updated` agora retornam para esses pedidos a lista `delegations`: o `txid` e o `volume` de cada parte. O campo `delegate_txid` traz o primeiro hash conhecido dessa lista. [Obter pedido](/pt/api-reference/orders/get-order)
+</Update>
+
+<Update label="2026-12-27" description="Alertas de preço da energia: escolha quando recebê-los" tags={["Energy", "API"]}>
+Receba o preço da energia no Telegram uma vez por dia, quando ele cair abaixo do preço que você definir, quando mudar no valor que você escolher ou a cada mudança. O modo é escolhido no painel, no bot do Telegram ou pela API. Até você escolher um modo, os alertas ficam desativados. [Alertas de preço da energia](/pt/api-reference/account/energy-price-alerts)
+</Update>
+
+<Update label="2026-12-27" description="Exclusão de pacotes de transferência" tags={["Transfer Packages", "API"]}>
+Remova para sempre um pacote encerrado ou pausado da sua lista e do arquivo, no painel ou pela API. Ao excluir um pacote pausado, as transferências não usadas são perdidas sem reembolso, por isso é preciso confirmar o número delas. [Excluir Pacote](/pt/api-reference/transfer-packages/delete)
+</Update>
+
+<Update label="2026-12-25" description="Energy Broadcaster: alteração de permissões da conta" tags={["Broadcaster", "Bandwidth"]}>
+Agora é possível alterar as permissões da conta pelo Energy Broadcaster: o endereço do remetente recebe largura de banda para essa transação, assim como para uma transferência de TRX. A taxa da rede pela alteração de permissões, 100 TRX, continua sendo paga pelo remetente. [Energy Broadcaster](https://tronrental.com/pt/energy-broadcaster)
+</Update>
+
 <Update label="2026-12-23" description="Aluguel de energia a partir de 5 minutos" tags={["Energy", "API"]}>
 Alugue energia por qualquer prazo de 5 a 59 minutos, e não apenas por uma hora: no site, no bot do Telegram e pela API, em que `duration` aceita qualquer número inteiro de minutos de `5m` a `59m`. Os prazos em minutos são pagos com o seu saldo; com uma fatura, a energia continua sendo comprada por uma hora. [Comprar energia TRON](https://tronrental.com/pt/buy-tron-energy)
 </Update>

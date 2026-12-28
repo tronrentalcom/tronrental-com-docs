@@ -6,6 +6,30 @@ rss: true
 
 TronRental web sitesindeki, kontrol panelinizdeki ve API'deki yeni özellikler ve değişiklikler. Etikete göre filtreleyebilir veya RSS akışına abone olabilirsiniz.
 
+<Update label="2026-12-28" description="Komisyonsuz USDT kuru" tags={["Payments", "Withdrawals"]}>
+USDT artık güncel Binance kuru üzerinden, komisyonsuz olarak TRX'e çevrilir. Önceden kura %2 ekleniyordu; bu nedenle aynı USDT yatırma işlemi artık bakiyenize %2 daha fazla TRX getirir. USDT ile ödenen faturalar ve transfer paketleri ile USDT çekimleri de aynı kurla hesaplanır. [Yatırmalar](/tr/api-reference/account/deposits)
+</Update>
+
+<Update label="2026-12-28" description="Bloğa girmeyen etkinleştirme için iade" tags={["API"]}>
+Etkinleştirme işlemi bir bloğa girmezse, örneğin adresi aynı saniyelerde başka biri etkinleştirdiyse, alınan ücret otomatik olarak bakiyenize döner. İlk `activation.updated` olayından yaklaşık 3 dakika sonra, aynı `data.id` ile ve `cost_trx` değeri `0` olan ikinci bir olay gelir. Harcamalarınızı webhook'larla takip ediyorsanız iki olayı da dikkate alın. [Webhook'lara genel bakış](/tr/api-reference/webhooks/overview)
+</Update>
+
+<Update label="2026-12-27" description="Büyük enerji siparişlerinde delegasyon hash'leri" tags={["Energy", "API"]}>
+1.000.000 üzerindeki bir enerji siparişi parçalar halinde teslim edilebilir. API ve `order.updated` webhook'u artık bu siparişler için `delegations` listesini döndürür: her parçanın `txid` ve `volume` değerleri. `delegate_txid` alanı bu listedeki bilinen ilk hash'i içerir. [Sipariş Durumu](/tr/api-reference/orders/get-order)
+</Update>
+
+<Update label="2026-12-27" description="Enerji fiyatı uyarıları: ne zaman alacağınızı seçin" tags={["Energy", "API"]}>
+Enerji fiyatını Telegram'da günde bir kez, belirlediğiniz fiyatın altına düştüğünde, belirlediğiniz adım kadar değiştiğinde veya her değişiklikte alın. Mod panelde, Telegram botunda veya API üzerinden seçilir. Siz bir mod seçene kadar uyarılar kapalıdır. [Enerji fiyatı uyarıları](/tr/api-reference/account/energy-price-alerts)
+</Update>
+
+<Update label="2026-12-27" description="Transfer paketlerini silme" tags={["Transfer Packages", "API"]}>
+Kapanmış veya duraklatılmış bir paketi panelden ya da API üzerinden listenizden ve arşivden kalıcı olarak kaldırın. Duraklatılmış bir paket silindiğinde kullanılmamış transferler para iadesi olmadan silinir, bu yüzden sayılarını onaylamanız gerekir. [Paketi Sil](/tr/api-reference/transfer-packages/delete)
+</Update>
+
+<Update label="2026-12-25" description="Energy Broadcaster: hesap izinlerini değiştirme" tags={["Broadcaster", "Bandwidth"]}>
+Artık hesap izinlerini Energy Broadcaster üzerinden değiştirebilirsiniz: gönderen adres, TRX transferinde olduğu gibi bu işlem için de bant genişliği alır. İzin değişikliğinin 100 TRX tutarındaki ağ ücretini yine gönderen öder. [Energy Broadcaster](https://tronrental.com/tr/energy-broadcaster)
+</Update>
+
 <Update label="2026-12-23" description="5 dakikadan başlayan enerji kiralama" tags={["Energy", "API"]}>
 Enerjiyi yalnızca bir saat için değil, 5 ila 59 dakika arasındaki her süre için kiralayın: web sitesinde, Telegram botunda ve API üzerinden. API'de `duration`, `5m` ile `59m` arasında herhangi bir tam dakika sayısını kabul eder. Dakikalık süreler bakiyenizden ödenir; fatura ile enerji hâlâ bir saatliğine satın alınır. [TRON Enerji Satın Al](https://tronrental.com/tr/buy-tron-energy)
 </Update>

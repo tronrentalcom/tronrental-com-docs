@@ -6,6 +6,30 @@ rss: true
 
 TronRental 网站、控制台和 API 的新功能与变更。可按标签筛选，或订阅 RSS 源。
 
+<Update label="2026-12-28" description="USDT 汇率不再收取手续费" tags={["Payments", "Withdrawals"]}>
+USDT 现按 Binance 当前汇率兑换为 TRX，不收取手续费。此前汇率会额外加收 2%，因此同样金额的 USDT 充值，现在到账的 TRX 多 2%。以 USDT 支付的账单和转账套餐，以及 USDT 提现，也使用同一汇率。[充值](/zh/api-reference/account/deposits)
+</Update>
+
+<Update label="2026-12-28" description="激活交易未进入区块时自动退款" tags={["API"]}>
+如果激活交易未能进入区块，例如在同一时刻已有其他人激活了该地址，扣费会自动退回您的余额。在第一个 `activation.updated` 事件约 3 分钟后，会发送第二个事件，其 `data.id` 相同，`cost_trx` 为 `0`。如果您根据 Webhook 统计支出，请同时处理这两个事件。[Webhook 概览](/zh/api-reference/webhooks/overview)
+</Update>
+
+<Update label="2026-12-27" description="大额能量订单的委托哈希" tags={["Energy", "API"]}>
+超过 1,000,000 的能量订单可能分批交付。对于此类订单，API 和 `order.updated` Webhook 现在会返回 `delegations` 列表，包含每一批的 `txid` 和 `volume`。`delegate_txid` 字段为该列表中第一个已知的哈希。[查询订单](/zh/api-reference/orders/get-order)
+</Update>
+
+<Update label="2026-12-27" description="能量价格提醒：自行选择接收时机" tags={["Energy", "API"]}>
+在 Telegram 中接收能量价格：每天一次、价格低于您设定的价格时、价格变动达到您设定的幅度时，或每次变动时。可在控制台、Telegram 机器人中或通过 API 选择模式。在您选择模式之前，提醒处于关闭状态。[能量价格提醒](/zh/api-reference/account/energy-price-alerts)
+</Update>
+
+<Update label="2026-12-27" description="删除转账套餐" tags={["Transfer Packages", "API"]}>
+可在控制台或通过 API，将已结束或已暂停的套餐从列表和归档中永久移除。删除已暂停的套餐时，未使用的转账将作废且不予退款，因此需要您确认其数量。[删除套餐](/zh/api-reference/transfer-packages/delete)
+</Update>
+
+<Update label="2026-12-25" description="Energy Broadcaster：修改账户权限" tags={["Broadcaster", "Bandwidth"]}>
+现在可以通过 Energy Broadcaster 修改账户权限：与 TRX 转账一样，发送方地址会获得此类交易所需的带宽。修改权限的网络费用 100 TRX 仍由发送方支付。[Energy Broadcaster](https://tronrental.com/zh/energy-broadcaster)
+</Update>
+
 <Update label="2026-12-23" description="能量租赁最短 5 分钟" tags={["Energy", "API"]}>
 可租用 5 至 59 分钟之间任意时长的能量，而不再只能租用一小时：在网站、Telegram 机器人中均可购买，也可通过 API 购买，其中 `duration` 接受 `5m` 至 `59m` 之间的任意整数分钟。分钟时长从余额支付；通过账单购买的能量仍为一小时。[购买 TRON 能量](https://tronrental.com/zh/buy-tron-energy)
 </Update>
