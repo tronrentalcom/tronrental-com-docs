@@ -99,6 +99,8 @@ console.log(await resp.json());
 | `403` | `FORBIDDEN` | API anahtarında `buy_energy` kapsamı yok |
 | `404` | `NOT_FOUND` | Hesabınızda bu kimliğe sahip bir enerji kuralı yok (veya kural silinmiş) |
 | `409` | `AUTOREFILL_IN_PROGRESS` | Bu kural için şu anda bir dolum satın alınıyor — bir dakika sonra yeniden deneyin |
+| `409` | `AUTOREFILL_SMART_MODE_ON` | Enerji kuralı oluşturma veya kuralı `active` yapma: adreste Smart Mode açık. Önce onu duraklatın veya silin |
+| `409` | `ADDRESS_BUSY` | Adreste başka bir işlem sürüyor. Bir dakika sonra yeniden deneyin |
 | `422` | — | Bir değer aralık dışında ya da `status` değeri `"active"` veya `"paused"` değil |
 
 ```json

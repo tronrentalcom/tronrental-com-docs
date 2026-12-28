@@ -69,4 +69,6 @@ curl -X POST https://api.tronrental.com/v1/smart-mode/activate \
 <Warning>
   Адрес не может одновременно иметь активный пакет переводов.
   Smart Mode и пакеты переводов взаимоисключающи для одного адреса.
+
+  Smart Mode и [Auto Refill для энергии](/ru/api-reference/auto-refill/overview) не работают вместе на одном адресе аккаунта. Пока ваше правило для энергии там активно, запрос вернёт `400 SMART_MODE_AUTOREFILL_ON`: сначала поставьте правило на паузу или удалите его.
 </Warning>

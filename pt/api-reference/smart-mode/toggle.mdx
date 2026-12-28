@@ -10,6 +10,8 @@ Pausa uma assinatura ativa ou retoma uma pausada. Enquanto pausada, nenhuma taxa
 
 Uma assinatura com `stop_after_transfer` é pausada pela próxima transferência de USDT (`paused_reason: "transfer"`). Retome-a aqui — a opção continua ativa.
 
+Enquanto a sua regra de Auto Refill de energia estiver ativa no endereço, retomar retorna `400 SMART_MODE_AUTOREFILL_ON`: primeiro pause ou exclua a regra. Pausar é sempre possível.
+
 ### Parâmetros de caminho
 
 <ParamField path="sub_id" type="number" required>

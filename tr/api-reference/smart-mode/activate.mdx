@@ -72,4 +72,6 @@ curl -X POST https://api.tronrental.com/v1/smart-mode/activate \
 <Warning>
   Adres ayni anda aktif bir Transfer Paketine sahip olamaz.
   Akilli Mod ve Transfer Paketleri adres basina birbirini dislar.
+
+  Smart Mode ve [enerji için Auto Refill](/tr/api-reference/auto-refill/overview), bir hesabın aynı adresinde birlikte çalışmaz. Enerji kuralınız orada etkinken istek `400 SMART_MODE_AUTOREFILL_ON` döndürür: önce kuralı duraklatın veya silin.
 </Warning>

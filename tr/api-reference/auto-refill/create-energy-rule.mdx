@@ -141,6 +141,8 @@ console.log(await resp.json());
 | `402` | `INSUFFICIENT_BALANCE` | Yeni bir hesabın kural oluşturmak için bakiyesinde en az 10 TRX olmalı (`required_trx`); toplamda 10 TRX yatırmış bir hesaptan bu istenmez. Kural oluşturulmadı |
 | `403` | `FORBIDDEN` | API anahtarında `buy_energy` kapsamı yok |
 | `409` | `AUTOREFILL_ADDRESS_TAKEN` | Hesabınızda bu adres için zaten bir enerji kuralı var — bunun yerine onu düzenleyin |
+| `409` | `AUTOREFILL_SMART_MODE_ON` | Enerji kuralı oluşturma veya kuralı `active` yapma: adreste Smart Mode açık. Önce onu duraklatın veya silin |
+| `409` | `ADDRESS_BUSY` | Adreste başka bir işlem sürüyor. Bir dakika sonra yeniden deneyin |
 | `422` | — | Bir alan eksik veya aralık dışında ya da `duration` değeri `"1h"` değil |
 | `429` | `RATE_LIMIT_EXCEEDED` | Bir dakika içinde 10'dan fazla oluşturma isteği |
 | `503` | `AUTOREFILL_DISABLED` | Enerji için Otomatik Dolum geçici olarak kapalı; kural oluşturulmadı — daha sonra yeniden deneyin |

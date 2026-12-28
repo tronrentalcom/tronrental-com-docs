@@ -110,6 +110,8 @@ Se devuelven en la forma estándar desde los endpoints de [Recarga automática](
 | Código | Estado | Descripción |
 |--------|--------|-------------|
 | `AUTOREFILL_ADDRESS_TAKEN` | `409` | La cuenta ya tiene una regla para esta dirección y este recurso — edita esa regla en su lugar |
+| `AUTOREFILL_SMART_MODE_ON` | `409` | Crear una regla de energía o ponerla en `active`: Smart Mode está activo en la dirección. Primero ponlo en pausa o elimínalo |
+| `ADDRESS_BUSY` | `409` | Hay otra operación en curso sobre la dirección. Reintenta en un minuto |
 | `AUTOREFILL_IN_PROGRESS` | `409` | Se está comprando una recarga para la regla en este momento — reintenta la edición o la eliminación en un minuto |
 | `AUTOREFILL_DISABLED` | `503` | La Recarga automática de este recurso está desactivada temporalmente; solo se devuelve al crear una regla. No se creó ninguna regla — reintenta más tarde |
 | `NOT_FOUND` | `404` | No existe esa regla en la cuenta |

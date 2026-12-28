@@ -99,6 +99,8 @@ console.log(await resp.json());
 | `403` | `FORBIDDEN` | La clave API carece del alcance `buy_energy` |
 | `404` | `NOT_FOUND` | No hay ninguna regla de energía con este ID en tu cuenta (o fue eliminada) |
 | `409` | `AUTOREFILL_IN_PROGRESS` | Se está comprando una recarga para esta regla en este momento — reintenta en un minuto |
+| `409` | `AUTOREFILL_SMART_MODE_ON` | Crear una regla de energía o ponerla en `active`: Smart Mode está activo en la dirección. Primero ponlo en pausa o elimínalo |
+| `409` | `ADDRESS_BUSY` | Hay otra operación en curso sobre la dirección. Reintenta en un minuto |
 | `422` | — | Un valor está fuera de rango, o `status` no es `"active"` ni `"paused"` |
 
 ```json

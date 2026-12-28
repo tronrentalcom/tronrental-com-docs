@@ -71,4 +71,6 @@ curl -X POST https://api.tronrental.com/v1/smart-mode/activate \
 <Warning>
   The address cannot have an active Transfer Package at the same time.
   Smart Mode and Transfer Packages are mutually exclusive per address.
+
+  Smart Mode and [energy Auto Refill](/api-reference/auto-refill/overview) do not work together on one address of an account. While your energy rule is active there, the request returns `400 SMART_MODE_AUTOREFILL_ON`: pause or delete the rule first.
 </Warning>

@@ -10,6 +10,8 @@ Pauses an active subscription or resumes a paused one. While paused, no fees are
 
 A subscription with `stop_after_transfer` is paused by its next USDT transfer (`paused_reason: "transfer"`). Resume it here — the option stays on.
 
+While your energy Auto Refill rule is active on the address, resuming returns `400 SMART_MODE_AUTOREFILL_ON`: pause or delete the rule first. Pausing always works.
+
 ### Path parameters
 
 <ParamField path="sub_id" type="number" required>

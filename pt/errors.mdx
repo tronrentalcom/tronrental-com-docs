@@ -110,6 +110,8 @@ Retornados no formato padrão pelos endpoints de [Recarga automática](/pt/api-r
 | Código | Status | Descrição |
 |--------|--------|-------------|
 | `AUTOREFILL_ADDRESS_TAKEN` | `409` | A conta já tem uma regra para este endereço e recurso — edite essa regra |
+| `AUTOREFILL_SMART_MODE_ON` | `409` | Criar uma regra de energia ou colocá-la em `active`: o Smart Mode está ativo no endereço. Primeiro pause-o ou exclua-o |
+| `ADDRESS_BUSY` | `409` | Outra operação no endereço está em andamento. Tente novamente em um minuto |
 | `AUTOREFILL_IN_PROGRESS` | `409` | Uma recarga da regra está sendo comprada neste momento — repita a edição ou a exclusão em um minuto |
 | `AUTOREFILL_DISABLED` | `503` | A Recarga automática deste recurso está temporariamente desativada; retornado apenas ao criar uma regra. Nenhuma regra foi criada — tente novamente mais tarde |
 | `NOT_FOUND` | `404` | Não existe essa regra na conta |

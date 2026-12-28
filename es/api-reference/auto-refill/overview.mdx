@@ -89,6 +89,7 @@ Si tu cuenta de Telegram está vinculada, recibes un mensaje en la primera recar
 ### Límites
 
 - **Una regla por dirección y recurso** en cada cuenta. Crear una segunda regla de energía (o una segunda regla de ancho de banda) para la misma dirección devuelve `409 AUTOREFILL_ADDRESS_TAKEN` — edita la regla existente en su lugar.
+- **Energía: una regla o [Smart Mode](/es/api-reference/smart-mode/overview), no ambos** en una misma dirección de la cuenta. Mientras Smart Mode está activo, crear una regla de energía o ponerla en `active` devuelve `409 AUTOREFILL_SMART_MODE_ON`: primero pon Smart Mode en pausa o elimínalo. Una regla detenida por saldo insuficiente no se reanuda tras un depósito mientras Smart Mode está activo. Una regla en pausa puede permanecer junto a él. Las reglas de ancho de banda funcionan junto con Smart Mode.
 - **Sin límite de reglas** por cuenta, ni de energía ni de ancho de banda, ni activas ni en pausa.
 - **Sin direcciones de contrato**, como el contrato del token USDT: TRON no permite delegarles recursos.
 - **La creación de reglas** está limitada a 10 solicitudes por minuto por cuenta, para cada recurso. Ver [Límites de tasa](/es/resources/rate-limits).

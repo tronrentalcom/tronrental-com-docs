@@ -72,4 +72,6 @@ curl -X POST https://api.tronrental.com/v1/smart-mode/activate \
 <Warning>
   O endereço não pode ter um Pacote de Transferência ativo ao mesmo tempo.
   Smart Mode e Pacotes de Transferência são mutuamente exclusivos por endereço.
+
+  O Smart Mode e o [Auto Refill de energia](/pt/api-reference/auto-refill/overview) não funcionam juntos em um mesmo endereço da conta. Enquanto a sua regra de energia estiver ativa ali, a requisição retorna `400 SMART_MODE_AUTOREFILL_ON`: primeiro pause ou exclua a regra.
 </Warning>
