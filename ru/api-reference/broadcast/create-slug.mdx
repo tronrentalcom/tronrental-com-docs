@@ -21,7 +21,11 @@ description: "Создать URL Energy Broadcaster для кошелька"
 </ParamField>
 
 <ParamField body="delegate_bandwidth" type="boolean" default="true">
-  Делегировать bandwidth на каждую транзакцию, которую обслуживает бродкастер, даже если отправителю хватает своего. Каждый раз списывается с вашего баланса. `false` — отправитель тратит свой bandwidth, а если его не хватает, платит в TRX.
+  Делегировать bandwidth на каждую транзакцию, которую обслуживает бродкастер, даже если отправителю хватает своего. Каждый раз списывается с вашего баланса. `false` — отправитель тратит свой bandwidth, а если его не хватает, платит в TRX. Чтобы сначала тратился свой bandwidth отправителя, включите `own_bandwidth_first`.
+</ParamField>
+
+<ParamField body="own_bandwidth_first" type="boolean" default="false">
+  Сначала тратить свой bandwidth отправителя. Работает только с `delegate_bandwidth: true`. Если бесплатного суточного bandwidth или bandwidth от стейка по отдельности хватает на всю транзакцию и после перевода и сборов сети на адресе отправителя останется не меньше 1 TRX, за bandwidth ничего не делегируется и не списывается. Иначе bandwidth делегируется и списывается как обычно. Транзакции, отправленные сразу одна за другой, могут сжечь TRX отправителя.
 </ParamField>
 
 <ParamField body="allowed_senders" type="string[]">
@@ -105,6 +109,7 @@ console.log((await resp.json()).node_url);
   "is_active": true,
   "block_on_insufficient": true,
   "delegate_bandwidth": true,
+  "own_bandwidth_first": false,
   "calls_enabled": true,
   "revert_protection": false,
   "allowed_senders": ["TYourSenderAddress12345678901234ab"],

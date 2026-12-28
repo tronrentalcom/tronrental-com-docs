@@ -29,7 +29,11 @@ description: "修改 broadcaster 的设置，暂停或恢复它"
 </ParamField>
 
 <ParamField body="delegate_bandwidth" type="boolean">
-  broadcaster 为其处理的每笔交易代理带宽，即使发送方自己的带宽足够。每次都会从你的余额中扣费。
+  broadcaster 为其处理的每笔交易代理带宽，即使发送方自己的带宽足够。每次都会从你的余额中扣费。如需优先使用发送方自己的带宽，请启用 `own_bandwidth_first`。
+</ParamField>
+
+<ParamField body="own_bandwidth_first" type="boolean">
+  优先使用发送方自己的带宽。仅在 `delegate_bandwidth: true` 时有效。如果每日免费带宽或质押获得的带宽单独足以覆盖整笔交易，且扣除转账金额和网络费用后发送方地址至少剩余 1 TRX，则不会代理带宽，也不收取带宽费用。否则照常代理带宽并扣费。紧接着连续发送的交易可能会燃烧发送方的 TRX。
 </ParamField>
 
 <ParamField body="calls_enabled" type="boolean">
@@ -88,6 +92,7 @@ console.log(await resp.json());
   "is_active": false,
   "block_on_insufficient": true,
   "delegate_bandwidth": true,
+  "own_bandwidth_first": false,
   "calls_enabled": true,
   "revert_protection": false,
   "allowed_senders": ["TYourSenderAddress12345678901234ab"],

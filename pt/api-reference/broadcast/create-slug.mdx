@@ -21,7 +21,11 @@ Exige o escopo `broadcaster`. [Obter cota](/pt/api-reference/broadcast/get-quota
 </ParamField>
 
 <ParamField body="delegate_bandwidth" type="boolean" default="true">
-  Delegar bandwidth em cada transação que o broadcaster atende, mesmo que o remetente tenha o suficiente. Cobrado do seu saldo a cada vez. `false` — o remetente usa o próprio bandwidth e paga em TRX quando não for suficiente.
+  Delegar bandwidth em cada transação que o broadcaster atende, mesmo que o remetente tenha o suficiente. Cobrado do seu saldo a cada vez. `false` — o remetente usa o próprio bandwidth e paga em TRX quando não for suficiente. Para usar primeiro o bandwidth próprio do remetente, ative `own_bandwidth_first`.
+</ParamField>
+
+<ParamField body="own_bandwidth_first" type="boolean" default="false">
+  Usar primeiro o bandwidth próprio do remetente. Só funciona com `delegate_bandwidth: true`. Se o bandwidth gratuito diário ou o do stake cobrir sozinho toda a transação, e restar pelo menos 1 TRX no endereço do remetente após a transferência e as taxas da rede, nada é delegado nem cobrado por bandwidth. Caso contrário, o bandwidth é delegado e cobrado como de costume. Transações enviadas logo uma após a outra podem queimar TRX do remetente.
 </ParamField>
 
 <ParamField body="allowed_senders" type="string[]">
@@ -108,6 +112,7 @@ console.log((await resp.json()).node_url);
   "is_active": true,
   "block_on_insufficient": true,
   "delegate_bandwidth": true,
+  "own_bandwidth_first": false,
   "calls_enabled": true,
   "revert_protection": false,
   "allowed_senders": ["TYourSenderAddress12345678901234ab"],

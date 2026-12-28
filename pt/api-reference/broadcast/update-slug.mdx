@@ -29,7 +29,11 @@ Altera as configurações de um broadcaster. Envie só os campos que quer altera
 </ParamField>
 
 <ParamField body="delegate_bandwidth" type="boolean">
-  Delegar bandwidth em cada transação que o broadcaster atende, mesmo que o remetente tenha o suficiente. Cobrado do seu saldo a cada vez.
+  Delegar bandwidth em cada transação que o broadcaster atende, mesmo que o remetente tenha o suficiente. Cobrado do seu saldo a cada vez. Para usar primeiro o bandwidth próprio do remetente, ative `own_bandwidth_first`.
+</ParamField>
+
+<ParamField body="own_bandwidth_first" type="boolean">
+  Usar primeiro o bandwidth próprio do remetente. Só funciona com `delegate_bandwidth: true`. Se o bandwidth gratuito diário ou o do stake cobrir sozinho toda a transação, e restar pelo menos 1 TRX no endereço do remetente após a transferência e as taxas da rede, nada é delegado nem cobrado por bandwidth. Caso contrário, o bandwidth é delegado e cobrado como de costume. Transações enviadas logo uma após a outra podem queimar TRX do remetente.
 </ParamField>
 
 <ParamField body="calls_enabled" type="boolean">
@@ -88,6 +92,7 @@ console.log(await resp.json());
   "is_active": false,
   "block_on_insufficient": true,
   "delegate_bandwidth": true,
+  "own_bandwidth_first": false,
   "calls_enabled": true,
   "revert_protection": false,
   "allowed_senders": ["TYourSenderAddress12345678901234ab"],

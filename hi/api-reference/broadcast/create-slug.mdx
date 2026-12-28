@@ -21,7 +21,11 @@ description: "किसी वॉलेट के लिए Energy Broadcaster U
 </ParamField>
 
 <ParamField body="delegate_bandwidth" type="boolean" default="true">
-  broadcaster जिस भी ट्रांज़ैक्शन को संभालता है, उसके लिए बैंडविड्थ डेलिगेट करें, भले ही भेजने वाले के पास अपनी पर्याप्त बैंडविड्थ हो। शुल्क हर बार आपके बैलेंस से कटता है। `false` — भेजने वाला अपनी बैंडविड्थ इस्तेमाल करता है और कम पड़ने पर TRX में भुगतान करता है।
+  broadcaster जिस भी ट्रांज़ैक्शन को संभालता है, उसके लिए बैंडविड्थ डेलिगेट करें, भले ही भेजने वाले के पास अपनी पर्याप्त बैंडविड्थ हो। शुल्क हर बार आपके बैलेंस से कटता है। `false` — भेजने वाला अपनी बैंडविड्थ इस्तेमाल करता है और कम पड़ने पर TRX में भुगतान करता है। पहले भेजने वाले की अपनी बैंडविड्थ इस्तेमाल करने के लिए `own_bandwidth_first` चालू करें।
+</ParamField>
+
+<ParamField body="own_bandwidth_first" type="boolean" default="false">
+  पहले भेजने वाले की अपनी बैंडविड्थ इस्तेमाल करें। यह सिर्फ़ `delegate_bandwidth: true` के साथ काम करता है। अगर रोज़ की मुफ़्त बैंडविड्थ या स्टेक की बैंडविड्थ अकेले पूरे ट्रांज़ैक्शन के लिए काफ़ी है, और ट्रांसफ़र व नेटवर्क शुल्क के बाद भेजने वाले के पते पर कम से कम 1 TRX बचेगा, तो बैंडविड्थ के लिए न कुछ डेलिगेट होता है, न कुछ कटता है। वरना बैंडविड्थ हमेशा की तरह डेलिगेट होती है और उसका शुल्क कटता है। एक के तुरंत बाद एक भेजे गए ट्रांज़ैक्शन भेजने वाले का TRX जला सकते हैं।
 </ParamField>
 
 <ParamField body="allowed_senders" type="string[]">
@@ -107,6 +111,7 @@ console.log((await resp.json()).node_url);
   "is_active": true,
   "block_on_insufficient": true,
   "delegate_bandwidth": true,
+  "own_bandwidth_first": false,
   "calls_enabled": true,
   "revert_protection": false,
   "allowed_senders": ["TYourSenderAddress12345678901234ab"],

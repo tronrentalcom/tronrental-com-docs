@@ -44,6 +44,10 @@ broadcaster की ऐरे:
   broadcaster जिस भी ट्रांज़ैक्शन को संभालता है, उसके लिए बैंडविड्थ डेलिगेट होती है, भले ही भेजने वाले के पास अपनी पर्याप्त बैंडविड्थ हो (डिफ़ॉल्ट `true`)
 </ResponseField>
 
+<ResponseField name="own_bandwidth_first" type="boolean">
+  पहले भेजने वाले की अपनी बैंडविड्थ इस्तेमाल करें। यह सिर्फ़ `delegate_bandwidth: true` के साथ काम करता है। अगर रोज़ की मुफ़्त बैंडविड्थ या स्टेक की बैंडविड्थ अकेले पूरे ट्रांज़ैक्शन के लिए काफ़ी है, और ट्रांसफ़र व नेटवर्क शुल्क के बाद भेजने वाले के पते पर कम से कम 1 TRX बचेगा, तो बैंडविड्थ के लिए न कुछ डेलिगेट होता है, न कुछ कटता है। वरना बैंडविड्थ हमेशा की तरह डेलिगेट होती है और उसका शुल्क कटता है। एक के तुरंत बाद एक भेजे गए ट्रांज़ैक्शन भेजने वाले का TRX जला सकते हैं (डिफ़ॉल्ट `false`)
+</ResponseField>
+
 <ResponseField name="calls_enabled" type="boolean">
   `true` (डिफ़ॉल्ट) — स्वैप, दूसरे टोकन के ट्रांसफर और कॉन्ट्रैक्ट कॉल को भी एनर्जी मिलती है। `false` — वे बिना एनर्जी ब्रॉडकास्ट होते हैं और कुछ भी चार्ज नहीं होता; USDT, USDC, USDD, A7A5 और TRX के ट्रांसफर प्रभावित नहीं होते
 </ResponseField>
@@ -108,6 +112,7 @@ console.log(await resp.json());
     "is_active": true,
     "block_on_insufficient": true,
     "delegate_bandwidth": true,
+    "own_bandwidth_first": false,
     "calls_enabled": true,
     "revert_protection": false,
     "allowed_senders": ["TYourSenderAddress12345678901234ab"],

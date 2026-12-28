@@ -29,7 +29,11 @@ Bir broadcaster'ın ayarlarını değiştirir. Yalnızca değiştirmek istediği
 </ParamField>
 
 <ParamField body="delegate_bandwidth" type="boolean">
-  Gönderenin kendi bandwidth'i yeterli olsa bile, broadcaster'ın hizmet verdiği her işlem için bandwidth devredilsin. Her seferinde bakiyenizden düşülür.
+  Gönderenin kendi bandwidth'i yeterli olsa bile, broadcaster'ın hizmet verdiği her işlem için bandwidth devredilsin. Her seferinde bakiyenizden düşülür. Önce gönderenin kendi bandwidth'ini kullanmak için `own_bandwidth_first` alanını açın.
+</ParamField>
+
+<ParamField body="own_bandwidth_first" type="boolean">
+  Önce gönderenin kendi bandwidth'i kullanılsın. Yalnızca `delegate_bandwidth: true` ile çalışır. Günlük ücretsiz bandwidth veya stake'ten gelen bandwidth tek başına işlemin tamamını karşılıyorsa ve transfer ile ağ ücretlerinden sonra gönderenin adresinde en az 1 TRX kalıyorsa bandwidth için hiçbir şey devredilmez ve ücret alınmaz. Aksi halde bandwidth her zamanki gibi devredilir ve ücretlendirilir. Hemen art arda gönderilen işlemler gönderenin TRX'ini yakabilir.
 </ParamField>
 
 <ParamField body="calls_enabled" type="boolean">
@@ -88,6 +92,7 @@ console.log(await resp.json());
   "is_active": false,
   "block_on_insufficient": true,
   "delegate_bandwidth": true,
+  "own_bandwidth_first": false,
   "calls_enabled": true,
   "revert_protection": false,
   "allowed_senders": ["TYourSenderAddress12345678901234ab"],
