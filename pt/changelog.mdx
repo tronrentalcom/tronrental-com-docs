@@ -10,6 +10,10 @@ Novos recursos e mudanças no site da TronRental, no seu painel e na API. Filtre
 O USDT agora é convertido em TRX pela cotação atual da Binance, sem taxa. Antes, 2% eram acrescentados à cotação, então o mesmo depósito em USDT agora traz 2% a mais de TRX para o seu saldo. A mesma cotação vale para faturas e pacotes de transferência pagos em USDT e também para saques em USDT. [Depósitos](/pt/api-reference/account/deposits)
 </Update>
 
+<Update label="2026-12-28" description="Energy Broadcaster: primeiro a sua própria largura de banda" tags={["Broadcaster", "Bandwidth"]}>
+O Energy Broadcaster agora pode usar primeiro a largura de banda própria do remetente, incluindo as 600 gratuitas diárias, e cobrar por largura de banda só quando ela não for suficiente. Escolha "Primeiro o próprio" em "Delegar bandwidth", nas configurações do broadcaster. Após a transferência, deve restar pelo menos 1 TRX no endereço do remetente; caso contrário, a largura de banda é delegada e cobrada como antes. [Energy Broadcaster](/pt/resources/energy-broadcaster)
+</Update>
+
 <Update label="2026-12-28" description="Reembolso de uma ativação que não entrou em um bloco" tags={["API"]}>
 Se a transação de ativação não entrar em um bloco, por exemplo porque outra pessoa ativou o endereço nos mesmos segundos, a cobrança volta automaticamente para o seu saldo. Cerca de 3 minutos após o primeiro evento `activation.updated`, chega um segundo, com o mesmo `data.id` e com `cost_trx` igual a `0`. Se você controla os gastos por webhooks, considere os dois eventos. [Webhooks — visão geral](/pt/api-reference/webhooks/overview)
 </Update>

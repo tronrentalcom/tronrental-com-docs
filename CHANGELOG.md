@@ -8,6 +8,12 @@ Tags: Payments, Withdrawals
 
 USDT is now converted to TRX at the current Binance rate, with no fee. Before, 2% was added to the rate, so the same USDT deposit now brings 2% more TRX to your balance. Invoices and transfer packages paid in USDT, as well as USDT withdrawals, use the same rate. [Deposits](https://docs.tronrental.com/api-reference/account/deposits)
 
+## 2026-12-28 · Energy Broadcaster: use your own bandwidth first
+
+Tags: Broadcaster, Bandwidth
+
+Energy Broadcaster can now use the sender's own bandwidth first, including the free daily 600, and charge you for bandwidth only when it is not enough. Choose "Own first" under "Delegate bandwidth" in the broadcaster settings. At least 1 TRX must be left on the sender's address after the transfer, otherwise bandwidth is delegated and charged as before. [Energy Broadcaster](https://docs.tronrental.com/resources/energy-broadcaster)
+
 ## 2026-12-28 · Refund for an activation that did not get into a block
 
 Tags: API

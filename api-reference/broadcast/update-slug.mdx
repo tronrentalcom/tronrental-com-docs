@@ -29,7 +29,11 @@ Changes the settings of one broadcaster. Send only the fields you want to change
 </ParamField>
 
 <ParamField body="delegate_bandwidth" type="boolean">
-  Delegate bandwidth for every transaction the broadcaster serves, even if the sender has enough of its own. Charged to your balance each time.
+  Delegate bandwidth for every transaction the broadcaster serves, even if the sender has enough of its own. Charged to your balance each time. To use the sender's own bandwidth first, set `own_bandwidth_first`.
+</ParamField>
+
+<ParamField body="own_bandwidth_first" type="boolean">
+  Use the sender's own bandwidth first. Works only with `delegate_bandwidth: true`. If the free daily bandwidth or the staked bandwidth alone covers the whole transaction, and at least 1 TRX will be left on the sender's address after the transfer and network fees, nothing is delegated or charged for bandwidth. Otherwise bandwidth is delegated and charged as usual. Transactions sent one right after another may burn the sender's TRX.
 </ParamField>
 
 <ParamField body="calls_enabled" type="boolean">
@@ -88,6 +92,7 @@ console.log(await resp.json());
   "is_active": false,
   "block_on_insufficient": true,
   "delegate_bandwidth": true,
+  "own_bandwidth_first": false,
   "calls_enabled": true,
   "revert_protection": false,
   "allowed_senders": ["TYourSenderAddress12345678901234ab"],

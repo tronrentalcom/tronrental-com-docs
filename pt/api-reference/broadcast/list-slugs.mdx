@@ -44,6 +44,10 @@ Um array de broadcasters:
   Bandwidth é delegado em cada transação que o broadcaster atende, mesmo que o remetente tenha o suficiente (padrão `true`)
 </ResponseField>
 
+<ResponseField name="own_bandwidth_first" type="boolean">
+  Usar primeiro o bandwidth próprio do remetente. Só funciona com `delegate_bandwidth: true`. Se o bandwidth gratuito diário ou o do stake cobrir sozinho toda a transação, e restar pelo menos 1 TRX no endereço do remetente após a transferência e as taxas da rede, nada é delegado nem cobrado por bandwidth. Caso contrário, o bandwidth é delegado e cobrado como de costume. Transações enviadas logo uma após a outra podem queimar TRX do remetente (padrão `false`)
+</ResponseField>
+
 <ResponseField name="calls_enabled" type="boolean">
   `true` (padrão) — swaps, transferências de outros tokens e chamadas de contrato também recebem energia. `false` — são transmitidos sem energia e nada é cobrado; transferências de USDT, USDC, USDD, A7A5 e TRX não são afetadas
 </ResponseField>
@@ -108,6 +112,7 @@ console.log(await resp.json());
     "is_active": true,
     "block_on_insufficient": true,
     "delegate_bandwidth": true,
+    "own_bandwidth_first": false,
     "calls_enabled": true,
     "revert_protection": false,
     "allowed_senders": ["TYourSenderAddress12345678901234ab"],

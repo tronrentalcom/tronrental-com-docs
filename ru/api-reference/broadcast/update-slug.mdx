@@ -29,7 +29,11 @@ description: "Изменить настройки бродкастера, при
 </ParamField>
 
 <ParamField body="delegate_bandwidth" type="boolean">
-  Делегировать bandwidth на каждую транзакцию, которую обслуживает бродкастер, даже если отправителю хватает своего. Каждый раз списывается с вашего баланса.
+  Делегировать bandwidth на каждую транзакцию, которую обслуживает бродкастер, даже если отправителю хватает своего. Каждый раз списывается с вашего баланса. Чтобы сначала тратился свой bandwidth отправителя, включите `own_bandwidth_first`.
+</ParamField>
+
+<ParamField body="own_bandwidth_first" type="boolean">
+  Сначала тратить свой bandwidth отправителя. Работает только с `delegate_bandwidth: true`. Если бесплатного суточного bandwidth или bandwidth от стейка по отдельности хватает на всю транзакцию и после перевода и сборов сети на адресе отправителя останется не меньше 1 TRX, за bandwidth ничего не делегируется и не списывается. Иначе bandwidth делегируется и списывается как обычно. Транзакции, отправленные сразу одна за другой, могут сжечь TRX отправителя.
 </ParamField>
 
 <ParamField body="calls_enabled" type="boolean">
@@ -88,6 +92,7 @@ console.log(await resp.json());
   "is_active": false,
   "block_on_insufficient": true,
   "delegate_bandwidth": true,
+  "own_bandwidth_first": false,
   "calls_enabled": true,
   "revert_protection": false,
   "allowed_senders": ["TYourSenderAddress12345678901234ab"],

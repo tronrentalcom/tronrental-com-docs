@@ -10,6 +10,10 @@ TronRental web sitesindeki, kontrol panelinizdeki ve API'deki yeni özellikler v
 USDT artık güncel Binance kuru üzerinden, komisyonsuz olarak TRX'e çevrilir. Önceden kura %2 ekleniyordu; bu nedenle aynı USDT yatırma işlemi artık bakiyenize %2 daha fazla TRX getirir. USDT ile ödenen faturalar ve transfer paketleri ile USDT çekimleri de aynı kurla hesaplanır. [Yatırmalar](/tr/api-reference/account/deposits)
 </Update>
 
+<Update label="2026-12-28" description="Energy Broadcaster: önce kendi bant genişliğiniz" tags={["Broadcaster", "Bandwidth"]}>
+Energy Broadcaster artık önce gönderenin kendi bant genişliğini, günlük ücretsiz 600 dahil, kullanabilir ve yalnızca yetmediğinde bant genişliği için ücret alır. Broadcaster ayarlarındaki "Bant genişliği devret" bölümünde "Önce kendi" seçeneğini seçin. Transferden sonra gönderenin adresinde en az 1 TRX kalmalıdır; aksi halde bant genişliği eskisi gibi devredilir ve ücretlendirilir. [Energy Broadcaster](/tr/resources/energy-broadcaster)
+</Update>
+
 <Update label="2026-12-28" description="Bloğa girmeyen etkinleştirme için iade" tags={["API"]}>
 Etkinleştirme işlemi bir bloğa girmezse, örneğin adresi aynı saniyelerde başka biri etkinleştirdiyse, alınan ücret otomatik olarak bakiyenize döner. İlk `activation.updated` olayından yaklaşık 3 dakika sonra, aynı `data.id` ile ve `cost_trx` değeri `0` olan ikinci bir olay gelir. Harcamalarınızı webhook'larla takip ediyorsanız iki olayı da dikkate alın. [Webhook'lara genel bakış](/tr/api-reference/webhooks/overview)
 </Update>

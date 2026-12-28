@@ -10,6 +10,10 @@ Novedades y cambios en el sitio web de TronRental, en tu panel y en la API. Filt
 USDT ahora se convierte a TRX al tipo de cambio actual de Binance, sin comisión. Antes se añadía un 2% al tipo de cambio, así que el mismo depósito en USDT ahora suma un 2% más de TRX a tu saldo. El mismo tipo de cambio se aplica a las facturas y los paquetes de transferencias pagados en USDT, y también a los retiros en USDT. [Depósitos](/es/api-reference/account/deposits)
 </Update>
 
+<Update label="2026-12-28" description="Energy Broadcaster: primero tu propio bandwidth" tags={["Broadcaster", "Bandwidth"]}>
+Energy Broadcaster ahora puede usar primero el bandwidth propio del remitente, incluidos los 600 gratuitos diarios, y cobrarte por bandwidth solo cuando no alcanza. Elige «Primero el propio» en «Delegar bandwidth», en los ajustes del broadcaster. Tras la transferencia debe quedar al menos 1 TRX en la dirección del remitente; de lo contrario, el bandwidth se delega y se cobra como antes. [Energy Broadcaster](/es/resources/energy-broadcaster)
+</Update>
+
 <Update label="2026-12-28" description="Reembolso de una activación que no entró en un bloque" tags={["API"]}>
 Si la transacción de activación no entra en un bloque, por ejemplo porque otra persona activó la dirección en esos mismos segundos, el cargo vuelve automáticamente a tu saldo. Unos 3 minutos después del primer evento `activation.updated` llega un segundo, con el mismo `data.id` y con `cost_trx` igual a `0`. Si llevas la cuenta de tus gastos con webhooks, ten en cuenta ambos eventos. [Webhooks: descripción general](/es/api-reference/webhooks/overview)
 </Update>
