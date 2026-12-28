@@ -141,6 +141,8 @@ console.log(await resp.json());
 | `402` | `INSUFFICIENT_BALANCE` | Una cuenta nueva necesita al menos 10 TRX de saldo (`required_trx`) para crear una regla; a una cuenta que alguna vez depositó 10 TRX en total no se le exige. No se creó ninguna regla |
 | `403` | `FORBIDDEN` | La clave API carece del alcance `buy_energy` |
 | `409` | `AUTOREFILL_ADDRESS_TAKEN` | Tu cuenta ya tiene una regla de energía para esta dirección — edítala en su lugar |
+| `409` | `AUTOREFILL_SMART_MODE_ON` | Crear una regla de energía o ponerla en `active`: Smart Mode está activo en la dirección. Primero ponlo en pausa o elimínalo |
+| `409` | `ADDRESS_BUSY` | Hay otra operación en curso sobre la dirección. Reintenta en un minuto |
 | `422` | — | Falta un campo o está fuera de rango, o `duration` no es `"1h"` |
 | `429` | `RATE_LIMIT_EXCEEDED` | Más de 10 solicitudes de creación en un minuto |
 | `503` | `AUTOREFILL_DISABLED` | La Recarga automática de energía está desactivada temporalmente; no se creó ninguna regla — reintenta más tarde |

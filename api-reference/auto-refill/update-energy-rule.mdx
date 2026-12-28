@@ -99,6 +99,8 @@ console.log(await resp.json());
 | `403` | `FORBIDDEN` | The API key lacks the `buy_energy` scope |
 | `404` | `NOT_FOUND` | No energy rule with this ID on your account (or it was deleted) |
 | `409` | `AUTOREFILL_IN_PROGRESS` | A refill for this rule is being bought right now — retry in a minute |
+| `409` | `AUTOREFILL_SMART_MODE_ON` | Creating an energy rule or setting it to `active`: Smart Mode is on for the address. Pause or delete it first |
+| `409` | `ADDRESS_BUSY` | Another operation on the address is in progress. Try again in a minute |
 | `422` | — | A value is out of range, or `status` is not `"active"` or `"paused"` |
 
 ```json

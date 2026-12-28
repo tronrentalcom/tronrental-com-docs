@@ -140,6 +140,8 @@ console.log(await resp.json());
 | `402` | `INSUFFICIENT_BALANCE` | A new account needs at least 10 TRX on the balance (`required_trx`) to create a rule; an account that has ever deposited 10 TRX in total is not asked. No rule was created |
 | `403` | `FORBIDDEN` | The API key lacks the `buy_energy` scope |
 | `409` | `AUTOREFILL_ADDRESS_TAKEN` | Your account already has an energy rule for this address — edit it instead |
+| `409` | `AUTOREFILL_SMART_MODE_ON` | Creating an energy rule or setting it to `active`: Smart Mode is on for the address. Pause or delete it first |
+| `409` | `ADDRESS_BUSY` | Another operation on the address is in progress. Try again in a minute |
 | `422` | — | A field is missing or out of range, or `duration` is not `"1h"` |
 | `429` | `RATE_LIMIT_EXCEEDED` | More than 10 create requests in a minute |
 | `503` | `AUTOREFILL_DISABLED` | Auto Refill for energy is temporarily switched off; no rule was created — try again later |

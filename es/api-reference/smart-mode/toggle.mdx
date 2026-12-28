@@ -10,6 +10,8 @@ Pausa una suscripcion activa o reanuda una pausada. Mientras esta pausada, no se
 
 Una suscripcion con `stop_after_transfer` queda en pausa tras su proxima transferencia de USDT (`paused_reason: "transfer"`). Reanudela aqui: la opcion sigue activa.
 
+Mientras tu regla de Auto Refill de energía esté activa en la dirección, reanudar devuelve `400 SMART_MODE_AUTOREFILL_ON`: primero pon la regla en pausa o elimínala. Poner en pausa siempre es posible.
+
 ### Parametros de ruta
 
 <ParamField path="sub_id" type="number" required>

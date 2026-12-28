@@ -109,6 +109,8 @@ koda bakarak tespit etmeyin.
 | Kod | Durum | Açıklama |
 |------|--------|-------------|
 | `AUTOREFILL_ADDRESS_TAKEN` | `409` | Hesapta bu adres ve kaynak için zaten bir kural var — bunun yerine o kuralı düzenleyin |
+| `AUTOREFILL_SMART_MODE_ON` | `409` | Enerji kuralı oluşturma veya kuralı `active` yapma: adreste Smart Mode açık. Önce onu duraklatın veya silin |
+| `ADDRESS_BUSY` | `409` | Adreste başka bir işlem sürüyor. Bir dakika sonra yeniden deneyin |
 | `AUTOREFILL_IN_PROGRESS` | `409` | Kural için şu anda bir dolum satın alınıyor — düzenlemeyi veya silmeyi bir dakika sonra yeniden deneyin |
 | `AUTOREFILL_DISABLED` | `503` | Bu kaynak için Otomatik Dolum geçici olarak kapalı; yalnızca kural oluşturulurken döner. Kural oluşturulmadı — daha sonra yeniden deneyin |
 | `NOT_FOUND` | `404` | Hesapta böyle bir kural yok |

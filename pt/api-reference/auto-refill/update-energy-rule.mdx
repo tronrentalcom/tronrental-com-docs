@@ -99,6 +99,8 @@ console.log(await resp.json());
 | `403` | `FORBIDDEN` | A chave de API não tem o escopo `buy_energy` |
 | `404` | `NOT_FOUND` | Não há regra de energia com este ID na sua conta (ou ela foi excluída) |
 | `409` | `AUTOREFILL_IN_PROGRESS` | Uma recarga desta regra está sendo comprada neste momento — tente novamente em um minuto |
+| `409` | `AUTOREFILL_SMART_MODE_ON` | Criar uma regra de energia ou colocá-la em `active`: o Smart Mode está ativo no endereço. Primeiro pause-o ou exclua-o |
+| `409` | `ADDRESS_BUSY` | Outra operação no endereço está em andamento. Tente novamente em um minuto |
 | `422` | — | Um valor está fora do intervalo, ou `status` não é `"active"` nem `"paused"` |
 
 ```json

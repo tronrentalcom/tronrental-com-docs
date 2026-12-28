@@ -89,6 +89,7 @@ Telegram hesabınız bağlıysa, bir kuralın ilk dolumunda ve bir kural durakla
 ### Sınırlar
 
 - Bir hesapta **adres ve kaynak başına bir kural**. Aynı adres için ikinci bir enerji kuralı (veya ikinci bir bant genişliği kuralı) oluşturmak `409 AUTOREFILL_ADDRESS_TAKEN` döndürür — bunun yerine mevcut kuralı düzenleyin.
+- **Enerji: ya kural ya da [Smart Mode](/tr/api-reference/smart-mode/overview)**, bir hesabın aynı adresinde ikisi birden çalışmaz. Smart Mode açıkken enerji kuralı oluşturmak veya kuralı `active` yapmak `409 AUTOREFILL_SMART_MODE_ON` döndürür: önce Smart Mode'u duraklatın veya silin. Yetersiz bakiye nedeniyle durmuş bir kural, Smart Mode açıkken para yatırıldıktan sonra devam etmez. Duraklatılmış bir kural yanında kalabilir. Bant genişliği kuralları Smart Mode ile birlikte çalışır.
 - Hesap başına **kural sayısı sınırsızdır**; enerji ve bandwidth için, etkin ve duraklatılmış olanlar dahil.
 - USDT token sözleşmesi gibi **sözleşme adresleri kabul edilmez**: TRON onlara kaynak devredilmesine izin vermez.
 - **Kural oluşturma**, her kaynak için hesap başına dakikada 10 istekle sınırlıdır. Bkz. [Hız Sınırları](/tr/resources/rate-limits).

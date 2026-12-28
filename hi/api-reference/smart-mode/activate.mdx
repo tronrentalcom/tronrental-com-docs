@@ -71,4 +71,6 @@ curl -X POST https://api.tronrental.com/v1/smart-mode/activate \
 <Warning>
   एड्रेस पर एक ही समय में सक्रिय Transfer Package नहीं हो सकता।
   Smart Mode और Transfer Packages प्रति एड्रेस परस्पर अनन्य हैं।
+
+  Smart Mode और [एनर्जी का Auto Refill](/hi/api-reference/auto-refill/overview) खाते के एक एड्रेस पर साथ काम नहीं करते। जब तक वहाँ आपका एनर्जी नियम सक्रिय है, अनुरोध `400 SMART_MODE_AUTOREFILL_ON` लौटाता है: पहले नियम को रोकें या हटाएँ।
 </Warning>

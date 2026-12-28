@@ -66,4 +66,6 @@ curl -X POST https://api.tronrental.com/v1/smart-mode/activate \
 <Warning>
   该地址不能同时拥有活跃的转账套餐。
   智能模式和转账套餐在同一地址上互斥。
+
+  在同一账户的同一地址上，Smart Mode 与[能量 Auto Refill](/zh/api-reference/auto-refill/overview) 不能同时工作。只要您的能量规则在该地址上处于启用状态，请求就会返回 `400 SMART_MODE_AUTOREFILL_ON`：请先暂停或删除该规则。
 </Warning>

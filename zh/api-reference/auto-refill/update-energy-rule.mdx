@@ -99,6 +99,8 @@ console.log(await resp.json());
 | `403` | `FORBIDDEN` | API 密钥缺少 `buy_energy` 权限 |
 | `404` | `NOT_FOUND` | 您的账户中没有此 ID 的能量规则（或已被删除） |
 | `409` | `AUTOREFILL_IN_PROGRESS` | 该规则的一次补充正在购买中——请一分钟后重试 |
+| `409` | `AUTOREFILL_SMART_MODE_ON` | 创建能量规则或将其设为 `active`：该地址已开启 Smart Mode。请先暂停或删除它 |
+| `409` | `ADDRESS_BUSY` | 该地址上有另一项操作正在进行。请一分钟后重试 |
 | `422` | — | 数值超出范围，或 `status` 不是 `"active"` 或 `"paused"` |
 
 ```json

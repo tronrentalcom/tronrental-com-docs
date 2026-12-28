@@ -109,6 +109,8 @@ Returned in the standard shape by the [Auto Refill](/api-reference/auto-refill/o
 | Code | Status | Description |
 |------|--------|-------------|
 | `AUTOREFILL_ADDRESS_TAKEN` | `409` | The account already has a rule for this address and resource — edit that rule instead |
+| `AUTOREFILL_SMART_MODE_ON` | `409` | Creating an energy rule or setting it to `active`: Smart Mode is on for the address. Pause or delete it first |
+| `ADDRESS_BUSY` | `409` | Another operation on the address is in progress. Try again in a minute |
 | `AUTOREFILL_IN_PROGRESS` | `409` | A refill for the rule is being bought right now — retry the edit or delete in a minute |
 | `AUTOREFILL_DISABLED` | `503` | Auto Refill for this resource is temporarily switched off; returned only when creating a rule. No rule was created — try again later |
 | `NOT_FOUND` | `404` | No such rule on the account |
