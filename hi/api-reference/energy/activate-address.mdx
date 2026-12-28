@@ -38,6 +38,8 @@ description: "ब्लॉकचेन पर निष्क्रिय TRON �
   सक्रियण रिकॉर्ड आईडी
 </ResponseField>
 
+`completed` का अर्थ है कि हमने लेनदेन नेटवर्क पर भेज दिया। अगर वह किसी ब्लॉक में शामिल नहीं होता, तो हम कटौती आपके बैलेंस में लौटा देते हैं और सक्रियण की स्थिति `already_activated` या `failed` हो जाती है। अगर आपके अकाउंट में webhook सेट है, तो उस पर दूसरी [`activation.updated`](/hi/api-reference/webhooks/overview) घटना आएगी।
+
 ### उदाहरण
 
 ```bash

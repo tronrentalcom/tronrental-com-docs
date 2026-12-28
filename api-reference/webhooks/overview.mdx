@@ -169,7 +169,7 @@ Sent when an activation paid from your balance is settled: one made with [Activa
 </ResponseField>
 
 <ResponseField name="status" type="string">
-  `completed` — we broadcast the activation; `already_activated` — the address was already active and nothing was charged; `failed` — the activation did not happen and the charge was refunded; `pending` — the transaction was sent but its outcome is not known yet, so the charge is held until we check it.
+  `completed` — we broadcast the activation; `already_activated` — the address was already active and nothing was charged, or someone else activated it first and the charge was refunded; `failed` — the activation did not happen and the charge was refunded; `pending` — the transaction was sent but its outcome is not known yet, so the charge is held until we check it.
 </ResponseField>
 
 <ResponseField name="txid" type="string | null">
@@ -192,6 +192,23 @@ Sent when an activation paid from your balance is settled: one made with [Activa
     "cost_trx": "1.2"
   },
   "timestamp": "2026-11-03T14:51:16.986341+00:00"
+}
+```
+
+After `completed`, a second event with the same `data.id` can follow. This happens when our transaction did not make it into a block, for example because someone else activated the address in the same seconds. We refund the charge and, about 3 minutes after the first event, send a new one: `status` is `already_activated` or `failed`, `txid` is `null` and `cost_trx` is `0`. Rely on the event with the later `timestamp`.
+
+```json
+{
+  "id": "9c1e4a7b-2f5d-4e8a-b3c6-7d8e9f0a1b2c",
+  "event": "activation.updated",
+  "data": {
+    "id": 12345,
+    "target_address": "TXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+    "status": "already_activated",
+    "txid": null,
+    "cost_trx": "0"
+  },
+  "timestamp": "2026-11-03T14:54:20.118204+00:00"
 }
 ```
 

@@ -169,7 +169,7 @@ Bakiyenizden ödenen bir etkinleştirme sonuçlandığında gönderilir: [Adres 
 </ResponseField>
 
 <ResponseField name="status" type="string">
-  `completed` — etkinleştirmeyi ağa gönderdik; `already_activated` — adres zaten etkindi ve ücret alınmadı; `failed` — etkinleştirme gerçekleşmedi ve ücret iade edildi; `pending` — işlem gönderildi ancak sonucu henüz bilinmiyor, bu yüzden ücret biz kontrol edene kadar tutuluyor.
+  `completed` — etkinleştirmeyi ağa gönderdik; `already_activated` — adres zaten etkindi ve ücret alınmadı ya da adresi bizden önce başkası etkinleştirdi ve ücret iade edildi; `failed` — etkinleştirme gerçekleşmedi ve ücret iade edildi; `pending` — işlem gönderildi ancak sonucu henüz bilinmiyor, bu yüzden ücret biz kontrol edene kadar tutuluyor.
 </ResponseField>
 
 <ResponseField name="txid" type="string | null">
@@ -192,6 +192,23 @@ Bakiyenizden ödenen bir etkinleştirme sonuçlandığında gönderilir: [Adres 
     "cost_trx": "1.2"
   },
   "timestamp": "2026-11-03T14:51:16.986341+00:00"
+}
+```
+
+`completed` sonrasında aynı `data.id` ile ikinci bir olay gelebilir. Bu, işlemimiz bir bloğa girmediğinde olur; örneğin aynı saniyelerde adresi başka biri etkinleştirmişse. Ücreti iade eder ve ilk olaydan yaklaşık 3 dakika sonra yeni bir olay göndeririz: `status` değeri `already_activated` veya `failed`, `txid` değeri `null`, `cost_trx` değeri `0` olur. `timestamp` değeri daha geç olan olayı esas alın.
+
+```json
+{
+  "id": "9c1e4a7b-2f5d-4e8a-b3c6-7d8e9f0a1b2c",
+  "event": "activation.updated",
+  "data": {
+    "id": 12345,
+    "target_address": "TXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+    "status": "already_activated",
+    "txid": null,
+    "cost_trx": "0"
+  },
+  "timestamp": "2026-11-03T14:54:20.118204+00:00"
 }
 ```
 

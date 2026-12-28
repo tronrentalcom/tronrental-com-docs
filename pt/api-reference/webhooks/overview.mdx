@@ -169,7 +169,7 @@ Enviado quando uma ativação paga com o seu saldo é concluída: feita com [Ati
 </ResponseField>
 
 <ResponseField name="status" type="string">
-  `completed` — enviamos a ativação à rede; `already_activated` — o endereço já estava ativo e nada foi cobrado; `failed` — a ativação não aconteceu e a cobrança foi estornada; `pending` — a transação foi enviada, mas o resultado ainda não é conhecido, então a cobrança fica retida até verificarmos.
+  `completed` — enviamos a ativação à rede; `already_activated` — o endereço já estava ativo e nada foi cobrado, ou outra pessoa o ativou antes e a cobrança foi estornada; `failed` — a ativação não aconteceu e a cobrança foi estornada; `pending` — a transação foi enviada, mas o resultado ainda não é conhecido, então a cobrança fica retida até verificarmos.
 </ResponseField>
 
 <ResponseField name="txid" type="string | null">
@@ -192,6 +192,23 @@ Enviado quando uma ativação paga com o seu saldo é concluída: feita com [Ati
     "cost_trx": "1.2"
   },
   "timestamp": "2026-11-03T14:51:16.986341+00:00"
+}
+```
+
+Depois de `completed`, pode chegar um segundo evento com o mesmo `data.id`. Isso acontece quando a nossa transação não entrou em um bloco, por exemplo porque outra pessoa ativou o endereço nos mesmos segundos. Estornamos a cobrança e, cerca de 3 minutos após o primeiro evento, enviamos um novo: `status` é `already_activated` ou `failed`, `txid` é `null` e `cost_trx` é `0`. Considere válido o evento com o `timestamp` mais recente.
+
+```json
+{
+  "id": "9c1e4a7b-2f5d-4e8a-b3c6-7d8e9f0a1b2c",
+  "event": "activation.updated",
+  "data": {
+    "id": 12345,
+    "target_address": "TXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+    "status": "already_activated",
+    "txid": null,
+    "cost_trx": "0"
+  },
+  "timestamp": "2026-11-03T14:54:20.118204+00:00"
 }
 ```
 
