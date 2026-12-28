@@ -10,6 +10,10 @@ Novos recursos e mudanças no site da TronRental, no seu painel e na API. Filtre
 O USDT agora é convertido em TRX pela cotação atual da Binance, sem taxa. Antes, 2% eram acrescentados à cotação, então o mesmo depósito em USDT agora traz 2% a mais de TRX para o seu saldo. A mesma cotação vale para faturas e pacotes de transferência pagos em USDT e também para saques em USDT. [Depósitos](/pt/api-reference/account/deposits)
 </Update>
 
+<Update label="2026-12-28" description="Smart Mode ou Recarga automática de energia: um por endereço" tags={["Smart Mode", "Auto-Refill", "API"]}>
+Mudança incompatível: o Smart Mode e a Recarga automática de energia não funcionam mais juntos em um mesmo endereço da conta, então você não paga pelos dois. Enquanto um deles está ativo, ativar o outro retorna `400 SMART_MODE_AUTOREFILL_ON` ou `409 AUTOREFILL_SMART_MODE_ON`: pause ou exclua o primeiro e tente novamente. A Recarga automática de largura de banda continua funcionando junto com o Smart Mode. [Visão Geral da Recarga automática](/pt/api-reference/auto-refill/overview)
+</Update>
+
 <Update label="2026-12-28" description="Energy Broadcaster: primeiro a sua própria largura de banda" tags={["Broadcaster", "Bandwidth"]}>
 O Energy Broadcaster agora pode usar primeiro a largura de banda própria do remetente, incluindo as 600 gratuitas diárias, e cobrar por largura de banda só quando ela não for suficiente. Escolha "Primeiro o próprio" em "Delegar bandwidth", nas configurações do broadcaster. Após a transferência, deve restar pelo menos 1 TRX no endereço do remetente; caso contrário, a largura de banda é delegada e cobrada como antes. [Energy Broadcaster](/pt/resources/energy-broadcaster)
 </Update>

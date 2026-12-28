@@ -8,6 +8,12 @@ Tags: Payments, Withdrawals
 
 USDT is now converted to TRX at the current Binance rate, with no fee. Before, 2% was added to the rate, so the same USDT deposit now brings 2% more TRX to your balance. Invoices and transfer packages paid in USDT, as well as USDT withdrawals, use the same rate. [Deposits](https://docs.tronrental.com/api-reference/account/deposits)
 
+## 2026-12-28 · Smart Mode or energy Auto-Refill: one per address
+
+Tags: Smart Mode, Auto-Refill, API
+
+Breaking change: Smart Mode and energy Auto-Refill no longer run together on one address of an account, so you do not pay for both. While one of them is on, turning on the other returns `400 SMART_MODE_AUTOREFILL_ON` or `409 AUTOREFILL_SMART_MODE_ON`: pause or delete the first one and try again. Bandwidth Auto-Refill works next to Smart Mode as before. [Auto Refill Overview](https://docs.tronrental.com/api-reference/auto-refill/overview)
+
 ## 2026-12-28 · Energy Broadcaster: use your own bandwidth first
 
 Tags: Broadcaster, Bandwidth
