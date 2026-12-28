@@ -117,8 +117,10 @@ El campo `key` de la respuesta es la clave API: solo se muestra una vez. Por deb
 | Estado | Código | Significado |
 |--------|------|---------|
 | `400` | `WEAK_PASSWORD` | La contraseña no cumple las reglas (el código no se gasta) |
+| `400` | `EMAIL_MAILBOX_NOT_FOUND` | El buzón no existe y no se envía ningún código. Comprueba si hay una errata en la dirección |
 | `401` | `INVALID_CREDENTIALS` | Código incorrecto o caducado |
 | `403` | `EMAIL_DOMAIN_BLOCKED` | No se acepta este proveedor de correo |
+| `403` | `CAPTCHA_REQUIRED` | Desde tu red se solicitó un código para un buzón que no existe. Durante 24 horas, los siguientes códigos requieren un captcha: regístrate en [tronrental.com](https://tronrental.com/auth/register) |
 | `403` | `API_KEY_DEPOSIT_REQUIRED` | Las recargas de la cuenta suman menos de 100 TRX — recarga `missing_trx` más y crea la clave |
 | `409` | `EMAIL_EXISTS` | Ese email ya tiene una cuenta — inicia sesión en su lugar |
 | `429` | `RATE_LIMIT_EXCEEDED` | Demasiadas solicitudes o correos, o 5 códigos incorrectos seguidos — solicita un código nuevo |

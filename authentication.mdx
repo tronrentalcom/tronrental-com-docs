@@ -117,8 +117,10 @@ The `key` field of the response is the API key — it is shown only once. Below 
 | Status | Code | Meaning |
 |--------|------|---------|
 | `400` | `WEAK_PASSWORD` | The password does not meet the rules (the code is not spent) |
+| `400` | `EMAIL_MAILBOX_NOT_FOUND` | The mailbox does not exist, no code is sent. Check the address for a typo |
 | `401` | `INVALID_CREDENTIALS` | Wrong or expired code |
 | `403` | `EMAIL_DOMAIN_BLOCKED` | This email provider is not accepted |
+| `403` | `CAPTCHA_REQUIRED` | A code was requested from your network for a mailbox that does not exist. For 24 hours, further codes need a captcha: sign up at [tronrental.com](https://tronrental.com/auth/register) |
 | `403` | `API_KEY_DEPOSIT_REQUIRED` | The account's top-ups total less than 100 TRX — top up `missing_trx` more, then create the key |
 | `409` | `EMAIL_EXISTS` | The email already has an account — sign in instead |
 | `429` | `RATE_LIMIT_EXCEEDED` | Too many requests or emails, or 5 wrong codes in a row — request a new code |

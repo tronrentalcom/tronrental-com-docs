@@ -117,8 +117,10 @@ O campo `key` da resposta é a chave de API — ela é exibida apenas uma vez. A
 | Status | Código | Significado |
 |--------|------|---------|
 | `400` | `WEAK_PASSWORD` | A senha não atende às regras (o código não é consumido) |
+| `400` | `EMAIL_MAILBOX_NOT_FOUND` | A caixa de correio não existe e nenhum código é enviado. Verifique se há um erro de digitação no endereço |
 | `401` | `INVALID_CREDENTIALS` | Código incorreto ou expirado |
 | `403` | `EMAIL_DOMAIN_BLOCKED` | Este provedor de e-mail não é aceito |
+| `403` | `CAPTCHA_REQUIRED` | Foi solicitado, a partir da sua rede, um código para uma caixa de correio que não existe. Durante 24 horas, os próximos códigos exigem um captcha: cadastre-se em [tronrental.com](https://tronrental.com/auth/register) |
 | `403` | `API_KEY_DEPOSIT_REQUIRED` | As recargas da conta somam menos de 100 TRX — recarregue mais `missing_trx` e crie a chave |
 | `409` | `EMAIL_EXISTS` | Este e-mail já tem uma conta — faça login |
 | `429` | `RATE_LIMIT_EXCEEDED` | Requisições ou e-mails demais, ou 5 códigos incorretos seguidos — solicite um novo código |

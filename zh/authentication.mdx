@@ -117,8 +117,10 @@ curl -X POST https://api.tronrental.com/v1/auth/api-keys \
 | 状态 | 代码 | 含义 |
 |--------|------|---------|
 | `400` | `WEAK_PASSWORD` | 密码不符合规则（验证码不会被消耗） |
+| `400` | `EMAIL_MAILBOX_NOT_FOUND` | 该邮箱不存在，不会发送验证码。请检查地址是否有拼写错误 |
 | `401` | `INVALID_CREDENTIALS` | 验证码错误或已过期 |
 | `403` | `EMAIL_DOMAIN_BLOCKED` | 不接受该邮箱服务商 |
+| `403` | `CAPTCHA_REQUIRED` | 您的网络曾为不存在的邮箱请求验证码。24 小时内，后续验证码需要先完成人机验证：请在 [tronrental.com](https://tronrental.com/auth/register) 注册 |
 | `403` | `API_KEY_DEPOSIT_REQUIRED` | 账户累计充值不足 100 TRX — 再充值 `missing_trx` 后创建密钥 |
 | `409` | `EMAIL_EXISTS` | 该邮箱已有账户 — 请直接登录 |
 | `429` | `RATE_LIMIT_EXCEEDED` | 请求或邮件过多，或连续 5 次输入错误的验证码 — 请重新获取验证码 |

@@ -117,8 +117,10 @@ Yanıttaki `key` alanı API anahtarıdır — yalnızca bir kez gösterilir. 100
 | Durum | Kod | Anlamı |
 |--------|------|---------|
 | `400` | `WEAK_PASSWORD` | Parola kurallara uymuyor (kod harcanmaz) |
+| `400` | `EMAIL_MAILBOX_NOT_FOUND` | Bu posta kutusu yok, kod gönderilmez. Adreste yazım hatası olup olmadığını kontrol edin |
 | `401` | `INVALID_CREDENTIALS` | Kod yanlış veya süresi dolmuş |
 | `403` | `EMAIL_DOMAIN_BLOCKED` | Bu e-posta sağlayıcısı kabul edilmiyor |
+| `403` | `CAPTCHA_REQUIRED` | Ağınızdan var olmayan bir posta kutusu için kod istendi. 24 saat boyunca sonraki kodlar captcha gerektirir: [tronrental.com](https://tronrental.com/auth/register) üzerinden kaydolun |
 | `403` | `API_KEY_DEPOSIT_REQUIRED` | Hesabın yüklemeleri toplam 100 TRX'in altında — `missing_trx` kadar daha yükleyin, sonra anahtarı oluşturun |
 | `409` | `EMAIL_EXISTS` | Bu e-posta adresiyle zaten bir hesap var — bunun yerine giriş yapın |
 | `429` | `RATE_LIMIT_EXCEEDED` | Çok fazla istek veya e-posta ya da üst üste 5 yanlış kod — yeni bir kod isteyin |
