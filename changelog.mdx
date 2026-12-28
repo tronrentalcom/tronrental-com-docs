@@ -6,6 +6,30 @@ rss: true
 
 New features and changes across the TronRental website, your dashboard and the API. Filter by tag or subscribe to the RSS feed.
 
+<Update label="2026-12-28" description="USDT rate with no fee" tags={["Payments", "Withdrawals"]}>
+USDT is now converted to TRX at the current Binance rate, with no fee. Before, 2% was added to the rate, so the same USDT deposit now brings 2% more TRX to your balance. Invoices and transfer packages paid in USDT, as well as USDT withdrawals, use the same rate. [Deposits](/api-reference/account/deposits)
+</Update>
+
+<Update label="2026-12-28" description="Refund for an activation that did not get into a block" tags={["API"]}>
+If an activation transaction does not get into a block, for example because someone else activated the address in the same seconds, the charge automatically returns to your balance. About 3 minutes after the first `activation.updated` event a second one arrives, with the same `data.id` and with `cost_trx` equal to `0`. If you track spending by webhooks, take both events into account. [Webhooks Overview](/api-reference/webhooks/overview)
+</Update>
+
+<Update label="2026-12-27" description="Delegation hashes of large energy orders" tags={["Energy", "API"]}>
+An energy order over 1,000,000 may be delivered in parts. The API and the `order.updated` webhook now return a `delegations` list for such orders: the `txid` and `volume` of each part. The `delegate_txid` field holds the first known hash from this list. [Get Order](/api-reference/orders/get-order)
+</Update>
+
+<Update label="2026-12-27" description="Energy price alerts: choose when to get them" tags={["Energy", "API"]}>
+Get the energy price in Telegram once a day, when it drops below yours, when it changes by a step you set, or at every change. Choose the mode in the dashboard, in the Telegram bot or through the API. Until you choose a mode, the alerts are off. [Energy Price Alerts](/api-reference/account/energy-price-alerts)
+</Update>
+
+<Update label="2026-12-27" description="Deleting transfer packages" tags={["Transfer Packages", "API"]}>
+Remove a closed or paused package from your list and archive for good, in the dashboard or through the API. Deleting a paused package burns its unused transfers without a refund, so you have to confirm their number. [Delete Package](/api-reference/transfer-packages/delete)
+</Update>
+
+<Update label="2026-12-25" description="Energy Broadcaster: account permission changes" tags={["Broadcaster", "Bandwidth"]}>
+You can now change account permissions through Energy Broadcaster: the sender's address gets bandwidth for such a transaction, as it does for a TRX transfer. The network fee for changing permissions, 100 TRX, is still paid by the sender. [Energy Broadcaster](https://tronrental.com/en/energy-broadcaster)
+</Update>
+
 <Update label="2026-12-23" description="Energy rental from 5 minutes" tags={["Energy", "API"]}>
 Rent energy for any term from 5 to 59 minutes, not only for an hour: on the website, in the Telegram bot and through the API, where `duration` takes any whole number of minutes from `5m` to `59m`. Minute terms are paid from your balance; an invoice still buys energy for an hour. [Buy TRON Energy](https://tronrental.com/en/buy-tron-energy)
 </Update>
