@@ -10,6 +10,10 @@ TronRental 网站、控制台和 API 的新功能与变更。可按标签筛选�
 USDT 现按 Binance 当前汇率兑换为 TRX，不收取手续费。此前汇率会额外加收 2%，因此同样金额的 USDT 充值，现在到账的 TRX 多 2%。以 USDT 支付的账单和转账套餐，以及 USDT 提现，也使用同一汇率。[充值](/zh/api-reference/account/deposits)
 </Update>
 
+<Update label="2026-12-28" description="Smart Mode 与能量自动补充：每个地址二选一" tags={["Smart Mode", "Auto-Refill", "API"]}>
+破坏性变更：同一账户的同一地址上，Smart Mode 与能量自动补充不再同时运行，您不会为两者重复付费。其中一个开启时，再开启另一个会返回 `400 SMART_MODE_AUTOREFILL_ON` 或 `409 AUTOREFILL_SMART_MODE_ON`：请先暂停或删除已开启的那个，然后重试。带宽自动补充仍可与 Smart Mode 同时使用。 [自动补充概述](/zh/api-reference/auto-refill/overview)
+</Update>
+
 <Update label="2026-12-28" description="Energy Broadcaster：优先使用自有带宽" tags={["Broadcaster", "Bandwidth"]}>
 Energy Broadcaster 现在可以优先使用发送方自己的带宽（包括每天免费的 600），仅在不足时才收取带宽费用。请在 broadcaster 设置的“代理带宽”中选择“优先自有”。转账后发送方地址至少需剩余 1 TRX，否则仍会像以前一样代理带宽并扣费。[Energy Broadcaster](/zh/resources/energy-broadcaster)
 </Update>

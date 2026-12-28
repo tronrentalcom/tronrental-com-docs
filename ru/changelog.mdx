@@ -10,6 +10,10 @@ rss: true
 USDT теперь пересчитывается в TRX по текущему курсу Binance, без комиссии. Раньше к курсу добавлялось 2%, поэтому за то же пополнение в USDT на баланс приходит на 2% больше TRX. По этому же курсу считаются инвойсы и пакеты переводов с оплатой в USDT, а также вывод в USDT. [Депозиты](/ru/api-reference/account/deposits)
 </Update>
 
+<Update label="2026-12-28" description="Smart Mode или автопополнение энергии: одно на адрес" tags={["Smart Mode", "Auto-Refill", "API"]}>
+Ломающее изменение: Smart Mode и автопополнение энергии больше не работают вместе на одном адресе аккаунта, поэтому вы не платите за оба сразу. Пока включено одно, включение второго вернёт `400 SMART_MODE_AUTOREFILL_ON` или `409 AUTOREFILL_SMART_MODE_ON`: поставьте первое на паузу или удалите и повторите. Автопополнение bandwidth работает вместе со Smart Mode, как раньше. [Обзор автопополнения](/ru/api-reference/auto-refill/overview)
+</Update>
+
 <Update label="2026-12-28" description="Energy Broadcaster: сначала свой bandwidth" tags={["Broadcaster", "Bandwidth"]}>
 Energy Broadcaster теперь может сначала тратить свой bandwidth отправителя, включая бесплатные 600 в сутки, и списывать за bandwidth, только когда его не хватает. Выберите «Сначала свой» в пункте «Делегировать bandwidth» в настройках бродкастера. После перевода на адресе отправителя должно остаться не меньше 1 TRX, иначе bandwidth делегируется и списывается, как раньше. [Energy Broadcaster](/ru/resources/energy-broadcaster)
 </Update>
