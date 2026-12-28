@@ -38,6 +38,8 @@ Activa una direccion TRON que nunca ha recibido ninguna transaccion. Es necesari
   Identificador del registro de activación
 </ResponseField>
 
+`completed` significa que enviamos la transacción a la red. Si no entra en un bloque, reembolsamos el cargo a su saldo y el estado de la activación cambia a `already_activated` o `failed`. Si su cuenta tiene un webhook, recibirá un segundo evento [`activation.updated`](/es/api-reference/webhooks/overview).
+
 ### Ejemplo
 
 ```bash

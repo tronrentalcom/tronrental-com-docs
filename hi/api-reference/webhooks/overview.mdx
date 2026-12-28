@@ -169,7 +169,7 @@ description: "अपने खाते की घटनाओं की सू�
 </ResponseField>
 
 <ResponseField name="status" type="string">
-  `completed` — हमने सक्रियण नेटवर्क पर भेज दिया; `already_activated` — एड्रेस पहले से सक्रिय था और कुछ नहीं काटा गया; `failed` — सक्रियण नहीं हुआ और कटौती लौटा दी गई; `pending` — लेनदेन भेजा गया, पर उसका परिणाम अभी पता नहीं है, इसलिए हमारी जाँच तक कटौती रोकी गई है।
+  `completed` — हमने सक्रियण नेटवर्क पर भेज दिया; `already_activated` — एड्रेस पहले से सक्रिय था और कुछ नहीं काटा गया, या किसी और ने उसे पहले सक्रिय कर दिया और कटौती लौटा दी गई; `failed` — सक्रियण नहीं हुआ और कटौती लौटा दी गई; `pending` — लेनदेन भेजा गया, पर उसका परिणाम अभी पता नहीं है, इसलिए हमारी जाँच तक कटौती रोकी गई है।
 </ResponseField>
 
 <ResponseField name="txid" type="string | null">
@@ -192,6 +192,23 @@ description: "अपने खाते की घटनाओं की सू�
     "cost_trx": "1.2"
   },
   "timestamp": "2026-11-03T14:51:16.986341+00:00"
+}
+```
+
+`completed` के बाद उसी `data.id` के साथ दूसरी घटना आ सकती है। ऐसा तब होता है जब हमारा लेनदेन किसी ब्लॉक में शामिल नहीं हुआ, जैसे उन्हीं सेकंडों में किसी और ने एड्रेस सक्रिय कर दिया हो। हम कटौती लौटा देते हैं और पहली घटना के लगभग 3 मिनट बाद नई घटना भेजते हैं: `status` का मान `already_activated` या `failed`, `txid` का `null` और `cost_trx` का `0` होता है। जिस घटना का `timestamp` बाद का हो, उसी को सही मानें।
+
+```json
+{
+  "id": "9c1e4a7b-2f5d-4e8a-b3c6-7d8e9f0a1b2c",
+  "event": "activation.updated",
+  "data": {
+    "id": 12345,
+    "target_address": "TXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+    "status": "already_activated",
+    "txid": null,
+    "cost_trx": "0"
+  },
+  "timestamp": "2026-11-03T14:54:20.118204+00:00"
 }
 ```
 

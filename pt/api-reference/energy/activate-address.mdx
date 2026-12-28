@@ -38,6 +38,8 @@ Ativa um endereço TRON que nunca recebeu nenhuma transação. Necessário antes
   Identificador do registro de ativação
 </ResponseField>
 
+`completed` significa que enviamos a transação à rede. Se ela não entrar em um bloco, estornamos a cobrança para o seu saldo e o status da ativação muda para `already_activated` ou `failed`. Se a sua conta tiver um webhook, ele receberá um segundo evento [`activation.updated`](/pt/api-reference/webhooks/overview).
+
 ### Exemplo
 
 ```bash

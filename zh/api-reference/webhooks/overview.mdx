@@ -169,7 +169,7 @@ description: "实时接收账户事件通知"
 </ResponseField>
 
 <ResponseField name="status" type="string">
-  `completed`——我们已将激活广播上链；`already_activated`——地址原本已激活，未扣费；`failed`——激活未完成，扣费已退回；`pending`——交易已发送，但结果尚不确定，因此扣费暂扣，待我们核实。
+  `completed`——我们已将激活广播上链；`already_activated`——地址原本已激活，未扣费，或者他人先行激活了该地址，扣费已退回；`failed`——激活未完成，扣费已退回；`pending`——交易已发送，但结果尚不确定，因此扣费暂扣，待我们核实。
 </ResponseField>
 
 <ResponseField name="txid" type="string | null">
@@ -192,6 +192,23 @@ description: "实时接收账户事件通知"
     "cost_trx": "1.2"
   },
   "timestamp": "2026-11-03T14:51:16.986341+00:00"
+}
+```
+
+`completed` 之后，可能还会收到第二个事件，其 `data.id` 相同。当我们的交易未能进入区块时会出现这种情况，例如他人在同几秒内激活了该地址。我们会退回扣费，并在第一个事件约 3 分钟后发送新事件：`status` 为 `already_activated` 或 `failed`，`txid` 为 `null`，`cost_trx` 为 `0`。请以 `timestamp` 较晚的事件为准。
+
+```json
+{
+  "id": "9c1e4a7b-2f5d-4e8a-b3c6-7d8e9f0a1b2c",
+  "event": "activation.updated",
+  "data": {
+    "id": 12345,
+    "target_address": "TXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+    "status": "already_activated",
+    "txid": null,
+    "cost_trx": "0"
+  },
+  "timestamp": "2026-11-03T14:54:20.118204+00:00"
 }
 ```
 

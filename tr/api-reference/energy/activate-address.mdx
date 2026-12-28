@@ -38,6 +38,8 @@ Daha once hicbir islem almamis bir TRON adresini etkinlestirir. Adresin token al
   Aktivasyon kaydı kimliği
 </ResponseField>
 
+`completed`, işlemi ağa gönderdiğimiz anlamına gelir. İşlem bir bloğa girmezse ücreti bakiyenize iade ederiz ve aktivasyonun durumu `already_activated` veya `failed` olarak değişir. Hesabınızda webhook tanımlıysa ikinci bir [`activation.updated`](/tr/api-reference/webhooks/overview) olayı alırsınız.
+
 ### Ornek
 
 ```bash

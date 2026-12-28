@@ -38,6 +38,8 @@ Activates a TRON address that has never received any transaction. Required befor
   Activation record id
 </ResponseField>
 
+`completed` means that we sent the transaction to the network. If it does not make it into a block, we refund the charge to your balance and the status of the activation changes to `already_activated` or `failed`. If your account has a webhook, it receives a second [`activation.updated`](/api-reference/webhooks/overview) event.
+
 ### Example
 
 ```bash

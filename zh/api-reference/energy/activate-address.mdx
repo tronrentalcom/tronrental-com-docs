@@ -38,6 +38,8 @@ description: "在区块链上激活未激活的 TRON 地址"
   激活记录 ID
 </ResponseField>
 
+`completed` 表示我们已将交易发送到网络。如果交易未能进入区块，我们会将扣费退回您的余额，激活状态会变为 `already_activated` 或 `failed`。如果您的账户设置了 webhook，还会收到第二个 [`activation.updated`](/zh/api-reference/webhooks/overview) 事件。
+
 ### 示例
 
 ```bash

@@ -169,7 +169,7 @@ Se envía cuando se resuelve una activación pagada con su saldo: una hecha con 
 </ResponseField>
 
 <ResponseField name="status" type="string">
-  `completed`: enviamos la activación a la red; `already_activated`: la dirección ya estaba activa y no se cobró nada; `failed`: la activación no se realizó y el cargo se reembolsó; `pending`: la transacción se envió, pero su resultado aún no se conoce, así que el cargo queda retenido hasta que lo comprobemos.
+  `completed`: enviamos la activación a la red; `already_activated`: la dirección ya estaba activa y no se cobró nada, o alguien la activó antes y el cargo se reembolsó; `failed`: la activación no se realizó y el cargo se reembolsó; `pending`: la transacción se envió, pero su resultado aún no se conoce, así que el cargo queda retenido hasta que lo comprobemos.
 </ResponseField>
 
 <ResponseField name="txid" type="string | null">
@@ -192,6 +192,23 @@ Se envía cuando se resuelve una activación pagada con su saldo: una hecha con 
     "cost_trx": "1.2"
   },
   "timestamp": "2026-11-03T14:51:16.986341+00:00"
+}
+```
+
+Después de `completed` puede llegar un segundo evento con el mismo `data.id`. Esto ocurre cuando nuestra transacción no entró en un bloque, por ejemplo porque otra persona activó la dirección en esos mismos segundos. Reembolsamos el cargo y, unos 3 minutos después del primer evento, enviamos uno nuevo: `status` es `already_activated` o `failed`, `txid` es `null` y `cost_trx` es `0`. Tome como válido el evento con el `timestamp` más reciente.
+
+```json
+{
+  "id": "9c1e4a7b-2f5d-4e8a-b3c6-7d8e9f0a1b2c",
+  "event": "activation.updated",
+  "data": {
+    "id": 12345,
+    "target_address": "TXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+    "status": "already_activated",
+    "txid": null,
+    "cost_trx": "0"
+  },
+  "timestamp": "2026-11-03T14:54:20.118204+00:00"
 }
 ```
 
