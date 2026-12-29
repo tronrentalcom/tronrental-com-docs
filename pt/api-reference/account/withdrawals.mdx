@@ -22,7 +22,7 @@ Saca TRX para qualquer endereço TRON. Taxa: 1 TRX.
 </ParamField>
 
 <ParamField body="currency" type="string">
-  `TRX` (padrão) ou `USDT`. Com `USDT`, `amount_trx` contém o valor em USDT a enviar.
+  `TRX`, o valor padrão. Os saques em USDT foram encerrados: `USDT` retorna `400` com o código `USDT_WITHDRAWAL_CLOSED` e nada é cobrado.
 </ParamField>
 
 <ParamField body="totp_code" type="string">

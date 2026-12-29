@@ -2,6 +2,12 @@
 
 What's new in TronRental. The same log, with tag filters and an RSS feed, is published at https://docs.tronrental.com/changelog.
 
+## 2026-12-29 · Withdrawals in TRX only
+
+Tags: Withdrawals, API
+
+Breaking change: the balance is now withdrawn in TRX only. The USDT option is gone from the withdrawal page and from the AI assistant, and the API returns `400 USDT_WITHDRAWAL_CLOSED` for `currency: USDT` without charging anything. The USDT rate lock endpoint is removed, and `GET /v1/account/withdrawal-fee` no longer returns the USDT fields. Your earlier USDT withdrawals stay in the history. Deposits and invoices in USDT work as before. [Withdrawals](https://docs.tronrental.com/api-reference/account/withdrawals)
+
 ## 2026-12-28 · USDT rate with no fee
 
 Tags: Payments, Withdrawals

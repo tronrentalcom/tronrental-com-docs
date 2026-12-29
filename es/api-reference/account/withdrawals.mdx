@@ -22,7 +22,7 @@ Retira TRX a cualquier direccion TRON. Comision: 1 TRX.
 </ParamField>
 
 <ParamField body="currency" type="string">
-  `TRX` (predeterminado) o `USDT`. Con `USDT`, `amount_trx` lleva el importe en USDT a enviar.
+  `TRX`, el valor predeterminado. Los retiros en USDT están cerrados: `USDT` devuelve `400` con el código `USDT_WITHDRAWAL_CLOSED` y no se cobra nada.
 </ParamField>
 
 <ParamField body="totp_code" type="string">

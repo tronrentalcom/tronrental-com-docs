@@ -6,6 +6,10 @@ rss: true
 
 Novedades y cambios en el sitio web de TronRental, en tu panel y en la API. Filtra por etiqueta o suscríbete al feed RSS.
 
+<Update label="2026-12-29" description="Retiros solo en TRX" tags={["Withdrawals", "API"]}>
+Cambio incompatible: el saldo ahora se retira solo en TRX. La opción de USDT ya no está en la página de retiro ni en el asistente de IA, y la API responde `400 USDT_WITHDRAWAL_CLOSED` a `currency: USDT` sin cobrar nada. Se eliminó el endpoint que fijaba el tipo de cambio de USDT, y `GET /v1/account/withdrawal-fee` ya no devuelve los campos de USDT. Tus retiros anteriores en USDT siguen en el historial. Los depósitos y las facturas en USDT funcionan como antes. [Retiros](/es/api-reference/account/withdrawals)
+</Update>
+
 <Update label="2026-12-28" description="Tipo de cambio de USDT sin comisión" tags={["Payments", "Withdrawals"]}>
 USDT ahora se convierte a TRX al tipo de cambio actual de Binance, sin comisión. Antes se añadía un 2% al tipo de cambio, así que el mismo depósito en USDT ahora suma un 2% más de TRX a tu saldo. El mismo tipo de cambio se aplica a las facturas y los paquetes de transferencias pagados en USDT, y también a los retiros en USDT. [Depósitos](/es/api-reference/account/deposits)
 </Update>

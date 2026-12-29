@@ -6,6 +6,10 @@ rss: true
 
 Novos recursos e mudanças no site da TronRental, no seu painel e na API. Filtre por tag ou assine o feed RSS.
 
+<Update label="2026-12-29" description="Saques somente em TRX" tags={["Withdrawals", "API"]}>
+Mudança incompatível: o saldo agora é sacado somente em TRX. A opção de USDT saiu da página de saque e do assistente de IA, e a API responde `400 USDT_WITHDRAWAL_CLOSED` a `currency: USDT` sem cobrar nada. O endpoint que travava a cotação do USDT foi removido, e `GET /v1/account/withdrawal-fee` não retorna mais os campos de USDT. Seus saques anteriores em USDT continuam no histórico. Depósitos e faturas em USDT funcionam como antes. [Saques](/pt/api-reference/account/withdrawals)
+</Update>
+
 <Update label="2026-12-28" description="Cotação do USDT sem taxa" tags={["Payments", "Withdrawals"]}>
 O USDT agora é convertido em TRX pela cotação atual da Binance, sem taxa. Antes, 2% eram acrescentados à cotação, então o mesmo depósito em USDT agora traz 2% a mais de TRX para o seu saldo. A mesma cotação vale para faturas e pacotes de transferência pagos em USDT e também para saques em USDT. [Depósitos](/pt/api-reference/account/deposits)
 </Update>

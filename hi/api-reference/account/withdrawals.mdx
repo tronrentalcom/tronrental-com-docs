@@ -22,7 +22,7 @@ description: "अपने अकाउंट से TRX निकालें"
 </ParamField>
 
 <ParamField body="currency" type="string">
-  `TRX` (डिफ़ॉल्ट) या `USDT`। `USDT` के साथ `amount_trx` में भेजी जाने वाली USDT राशि होती है।
+  `TRX`, डिफ़ॉल्ट मान। USDT में निकासी बंद है: `USDT` भेजने पर `400` और कोड `USDT_WITHDRAWAL_CLOSED` मिलता है, कोई राशि नहीं कटती।
 </ParamField>
 
 <ParamField body="totp_code" type="string">

@@ -22,7 +22,7 @@ description: "从您的账户提现 TRX"
 </ParamField>
 
 <ParamField body="currency" type="string">
-  `TRX`（默认）或 `USDT`。使用 `USDT` 时，`amount_trx` 填写要发送的 USDT 金额。
+  `TRX`，默认值。USDT 提现已关闭：传入 `USDT` 会返回 `400` 和代码 `USDT_WITHDRAWAL_CLOSED`，不会扣款。
 </ParamField>
 
 <ParamField body="totp_code" type="string">

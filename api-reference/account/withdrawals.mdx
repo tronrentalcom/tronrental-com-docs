@@ -22,7 +22,7 @@ Withdraws TRX to any TRON address. Fee: 1 TRX.
 </ParamField>
 
 <ParamField body="currency" type="string">
-  `TRX` (default) or `USDT`. With `USDT`, `amount_trx` holds the USDT amount to send.
+  `TRX`, the default. Withdrawals in USDT are closed: `USDT` returns `400` with the code `USDT_WITHDRAWAL_CLOSED`, and nothing is charged.
 </ParamField>
 
 <ParamField body="totp_code" type="string">
