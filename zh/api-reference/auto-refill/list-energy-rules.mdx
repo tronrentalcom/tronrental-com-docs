@@ -10,6 +10,10 @@ description: "您账户中的全部能量自动补充规则"
 
 ### 响应
 
+<ResponseField name="max_threshold" type="number">
+  API 接受的最高阈值。即使 `rules` 为空也会返回此字段。
+</ResponseField>
+
 <ResponseField name="rules" type="array">
   您的能量规则。
 
@@ -38,8 +42,14 @@ description: "您账户中的全部能量自动补充规则"
     <ResponseField name="stopped_reason" type="string | null">
       规则被暂停或停止的原因：`insufficient_balance`、`order_failed`、`activation_failed` 或 `invalid_params`。没有原因时为 `null`。
     </ResponseField>
+    <ResponseField name="max_threshold" type="number">
+      API 为此规则接受的最高阈值。
+    </ResponseField>
     <ResponseField name="consecutive_failures" type="number">
-      连续失败的补充次数。达到 5 时规则会被暂停；一次成功的补充会将其重置为 0。
+      连续补充失败次数。补充成功后，计数重置为 0。
+    </ResponseField>
+    <ResponseField name="max_consecutive_failures" type="number | null">
+      当 `consecutive_failures` 达到此值时，规则暂停。
     </ResponseField>
     <ResponseField name="last_checked_at" type="string | null">
       我们最近一次检查该地址的时间（ISO 8601，UTC），无论读取是否成功。首次检查之前为 `null`。
@@ -99,6 +109,7 @@ console.log(await resp.json());
 
 ```json Response
 {
+  "max_threshold": 50000000,
   "rules": [
     {
       "id": 12,
@@ -109,7 +120,9 @@ console.log(await resp.json());
       "duration": "1h",
       "status": "active",
       "stopped_reason": null,
+      "max_threshold": 50000000,
       "consecutive_failures": 0,
+      "max_consecutive_failures": 5,
       "last_checked_at": "2026-10-14T09:41:02Z",
       "last_available_energy": 212480,
       "last_read_error_at": null,

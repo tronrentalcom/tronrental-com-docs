@@ -10,6 +10,10 @@ Returns every energy Auto Refill rule on your account, oldest first. Deleted rul
 
 ### Response
 
+<ResponseField name="max_threshold" type="number">
+  Highest threshold the API accepts. Present even if `rules` is empty.
+</ResponseField>
+
 <ResponseField name="rules" type="array">
   Your energy rules.
 
@@ -38,8 +42,14 @@ Returns every energy Auto Refill rule on your account, oldest first. Deleted rul
     <ResponseField name="stopped_reason" type="string | null">
       Why the rule was paused or stopped: `insufficient_balance`, `order_failed`, `activation_failed` or `invalid_params`. `null` when there is none.
     </ResponseField>
+    <ResponseField name="max_threshold" type="number">
+      Highest threshold the API accepts for this rule.
+    </ResponseField>
     <ResponseField name="consecutive_failures" type="number">
-      Failed refills in a row. The rule is paused when this reaches 5; a successful refill resets it to 0.
+      Failed refills in a row. A successful refill resets the count to 0.
+    </ResponseField>
+    <ResponseField name="max_consecutive_failures" type="number | null">
+      The rule pauses when `consecutive_failures` reaches this value.
     </ResponseField>
     <ResponseField name="last_checked_at" type="string | null">
       When we last checked the address (ISO 8601, UTC), whether or not the read succeeded. `null` before the first check.
@@ -99,6 +109,7 @@ console.log(await resp.json());
 
 ```json Response
 {
+  "max_threshold": 50000000,
   "rules": [
     {
       "id": 12,
@@ -109,7 +120,9 @@ console.log(await resp.json());
       "duration": "1h",
       "status": "active",
       "stopped_reason": null,
+      "max_threshold": 50000000,
       "consecutive_failures": 0,
+      "max_consecutive_failures": 5,
       "last_checked_at": "2026-10-14T09:41:02Z",
       "last_available_energy": 212480,
       "last_read_error_at": null,

@@ -10,6 +10,10 @@ Retorna todas as regras de Recarga automática de energia da sua conta, das mais
 
 ### Resposta
 
+<ResponseField name="max_threshold" type="number">
+  Limite máximo aceito pela API. O campo aparece mesmo se `rules` estiver vazio.
+</ResponseField>
+
 <ResponseField name="rules" type="array">
   As suas regras de energia.
 
@@ -38,8 +42,14 @@ Retorna todas as regras de Recarga automática de energia da sua conta, das mais
     <ResponseField name="stopped_reason" type="string | null">
       Por que a regra foi pausada ou parada: `insufficient_balance`, `order_failed`, `activation_failed` ou `invalid_params`. `null` quando não há motivo.
     </ResponseField>
+    <ResponseField name="max_threshold" type="number">
+      Limite máximo aceito pela API para esta regra.
+    </ResponseField>
     <ResponseField name="consecutive_failures" type="number">
-      Recargas com falha seguidas. A regra é pausada quando este valor chega a 5; uma recarga bem-sucedida o redefine para 0.
+      Recargas com falha seguidas. Uma recarga bem-sucedida redefine o contador para 0.
+    </ResponseField>
+    <ResponseField name="max_consecutive_failures" type="number | null">
+      A regra é pausada quando `consecutive_failures` atinge este valor.
     </ResponseField>
     <ResponseField name="last_checked_at" type="string | null">
       Quando verificamos o endereço pela última vez (ISO 8601, UTC), com ou sem sucesso na leitura. `null` antes da primeira verificação.
@@ -99,6 +109,7 @@ console.log(await resp.json());
 
 ```json Response
 {
+  "max_threshold": 50000000,
   "rules": [
     {
       "id": 12,
@@ -109,7 +120,9 @@ console.log(await resp.json());
       "duration": "1h",
       "status": "active",
       "stopped_reason": null,
+      "max_threshold": 50000000,
       "consecutive_failures": 0,
+      "max_consecutive_failures": 5,
       "last_checked_at": "2026-10-14T09:41:02Z",
       "last_available_energy": 212480,
       "last_read_error_at": null,
