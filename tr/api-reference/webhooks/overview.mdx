@@ -88,7 +88,7 @@ Başlıklar:
 </ResponseField>
 
 <ResponseField name="delivered_volume" type="number">
-  Şu ana kadar gerçekte ne kadarının devredildiği. Sipariş `filled` olduğunda `volume` ile eşittir; `processing` ve `partial` durumunda şimdiye kadar teslim edilen parçaların toplamı, başarısızlıkta `0`.
+  Şu ana kadar gerçekte ne kadarının devredildiği. Sipariş `filled` olduğunda `volume` ile eşittir ve kiralama bittikten sonra da (`reclaimed`, `reclaim_failed`) öyle kalır; `processing` ve `partial` durumunda şimdiye kadar teslim edilen parçaların toplamı, başarısızlıkta `0`.
 </ResponseField>
 
 <ResponseField name="price_trx" type="string">

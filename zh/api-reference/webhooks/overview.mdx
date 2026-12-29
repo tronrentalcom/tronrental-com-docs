@@ -88,7 +88,7 @@ description: "实时接收账户事件通知"
 </ResponseField>
 
 <ResponseField name="delivered_volume" type="number">
-  目前实际已委托的数量。订单为 `filled` 时等于 `volume`；`processing` 与 `partial` 时为已交付分片之和；失败时为 `0`。
+  目前实际已委托的数量。订单为 `filled` 时等于 `volume`，租期结束后（`reclaimed`、`reclaim_failed`）保持不变；`processing` 与 `partial` 时为已交付分片之和；失败时为 `0`。
 </ResponseField>
 
 <ResponseField name="price_trx" type="string">

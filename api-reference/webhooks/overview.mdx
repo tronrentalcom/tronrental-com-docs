@@ -88,7 +88,7 @@ Headers:
 </ResponseField>
 
 <ResponseField name="delivered_volume" type="number">
-  How much has actually been delegated so far. Equals `volume` once the order is `filled`; on `processing` and `partial` it is the sum of the chunks delegated up to now, and `0` on failure.
+  How much has actually been delegated so far. Equals `volume` once the order is `filled`, and stays so after the rental ends (`reclaimed`, `reclaim_failed`); on `processing` and `partial` it is the sum of the chunks delegated up to now, and `0` on failure.
 </ResponseField>
 
 <ResponseField name="price_trx" type="string">

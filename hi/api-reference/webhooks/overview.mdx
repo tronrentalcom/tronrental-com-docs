@@ -88,7 +88,7 @@ description: "अपने खाते की घटनाओं की सू�
 </ResponseField>
 
 <ResponseField name="delivered_volume" type="number">
-  अब तक वास्तव में कितना डेलिगेट हुआ। ऑर्डर `filled` होने पर `volume` के बराबर; `processing` और `partial` में अब तक दिए गए हिस्सों का योग; विफलता पर `0`।
+  अब तक वास्तव में कितना डेलिगेट हुआ। ऑर्डर `filled` होने पर `volume` के बराबर, और किराये की अवधि समाप्त होने के बाद भी (`reclaimed`, `reclaim_failed`) वही रहता है; `processing` और `partial` में अब तक दिए गए हिस्सों का योग; विफलता पर `0`।
 </ResponseField>
 
 <ResponseField name="price_trx" type="string">

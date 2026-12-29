@@ -88,7 +88,7 @@ Cabeceras:
 </ResponseField>
 
 <ResponseField name="delivered_volume" type="number">
-  Cuánto se ha delegado realmente hasta ahora. Igual a `volume` cuando el pedido está `filled`; en `processing` y `partial` es la suma de las partes ya entregadas, y `0` si falló.
+  Cuánto se ha delegado realmente hasta ahora. Igual a `volume` cuando el pedido está `filled`, y sigue siéndolo al terminar el alquiler (`reclaimed`, `reclaim_failed`); en `processing` y `partial` es la suma de las partes ya entregadas, y `0` si falló.
 </ResponseField>
 
 <ResponseField name="price_trx" type="string">
