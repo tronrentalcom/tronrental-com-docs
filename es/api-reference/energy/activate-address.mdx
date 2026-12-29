@@ -40,6 +40,8 @@ Activa una direccion TRON que nunca ha recibido ninguna transaccion. Es necesari
 
 `completed` significa que enviamos la transacción a la red. Si no entra en un bloque, reembolsamos el cargo a su saldo y el estado de la activación cambia a `already_activated` o `failed`. Si su cuenta tiene un webhook, recibirá un segundo evento [`activation.updated`](/es/api-reference/webhooks/overview).
 
+`409 ACTIVATION_OUTCOME_UNKNOWN` indica que la activación sigue pendiente. Si pagó por la activación, retenemos el importe hasta conocer el resultado. Una solicitud bloqueada por una activación pendiente no genera un nuevo cargo.
+
 ### Ejemplo
 
 ```bash

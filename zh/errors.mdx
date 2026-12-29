@@ -71,6 +71,7 @@ description: "API 错误代码及处理方式"
 | `AGENT_ROUTE_CLOSED` | `403` | 该路由不在[工具目录](/zh/agents/reference/tools)中。返回给已连接的应用（OAuth）以及团队成员在团队账户中创建的 API 密钥。请调用目录中的路由，或使用账户所有者创建的 API 密钥 |
 | `API_KEY_DEPOSIT_REQUIRED` | `403` | 新的 API 密钥需要累计充值 100 TRX。创建密钥时、以及启用因此原因被停用的密钥时返回。`error.required_trx` 为门槛，`error.missing_trx` 为还需充值的金额（TRX，字符串）——见[身份验证](/zh/authentication) |
 | `INSUFFICIENT_BALANCE` | `402` | 账户余额不足以完成此操作 |
+| `ACTIVATION_OUTCOME_UNKNOWN` | `409` | 此地址的激活结果尚未确定。如果已向您收取激活费，该笔款项将暂时冻结，直到结果确定。 |
 | `PRICE_CHANGED` | `409` | 订单费用高于您传入的 `max_price_trx`。未扣除任何费用——请重新获取报价并重试 |
 | `IDEMPOTENCY_KEY_REUSED` | `422` | 此 Idempotency-Key 已用于不同的请求体 |
 | `IDEMPOTENCY_KEY_TOO_LONG` | `422` | Idempotency-Key 超过 64 个字符 |

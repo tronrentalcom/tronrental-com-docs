@@ -40,6 +40,8 @@ description: "在区块链上激活未激活的 TRON 地址"
 
 `completed` 表示我们已将交易发送到网络。如果交易未能进入区块，我们会将扣费退回您的余额，激活状态会变为 `already_activated` 或 `failed`。如果您的账户设置了 webhook，还会收到第二个 [`activation.updated`](/zh/api-reference/webhooks/overview) 事件。
 
+`409 ACTIVATION_OUTCOME_UNKNOWN` 表示激活结果尚未确定。如果您已支付激活费，我们会暂时冻结该笔款项，直到结果确定。因激活尚未完成而被拦截的请求不会产生新的费用。
+
 ### 示例
 
 ```bash
