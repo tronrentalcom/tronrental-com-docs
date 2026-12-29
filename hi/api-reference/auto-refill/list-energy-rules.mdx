@@ -10,6 +10,10 @@ description: "आपके खाते के सभी एनर्जी ऑ�
 
 ### रिस्पॉन्स
 
+<ResponseField name="max_threshold" type="number">
+  API जो अधिकतम सीमा स्वीकार करता है। `rules` खाली होने पर भी यह फ़ील्ड मिलता है।
+</ResponseField>
+
 <ResponseField name="rules" type="array">
   आपके एनर्जी नियम।
 
@@ -38,8 +42,14 @@ description: "आपके खाते के सभी एनर्जी ऑ�
     <ResponseField name="stopped_reason" type="string | null">
       नियम क्यों रोका गया या रुका: `insufficient_balance`, `order_failed`, `activation_failed` या `invalid_params`। कोई कारण न हो तो `null`।
     </ResponseField>
+    <ResponseField name="max_threshold" type="number">
+      इस नियम के लिए API जो अधिकतम सीमा स्वीकार करता है।
+    </ResponseField>
     <ResponseField name="consecutive_failures" type="number">
-      लगातार विफल रिफिल। यह संख्या 5 तक पहुँचने पर नियम रोक दिया जाता है; सफल रिफिल इसे 0 पर रीसेट कर देता है।
+      लगातार विफल रिफिल की संख्या। रिफिल सफल होने पर गिनती 0 हो जाती है।
+    </ResponseField>
+    <ResponseField name="max_consecutive_failures" type="number | null">
+      `consecutive_failures` इस मान तक पहुँचने पर नियम रुक जाता है।
     </ResponseField>
     <ResponseField name="last_checked_at" type="string | null">
       हमने आखिरी बार एड्रेस की जाँच कब की (ISO 8601, UTC), चाहे पढ़ना सफल रहा हो या नहीं। पहली जाँच से पहले `null`।
@@ -99,6 +109,7 @@ console.log(await resp.json());
 
 ```json Response
 {
+  "max_threshold": 50000000,
   "rules": [
     {
       "id": 12,
@@ -109,7 +120,9 @@ console.log(await resp.json());
       "duration": "1h",
       "status": "active",
       "stopped_reason": null,
+      "max_threshold": 50000000,
       "consecutive_failures": 0,
+      "max_consecutive_failures": 5,
       "last_checked_at": "2026-10-14T09:41:02Z",
       "last_available_energy": 212480,
       "last_read_error_at": null,

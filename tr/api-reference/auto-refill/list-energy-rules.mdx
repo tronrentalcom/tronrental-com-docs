@@ -10,6 +10,10 @@ Hesabınızdaki tüm enerji Otomatik Dolum kurallarını en eskiden başlayarak 
 
 ### Yanıt
 
+<ResponseField name="max_threshold" type="number">
+  API’nin kabul ettiği en yüksek eşik. `rules` boş olsa bile bu alan döner.
+</ResponseField>
+
 <ResponseField name="rules" type="array">
   Enerji kurallarınız.
 
@@ -38,8 +42,14 @@ Hesabınızdaki tüm enerji Otomatik Dolum kurallarını en eskiden başlayarak 
     <ResponseField name="stopped_reason" type="string | null">
       Kuralın neden duraklatıldığı veya durdurulduğu: `insufficient_balance`, `order_failed`, `activation_failed` veya `invalid_params`. Neden yoksa `null`.
     </ResponseField>
+    <ResponseField name="max_threshold" type="number">
+      API’nin bu kural için kabul ettiği en yüksek eşik.
+    </ResponseField>
     <ResponseField name="consecutive_failures" type="number">
-      Art arda başarısız dolum sayısı. Bu değer 5'e ulaştığında kural duraklatılır; başarılı bir dolum onu 0'a sıfırlar.
+      Art arda başarısız dolum sayısı. Başarılı bir dolum sayacı 0’a sıfırlar.
+    </ResponseField>
+    <ResponseField name="max_consecutive_failures" type="number | null">
+      `consecutive_failures` bu değere ulaştığında kural duraklatılır.
     </ResponseField>
     <ResponseField name="last_checked_at" type="string | null">
       Adresi en son ne zaman kontrol ettiğimiz (ISO 8601, UTC); okumanın başarılı olup olmadığından bağımsız. İlk kontrolden önce `null`.
@@ -99,6 +109,7 @@ console.log(await resp.json());
 
 ```json Response
 {
+  "max_threshold": 50000000,
   "rules": [
     {
       "id": 12,
@@ -109,7 +120,9 @@ console.log(await resp.json());
       "duration": "1h",
       "status": "active",
       "stopped_reason": null,
+      "max_threshold": 50000000,
       "consecutive_failures": 0,
+      "max_consecutive_failures": 5,
       "last_checked_at": "2026-10-14T09:41:02Z",
       "last_available_energy": 212480,
       "last_read_error_at": null,

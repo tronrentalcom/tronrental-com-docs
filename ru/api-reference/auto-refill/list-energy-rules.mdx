@@ -10,6 +10,10 @@ description: "Все правила автопополнения энергии 
 
 ### Ответ
 
+<ResponseField name="max_threshold" type="number">
+  Максимальный порог, который принимает API. Поле есть даже при пустом `rules`.
+</ResponseField>
+
 <ResponseField name="rules" type="array">
   Ваши правила для энергии.
 
@@ -38,8 +42,14 @@ description: "Все правила автопополнения энергии 
     <ResponseField name="stopped_reason" type="string | null">
       Почему правило поставлено на паузу или остановлено: `insufficient_balance`, `order_failed`, `activation_failed` или `invalid_params`. `null`, если причины нет.
     </ResponseField>
+    <ResponseField name="max_threshold" type="number">
+      Максимальный порог, который API принимает для этого правила.
+    </ResponseField>
     <ResponseField name="consecutive_failures" type="number">
-      Сколько пополнений подряд не прошло. Когда значение доходит до 5, правило ставится на паузу; успешное пополнение сбрасывает его в 0.
+      Число неудачных пополнений подряд. Успешное пополнение сбрасывает счётчик на 0.
+    </ResponseField>
+    <ResponseField name="max_consecutive_failures" type="number | null">
+      Правило встаёт на паузу, когда `consecutive_failures` достигает этого значения.
     </ResponseField>
     <ResponseField name="last_checked_at" type="string | null">
       Когда мы в последний раз проверяли адрес (ISO 8601, UTC) — независимо от того, удалось ли его прочитать. `null` до первой проверки.
@@ -99,6 +109,7 @@ console.log(await resp.json());
 
 ```json Response
 {
+  "max_threshold": 50000000,
   "rules": [
     {
       "id": 12,
@@ -109,7 +120,9 @@ console.log(await resp.json());
       "duration": "1h",
       "status": "active",
       "stopped_reason": null,
+      "max_threshold": 50000000,
       "consecutive_failures": 0,
+      "max_consecutive_failures": 5,
       "last_checked_at": "2026-10-14T09:41:02Z",
       "last_available_energy": 212480,
       "last_read_error_at": null,

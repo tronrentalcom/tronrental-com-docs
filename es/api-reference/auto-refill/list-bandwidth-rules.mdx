@@ -10,6 +10,10 @@ Devuelve todas las reglas de Recarga automática de ancho de banda de tu cuenta,
 
 ### Respuesta
 
+<ResponseField name="max_threshold" type="number">
+  Umbral máximo que acepta la API. El campo aparece incluso si `rules` está vacío.
+</ResponseField>
+
 <ResponseField name="rules" type="array">
   Tus reglas de ancho de banda.
 
@@ -38,8 +42,14 @@ Devuelve todas las reglas de Recarga automática de ancho de banda de tu cuenta,
     <ResponseField name="stopped_reason" type="string | null">
       Por qué se pausó o se detuvo la regla: `insufficient_balance`, `order_failed`, `activation_failed` o `invalid_params`. `null` si no hay ningún motivo.
     </ResponseField>
+    <ResponseField name="max_threshold" type="number">
+      Umbral máximo que acepta la API para esta regla.
+    </ResponseField>
     <ResponseField name="consecutive_failures" type="number">
-      Recargas fallidas seguidas. La regla se pausa cuando llega a 5; una recarga exitosa lo devuelve a 0.
+      Recargas fallidas seguidas. Una recarga exitosa restablece el contador a 0.
+    </ResponseField>
+    <ResponseField name="max_consecutive_failures" type="number | null">
+      La regla se pausa cuando `consecutive_failures` alcanza este valor.
     </ResponseField>
     <ResponseField name="last_checked_at" type="string | null">
       Cuándo comprobamos la dirección por última vez (ISO 8601, UTC), se haya podido leer o no. `null` antes de la primera comprobación.
@@ -99,6 +109,7 @@ console.log(await resp.json());
 
 ```json Response
 {
+  "max_threshold": 1000000,
   "rules": [
     {
       "id": 15,
@@ -109,7 +120,9 @@ console.log(await resp.json());
       "duration": "1h",
       "status": "active",
       "stopped_reason": null,
+      "max_threshold": 1000000,
       "consecutive_failures": 0,
+      "max_consecutive_failures": 5,
       "last_checked_at": "2026-10-14T09:41:02Z",
       "last_available_bandwidth": 3655,
       "last_read_error_at": null,
