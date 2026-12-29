@@ -22,7 +22,7 @@ description: "Вывод TRX с вашего аккаунта"
 </ParamField>
 
 <ParamField body="currency" type="string">
-  `TRX` (по умолчанию) или `USDT`. Для `USDT` в `amount_trx` передаётся сумма в USDT.
+  `TRX`, значение по умолчанию. Вывод в USDT закрыт: на `USDT` приходит `400` с кодом `USDT_WITHDRAWAL_CLOSED`, списания нет.
 </ParamField>
 
 <ParamField body="totp_code" type="string">

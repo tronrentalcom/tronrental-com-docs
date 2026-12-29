@@ -6,6 +6,10 @@ rss: true
 
 New features and changes across the TronRental website, your dashboard and the API. Filter by tag or subscribe to the RSS feed.
 
+<Update label="2026-12-29" description="Withdrawals in TRX only" tags={["Withdrawals", "API"]}>
+Breaking change: the balance is now withdrawn in TRX only. The USDT option is gone from the withdrawal page and from the AI assistant, and the API returns `400 USDT_WITHDRAWAL_CLOSED` for `currency: USDT` without charging anything. The USDT rate lock endpoint is removed, and `GET /v1/account/withdrawal-fee` no longer returns the USDT fields. Your earlier USDT withdrawals stay in the history. Deposits and invoices in USDT work as before. [Withdrawals](/api-reference/account/withdrawals)
+</Update>
+
 <Update label="2026-12-28" description="USDT rate with no fee" tags={["Payments", "Withdrawals"]}>
 USDT is now converted to TRX at the current Binance rate, with no fee. Before, 2% was added to the rate, so the same USDT deposit now brings 2% more TRX to your balance. Invoices and transfer packages paid in USDT, as well as USDT withdrawals, use the same rate. [Deposits](/api-reference/account/deposits)
 </Update>

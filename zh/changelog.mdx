@@ -6,6 +6,10 @@ rss: true
 
 TronRental 网站、控制台和 API 的新功能与变更。可按标签筛选，或订阅 RSS 源。
 
+<Update label="2026-12-29" description="仅支持 TRX 提现" tags={["Withdrawals", "API"]}>
+不兼容变更：余额现在只能以 TRX 提现。提现页面和 AI 助手中的 USDT 选项已移除；API 收到 `currency: USDT` 时返回 `400 USDT_WITHDRAWAL_CLOSED`，不会扣款。锁定 USDT 汇率的端点已删除，`GET /v1/account/withdrawal-fee` 不再返回 USDT 相关字段。您以前的 USDT 提现记录仍保留在历史中。USDT 充值和账单照常使用。 [提现](/zh/api-reference/account/withdrawals)
+</Update>
+
 <Update label="2026-12-28" description="USDT 汇率不再收取手续费" tags={["Payments", "Withdrawals"]}>
 USDT 现按 Binance 当前汇率兑换为 TRX，不收取手续费。此前汇率会额外加收 2%，因此同样金额的 USDT 充值，现在到账的 TRX 多 2%。以 USDT 支付的账单和转账套餐，以及 USDT 提现，也使用同一汇率。[充值](/zh/api-reference/account/deposits)
 </Update>

@@ -22,7 +22,7 @@ Herhangi bir TRON adresine TRX ceker. Ucret: 1 TRX.
 </ParamField>
 
 <ParamField body="currency" type="string">
-  `TRX` (varsayılan) veya `USDT`. `USDT` ile `amount_trx`, gönderilecek USDT tutarını taşır.
+  `TRX`, varsayılan değer. USDT ile çekim kapalıdır: `USDT` gönderilirse `USDT_WITHDRAWAL_CLOSED` koduyla `400` döner ve ücret alınmaz.
 </ParamField>
 
 <ParamField body="totp_code" type="string">

@@ -6,6 +6,10 @@ rss: true
 
 TronRental वेबसाइट, आपके डैशबोर्ड और API में नई सुविधाएँ और बदलाव। टैग से फ़िल्टर करें या RSS फ़ीड की सदस्यता लें।
 
+<Update label="2026-12-29" description="निकासी केवल TRX में" tags={["Withdrawals", "API"]}>
+ब्रेकिंग बदलाव: बैलेंस अब केवल TRX में निकाला जाता है। निकासी पेज और AI असिस्टेंट से USDT का विकल्प हटा दिया गया है, और `currency: USDT` पर API बिना कोई राशि काटे `400 USDT_WITHDRAWAL_CLOSED` लौटाता है। USDT दर लॉक करने वाला एंडपॉइंट हटा दिया गया है, और `GET /v1/account/withdrawal-fee` अब USDT वाले फ़ील्ड नहीं लौटाता। आपकी पिछली USDT निकासियाँ इतिहास में बनी रहेंगी। USDT में डिपॉज़िट और इनवॉइस पहले की तरह काम करते हैं। [निकासी](/hi/api-reference/account/withdrawals)
+</Update>
+
 <Update label="2026-12-28" description="USDT की दर, बिना शुल्क" tags={["Payments", "Withdrawals"]}>
 USDT अब Binance की मौजूदा दर पर, बिना किसी शुल्क के TRX में बदला जाता है। पहले दर में 2% जोड़ा जाता था, इसलिए उतने ही USDT डिपॉज़िट पर अब आपके बैलेंस में 2% ज़्यादा TRX आता है। USDT से चुकाए गए इनवॉइस और ट्रांसफ़र पैकेज, और USDT निकासी भी इसी दर पर गिने जाते हैं। [डिपॉज़िट](/hi/api-reference/account/deposits)
 </Update>
