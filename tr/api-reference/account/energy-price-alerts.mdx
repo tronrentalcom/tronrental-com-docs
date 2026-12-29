@@ -1,16 +1,16 @@
 ---
 title: Enerji fiyatı uyarıları
-api: PATCH /v1/account/alerts
-description: "Enerji fiyatı hakkında size ne zaman yazacağımızı seçin"
+api: GET /v1/account/alerts
+description: "Hesap sahibinin API anahtarıyla bildirim ayarlarını görüntüleyin"
 ---
 
 ## Enerji fiyatı uyarıları
 
-Enerji fiyatı hakkında size ne zaman yazacağımızı belirler: Telegram'da aşağıdaki modlardan birine göre, e-postayla günde bir özet. İkisi de siz açana kadar kapalıdır. Aynı ayarlar [panelde](https://tronrental.com/tr/dashboard/notifications) ve Telegram botunda `/settings` altında bulunur.
+Hesap sahibinin API anahtarıyla mevcut ayarları görüntüleyebilirsiniz. Ayarları yalnızca [panelden](https://tronrental.com/tr/dashboard/notifications) veya Telegram botunda `/settings` komutuyla değiştirebilirsiniz.
 
 Uyarılar herkese açık enerji fiyatını izler. Hesabınızın kişisel bir fiyatı varsa uyarıları etkilemez.
 
-`GET /v1/account/alerts` güncel ayarları aşağıdaki yanıtla aynı biçimde döndürür.
+Hesap sahibinin anahtarıyla yapılan `PATCH /v1/account/alerts` isteği `403 FORBIDDEN_SESSION_TYPE` döndürür. Ayarlar değişmez.
 
 <Note>
   Telegram mesajları için bağlı bir Telegram, e-postalar için hesapta bir e-posta adresi gerekir. Bir ekip üyesinin oluşturduğu API anahtarı bu uç noktayı çağıramaz: istek `403 AGENT_ROUTE_CLOSED` ile reddedilir.
@@ -28,59 +28,39 @@ Uyarılar herkese açık enerji fiyatını izler. Hesabınızın kişisel bir fi
 
 `step` ve `every` modlarında, mod seçildikten sonraki ilk fiyat yalnızca başlangıç noktasıdır: mesaj gelmez.
 
-### İstek gövdesi
-
-Yalnızca değiştirmek istediklerinizi gönderin: diğer ayarlar değerini korur.
-
-<ParamField body="energy_price_alert_telegram" type="object">
-  Telegram modu ve sayıları. Seçmediğiniz modların sayıları dikkate alınmaz.
-
-  <Expandable title="energy_price_alert_telegram">
-    <ParamField body="mode" type="string" required>
-      `off`, `daily`, `below`, `step`, `every`
-    </ParamField>
-    <ParamField body="below_sun" type="number | string">
-      `below` için zorunlu: enerji birimi başına SUN cinsinden fiyatınız, 1 ile 100 arası, en fazla 3 ondalık basamak
-    </ParamField>
-    <ParamField body="step" type="number">
-      `step` için zorunlu: `step_unit` `sun` ise `3`, `5` veya `10`; `percent` ise `10`, `20` veya `30`
-    </ParamField>
-    <ParamField body="step_unit" type="string">
-      `step` için zorunlu: `sun` veya `percent`
-    </ParamField>
-  </Expandable>
-</ParamField>
-
-<ParamField body="energy_price_alert_email_enabled" type="boolean">
-  Günde bir e-posta, 09:00 UTC'de: güncel fiyat, 24 saatin en düşüğü ve en yükseği.
-</ParamField>
-
-<ParamField body="energy_price_alert_unit" type="string">
-  Mesajlarda fiyatın nasıl gösterileceği: `trx` (varsayılan) - 65.000 enerji için TRX, yaklaşık bir USDT transferi; `sun` - enerji birimi başına SUN; `both` - ikisi birden.
-</ParamField>
-
-<ParamField body="energy_price_alert_telegram_enabled" type="boolean">
-  Önceki açma/kapama anahtarı, hâlâ kabul edilir. `true` seçili modu korur, mod `off` ise `every` yapar; `false` modu `off` yapar. `energy_price_alert_telegram` gönderildiğinde dikkate alınmaz.
-</ParamField>
-
 ### Yanıt
+
+<ResponseField name="energy_price_alert_telegram.mode" type="string">
+  `off`, `daily`, `below`, `step`, `every`
+</ResponseField>
+
+<ResponseField name="energy_price_alert_telegram.below_sun" type="string | null">
+  `below`: enerji birimi başına SUN cinsinden fiyatınız, 1 ile 100 arası, en fazla 3 ondalık basamak
+</ResponseField>
+
+<ResponseField name="energy_price_alert_telegram.step" type="integer | null">
+  `step`: `step_unit` `sun` ise `3`, `5` veya `10`; `percent` ise `10`, `20` veya `30`
+</ResponseField>
+
+<ResponseField name="energy_price_alert_telegram.step_unit" type="string | null">
+  `step`: `sun` veya `percent`
+</ResponseField>
+
+<ResponseField name="energy_price_alert_email_enabled" type="boolean">
+  Günde bir e-posta, 09:00 UTC'de: güncel fiyat, 24 saatin en düşüğü ve en yükseği.
+</ResponseField>
+
+<ResponseField name="energy_price_alert_unit" type="string">
+  Mesajlarda fiyatın nasıl gösterileceği: `trx` (varsayılan) - 65.000 enerji için TRX, yaklaşık bir USDT transferi; `sun` - enerji birimi başına SUN; `both` - ikisi birden.
+</ResponseField>
 
 Hesabın tüm bildirim ayarları. `energy_price_alert_*` alanları yukarıda açıklanmıştır; mod `off` değilse `energy_price_alert_telegram_enabled` `true` olur. Diğerleri düşük bakiye uyarısı (`alert_*`), para yatırma e-postaları (`deposit_email_*`) ve hesapta e-posta ile bağlı Telegram olup olmadığıdır (`has_email`, `has_telegram`).
 
 ### Örnek
 
-Enerji 15,5 SUN'dan ucuz olduğunda haber ver:
-
 ```bash
-curl -X PATCH https://api.tronrental.com/v1/account/alerts \
-  -H "X-API-Key: your_api_key" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "energy_price_alert_telegram": {
-      "mode": "below",
-      "below_sun": "15.5"
-    }
-  }'
+curl https://api.tronrental.com/v1/account/alerts \
+  -H "X-API-Key: your_api_key"
 ```
 
 ```json Response
@@ -103,26 +83,3 @@ curl -X PATCH https://api.tronrental.com/v1/account/alerts \
   "has_telegram": true
 }
 ```
-
-%10 oranındaki her değişimde mesaj almak için gövde:
-
-```json
-{
-  "energy_price_alert_telegram": {
-    "mode": "step",
-    "step": 10,
-    "step_unit": "percent"
-  }
-}
-```
-
-### Hatalar
-
-`400`, düz metin mesajıyla `{"detail": "..."}` olarak döner. Herhangi bir hatadan sonra hiçbir şey değişmemiştir.
-
-| Durum | Ne zaman |
-|------|------|
-| `400` | Bir Telegram modu açılıyor, ancak hesaba Telegram bağlı değil |
-| `400` | E-postalar açılıyor, ancak hesapta e-posta adresi yok |
-| `400` | `below` için `below_sun` eksik veya `step` ile `step_unit` yukarıdaki değerlerden biri değil |
-| `422` | İzin verilmeyen bir değer, örneğin bilinmeyen bir `mode` veya 100'den büyük `below_sun` |
