@@ -75,6 +75,7 @@ Standart biçimde, `detail.error.code` altında döndürülür:
 | `AGENT_ROUTE_CLOSED` | `403` | Rota [araç kataloğunda](/tr/agents/reference/tools) değil. Bağlı bir uygulamaya (OAuth) ve bir ekip üyesinin ekip hesabında oluşturduğu API anahtarına döner. Katalogdaki bir rotayı çağırın veya hesap sahibinin oluşturduğu bir API anahtarı kullanın |
 | `API_KEY_DEPOSIT_REQUIRED` | `403` | Yeni bir API anahtarı için toplam 100 TRX yükleme gerekir. Anahtar oluşturulurken ve bu nedenle kapatılmış bir anahtar açılırken döner. `error.required_trx` eşiği, `error.missing_trx` yüklenmesi gereken kalan tutarı gösterir (TRX, metin olarak) — bkz. [Kimlik Doğrulama](/tr/authentication) |
 | `INSUFFICIENT_BALANCE` | `402` | Bu işlem için hesap bakiyesi yetersiz |
+| `ACTIVATION_OUTCOME_UNKNOWN` | `409` | Bu adresin aktivasyonu henüz sonuçlanmadı. Aktivasyon ücreti alındıysa tutar, sonuç belli olana kadar bekletilir. |
 | `PRICE_CHANGED` | `409` | Sipariş, gönderdiğiniz `max_price_trx` değerinden pahalı. Hiçbir ücret alınmadı — yeni bir fiyat teklifi alın ve tekrar deneyin |
 | `IDEMPOTENCY_KEY_REUSED` | `422` | Bu Idempotency-Key farklı bir istek gövdesiyle zaten kullanıldı |
 | `IDEMPOTENCY_KEY_TOO_LONG` | `422` | Idempotency-Key 64 karakterden uzun |

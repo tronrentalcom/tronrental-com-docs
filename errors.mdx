@@ -75,6 +75,7 @@ Returned in the standard shape, under `detail.error.code`:
 | `AGENT_ROUTE_CLOSED` | `403` | The route is not in the [tools catalog](/agents/reference/tools). Returned to a connected app (OAuth) and to an API key that a team member created on a team account. Call a route from the catalog, or use an API key created by the account owner |
 | `API_KEY_DEPOSIT_REQUIRED` | `403` | A new API key needs top-ups of 100 TRX in total. Returned when creating a key, and when switching on a key that was switched off for this reason. `error.required_trx` is the bar, `error.missing_trx` what is left to top up (TRX, as strings) — see [Authentication](/authentication#top-up-before-the-first-key) |
 | `INSUFFICIENT_BALANCE` | `402` | Account balance too low for this operation |
+| `ACTIVATION_OUTCOME_UNKNOWN` | `409` | The activation of this address is not settled yet. If you were charged for it, the charge is held until its result is known. |
 | `PRICE_CHANGED` | `409` | The order costs more than the `max_price_trx` you sent. Nothing was charged — get a new quote and retry |
 | `IDEMPOTENCY_KEY_REUSED` | `422` | This Idempotency-Key was already used with a different request body |
 | `IDEMPOTENCY_KEY_TOO_LONG` | `422` | Idempotency-Key is longer than 64 characters |
