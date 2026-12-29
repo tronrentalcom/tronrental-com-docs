@@ -1,16 +1,16 @@
 ---
 title: 能量价格提醒
-api: PATCH /v1/account/alerts
-description: "选择何时通知您能量价格"
+api: GET /v1/account/alerts
+description: "使用账户所有者的 API 密钥查看通知设置"
 ---
 
 ## 能量价格提醒
 
-设置何时通知您能量价格：Telegram 按下列模式之一发送，邮件每天发送一次汇总。在您开启之前，两者都处于关闭状态。相同的设置也在[控制台](https://tronrental.com/zh/dashboard/notifications)和 Telegram 机器人的 `/settings` 中。
+使用账户所有者的 API 密钥可查看当前设置。只能在[控制台](https://tronrental.com/zh/dashboard/notifications)或通过 Telegram 机器人的 `/settings` 命令修改设置。
 
 提醒跟踪的是公开的能量价格。如果您的账户有专属价格，它不会影响提醒。
 
-`GET /v1/account/alerts` 以与下方响应相同的格式返回当前设置。
+使用账户所有者的密钥调用 `PATCH /v1/account/alerts` 会返回 `403 FORBIDDEN_SESSION_TYPE`，设置保持不变。
 
 <Note>
   Telegram 消息需要已绑定的 Telegram，邮件需要账户中有邮箱地址。团队成员创建的 API 密钥不能调用此接口：请求会被拒绝，返回 `403 AGENT_ROUTE_CLOSED`。
@@ -28,59 +28,39 @@ description: "选择何时通知您能量价格"
 
 在 `step` 和 `every` 模式下，选择模式后的第一个价格只是起点，不会发送消息。
 
-### 请求体
-
-只发送您要更改的内容：其他设置保持不变。
-
-<ParamField body="energy_price_alert_telegram" type="object">
-  Telegram 模式及其数值。未选择的模式的数值会被忽略。
-
-  <Expandable title="energy_price_alert_telegram">
-    <ParamField body="mode" type="string" required>
-      `off`, `daily`, `below`, `step`, `every`
-    </ParamField>
-    <ParamField body="below_sun" type="number | string">
-      `below` 必填：您的价格，单位为每单位能量的 SUN，范围 1 到 100，最多 3 位小数
-    </ParamField>
-    <ParamField body="step" type="number">
-      `step` 必填：`step_unit` 为 `sun` 时取 `3`、`5` 或 `10`；为 `percent` 时取 `10`、`20` 或 `30`
-    </ParamField>
-    <ParamField body="step_unit" type="string">
-      `step` 必填：`sun` 或 `percent`
-    </ParamField>
-  </Expandable>
-</ParamField>
-
-<ParamField body="energy_price_alert_email_enabled" type="boolean">
-  每天 UTC 09:00 一封邮件：当前价格、24 小时最低价和最高价。
-</ParamField>
-
-<ParamField body="energy_price_alert_unit" type="string">
-  消息中价格的显示方式：`trx`（默认）为 65,000 能量的 TRX 价格，约等于一笔 USDT 转账；`sun` 为每单位能量的 SUN 价格；`both` 为两者都显示。
-</ParamField>
-
-<ParamField body="energy_price_alert_telegram_enabled" type="boolean">
-  以前的开关，仍然可用。`true` 保留已选模式，若当前为 `off` 则设为 `every`；`false` 设为 `off`。如果同时发送了 `energy_price_alert_telegram`，则忽略此字段。
-</ParamField>
-
 ### 响应
+
+<ResponseField name="energy_price_alert_telegram.mode" type="string">
+  `off`, `daily`, `below`, `step`, `every`
+</ResponseField>
+
+<ResponseField name="energy_price_alert_telegram.below_sun" type="string | null">
+  `below`：您的价格，单位为每单位能量的 SUN，范围 1 到 100，最多 3 位小数
+</ResponseField>
+
+<ResponseField name="energy_price_alert_telegram.step" type="integer | null">
+  `step`：`step_unit` 为 `sun` 时取 `3`、`5` 或 `10`；为 `percent` 时取 `10`、`20` 或 `30`
+</ResponseField>
+
+<ResponseField name="energy_price_alert_telegram.step_unit" type="string | null">
+  `step`：`sun` 或 `percent`
+</ResponseField>
+
+<ResponseField name="energy_price_alert_email_enabled" type="boolean">
+  每天 UTC 09:00 一封邮件：当前价格、24 小时最低价和最高价。
+</ResponseField>
+
+<ResponseField name="energy_price_alert_unit" type="string">
+  消息中价格的显示方式：`trx`（默认）为 65,000 能量的 TRX 价格，约等于一笔 USDT 转账；`sun` 为每单位能量的 SUN 价格；`both` 为两者都显示。
+</ResponseField>
 
 账户的全部通知设置。`energy_price_alert_*` 字段见上文；模式不为 `off` 时，`energy_price_alert_telegram_enabled` 为 `true`。其余字段是低余额提醒（`alert_*`）、充值邮件（`deposit_email_*`），以及账户是否有邮箱和已绑定的 Telegram（`has_email`、`has_telegram`）。
 
 ### 示例
 
-能量低于 15.5 SUN 时通知我：
-
 ```bash
-curl -X PATCH https://api.tronrental.com/v1/account/alerts \
-  -H "X-API-Key: your_api_key" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "energy_price_alert_telegram": {
-      "mode": "below",
-      "below_sun": "15.5"
-    }
-  }'
+curl https://api.tronrental.com/v1/account/alerts \
+  -H "X-API-Key: your_api_key"
 ```
 
 ```json Response
@@ -103,26 +83,3 @@ curl -X PATCH https://api.tronrental.com/v1/account/alerts \
   "has_telegram": true
 }
 ```
-
-每变动 10% 就发送消息的请求体：
-
-```json
-{
-  "energy_price_alert_telegram": {
-    "mode": "step",
-    "step": 10,
-    "step_unit": "percent"
-  }
-}
-```
-
-### 错误
-
-`400` 以 `{"detail": "..."}` 的形式返回，内容为普通文本。出现任何错误后，一切保持不变。
-
-| 状态 | 何时返回 |
-|------|------|
-| `400` | 开启了 Telegram 模式，但账户未绑定 Telegram |
-| `400` | 开启了邮件，但账户没有邮箱地址 |
-| `400` | `below` 缺少 `below_sun`，或 `step` 与 `step_unit` 不是上述取值之一 |
-| `422` | 取值不被允许，例如未知的 `mode` 或大于 100 的 `below_sun` |

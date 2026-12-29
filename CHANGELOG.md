@@ -36,7 +36,9 @@ An energy order over 1,000,000 may be delivered in parts. The API and the `order
 
 Tags: Energy, API
 
-Get the energy price in Telegram once a day, when it drops below yours, when it changes by a step you set, or at every change. Choose the mode in the dashboard, in the Telegram bot or through the API. Until you choose a mode, the alerts are off. [Energy Price Alerts](https://docs.tronrental.com/api-reference/account/energy-price-alerts)
+Get the energy price in Telegram once a day, when it drops below yours, when it changes by a step you set, or at every change. At launch, you could choose the mode in the dashboard, in the Telegram bot or through the API. Until you choose a mode, the alerts are off. [Energy Price Alerts](https://docs.tronrental.com/api-reference/account/energy-price-alerts)
+
+Since 2026-12-29: the API key can only read these settings. Change them in the dashboard or the Telegram bot.
 
 ## 2026-12-27 · Deleting transfer packages
 

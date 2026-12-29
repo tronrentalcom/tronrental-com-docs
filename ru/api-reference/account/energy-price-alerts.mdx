@@ -1,16 +1,16 @@
 ---
 title: Уведомления о цене энергии
-api: PATCH /v1/account/alerts
-description: "Выберите, когда сообщать вам о цене энергии"
+api: GET /v1/account/alerts
+description: "Просмотр настроек уведомлений по API-ключу владельца"
 ---
 
 ## Уведомления о цене энергии
 
-Задаёт, когда сообщать вам о цене энергии: в Telegram - по одному из режимов ниже, по почте - одна сводка в день. И то и другое выключено, пока вы не включите. Те же настройки есть в [кабинете](https://tronrental.com/ru/dashboard/notifications) и в Telegram-боте, в `/settings`.
+API-ключ владельца позволяет посмотреть текущие настройки. Изменить их можно только в [кабинете](https://tronrental.com/ru/dashboard/notifications) или в Telegram-боте через `/settings`.
 
 Уведомления следят за публичной ценой энергии. Личная цена аккаунта, если она есть, на них не влияет.
 
-`GET /v1/account/alerts` возвращает текущие настройки в том же виде, что и ответ ниже.
+С ключом владельца `PATCH /v1/account/alerts` возвращает `403 FORBIDDEN_SESSION_TYPE`. Настройки не меняются.
 
 <Note>
   Для сообщений в Telegram нужен привязанный Telegram, для писем - почта в аккаунте. API-ключ, созданный участником команды, не может вызвать этот эндпоинт: запрос получит отказ `403 AGENT_ROUTE_CLOSED`.
@@ -28,59 +28,39 @@ description: "Выберите, когда сообщать вам о цене �
 
 В режимах `step` и `every` первая цена после выбора режима - только точка отсчёта, сообщения о ней нет.
 
-### Тело запроса
-
-Отправляйте только то, что хотите изменить: остальные настройки сохранятся.
-
-<ParamField body="energy_price_alert_telegram" type="object">
-  Режим Telegram и его числа. Числа невыбранных режимов не учитываются.
-
-  <Expandable title="energy_price_alert_telegram">
-    <ParamField body="mode" type="string" required>
-      `off`, `daily`, `below`, `step`, `every`
-    </ParamField>
-    <ParamField body="below_sun" type="number | string">
-      Обязательно для `below`: ваша цена в SUN за единицу энергии, от 1 до 100, до 3 знаков после запятой
-    </ParamField>
-    <ParamField body="step" type="number">
-      Обязательно для `step`: `3`, `5` или `10`, если `step_unit` равен `sun`; `10`, `20` или `30`, если `percent`
-    </ParamField>
-    <ParamField body="step_unit" type="string">
-      Обязательно для `step`: `sun` или `percent`
-    </ParamField>
-  </Expandable>
-</ParamField>
-
-<ParamField body="energy_price_alert_email_enabled" type="boolean">
-  Одно письмо в день в 09:00 UTC: цена сейчас, минимум и максимум за 24 часа.
-</ParamField>
-
-<ParamField body="energy_price_alert_unit" type="string">
-  Как показывать цену в сообщениях: `trx` (по умолчанию) - TRX за 65 000 энергии, это примерно один перевод USDT; `sun` - SUN за единицу энергии; `both` - оба варианта.
-</ParamField>
-
-<ParamField body="energy_price_alert_telegram_enabled" type="boolean">
-  Прежний переключатель, по-прежнему принимается. `true` оставляет выбранный режим, а если был `off` - ставит `every`; `false` ставит `off`. Не учитывается, если передан `energy_price_alert_telegram`.
-</ParamField>
-
 ### Ответ
+
+<ResponseField name="energy_price_alert_telegram.mode" type="string">
+  `off`, `daily`, `below`, `step`, `every`
+</ResponseField>
+
+<ResponseField name="energy_price_alert_telegram.below_sun" type="string | null">
+  `below`: ваша цена в SUN за единицу энергии, от 1 до 100, до 3 знаков после запятой
+</ResponseField>
+
+<ResponseField name="energy_price_alert_telegram.step" type="integer | null">
+  `step`: `3`, `5` или `10`, если `step_unit` равен `sun`; `10`, `20` или `30`, если `percent`
+</ResponseField>
+
+<ResponseField name="energy_price_alert_telegram.step_unit" type="string | null">
+  `step`: `sun` или `percent`
+</ResponseField>
+
+<ResponseField name="energy_price_alert_email_enabled" type="boolean">
+  Одно письмо в день в 09:00 UTC: цена сейчас, минимум и максимум за 24 часа.
+</ResponseField>
+
+<ResponseField name="energy_price_alert_unit" type="string">
+  Как показывать цену в сообщениях: `trx` (по умолчанию) - TRX за 65 000 энергии, это примерно один перевод USDT; `sun` - SUN за единицу энергии; `both` - оба варианта.
+</ResponseField>
 
 Все настройки уведомлений аккаунта. Поля `energy_price_alert_*` описаны выше; `energy_price_alert_telegram_enabled` равно `true`, если режим не `off`. Остальные - уведомление о низком балансе (`alert_*`), письма о пополнениях (`deposit_email_*`), есть ли у аккаунта почта и привязанный Telegram (`has_email`, `has_telegram`).
 
 ### Пример
 
-Сообщить, когда энергия дешевле 15,5 SUN:
-
 ```bash
-curl -X PATCH https://api.tronrental.com/v1/account/alerts \
-  -H "X-API-Key: your_api_key" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "energy_price_alert_telegram": {
-      "mode": "below",
-      "below_sun": "15.5"
-    }
-  }'
+curl https://api.tronrental.com/v1/account/alerts \
+  -H "X-API-Key: your_api_key"
 ```
 
 ```json Response
@@ -103,26 +83,3 @@ curl -X PATCH https://api.tronrental.com/v1/account/alerts \
   "has_telegram": true
 }
 ```
-
-Тело запроса для сообщений при каждом изменении на 10%:
-
-```json
-{
-  "energy_price_alert_telegram": {
-    "mode": "step",
-    "step": 10,
-    "step_unit": "percent"
-  }
-}
-```
-
-### Ошибки
-
-`400` приходит в виде `{"detail": "..."}` с обычным текстом. После любой ошибки ничего не изменилось.
-
-| Статус | Когда |
-|------|------|
-| `400` | Включается режим Telegram, но Telegram не привязан к аккаунту |
-| `400` | Включаются письма, но в аккаунте нет почты |
-| `400` | Для `below` не передана `below_sun`, или `step` вместе с `step_unit` не из значений выше |
-| `422` | Недопустимое значение, например неизвестный `mode` или `below_sun` больше 100 |

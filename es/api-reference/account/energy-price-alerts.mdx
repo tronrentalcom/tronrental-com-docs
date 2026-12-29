@@ -1,16 +1,16 @@
 ---
 title: Alertas de precio de energía
-api: PATCH /v1/account/alerts
-description: "Elige cuándo te avisamos del precio de la energía"
+api: GET /v1/account/alerts
+description: "Consulta la configuración de las notificaciones con la clave API del titular"
 ---
 
 ## Alertas de precio de energía
 
-Define cuándo te escribimos sobre el precio de la energía: en Telegram, según uno de los modos de abajo; por correo, un resumen al día. Ambos están desactivados hasta que los actives. Los mismos ajustes están en el [panel](https://tronrental.com/es/dashboard/notifications) y en el bot de Telegram, en `/settings`.
+Usa la clave API del titular de la cuenta para consultar los ajustes actuales. Solo puedes cambiarlos en el [panel](https://tronrental.com/es/dashboard/notifications) o con `/settings` en el bot de Telegram.
 
 Las alertas siguen el precio público de la energía. Si tu cuenta tiene un precio personal, no influye en ellas.
 
-`GET /v1/account/alerts` devuelve los ajustes actuales con la misma forma que la respuesta de abajo.
+Con la clave del titular, `PATCH /v1/account/alerts` devuelve `403 FORBIDDEN_SESSION_TYPE` sin cambiar los ajustes.
 
 <Note>
   Los mensajes de Telegram requieren un Telegram vinculado; los correos, una dirección de correo en la cuenta. Una clave API creada por un miembro del equipo no puede llamar a este endpoint: la solicitud se rechaza con `403 AGENT_ROUTE_CLOSED`.
@@ -28,59 +28,39 @@ Las alertas siguen el precio público de la energía. Si tu cuenta tiene un prec
 
 En los modos `step` y `every`, el primer precio después de elegir el modo es solo el punto de partida: no genera mensaje.
 
-### Cuerpo de la solicitud
-
-Envía solo lo que quieras cambiar: los demás ajustes conservan su valor.
-
-<ParamField body="energy_price_alert_telegram" type="object">
-  El modo de Telegram y sus números. Los números de los modos no elegidos se ignoran.
-
-  <Expandable title="energy_price_alert_telegram">
-    <ParamField body="mode" type="string" required>
-      `off`, `daily`, `below`, `step`, `every`
-    </ParamField>
-    <ParamField body="below_sun" type="number | string">
-      Obligatorio para `below`: tu precio en SUN por unidad de energía, de 1 a 100, con hasta 3 decimales
-    </ParamField>
-    <ParamField body="step" type="number">
-      Obligatorio para `step`: `3`, `5` o `10` si `step_unit` es `sun`; `10`, `20` o `30` si es `percent`
-    </ParamField>
-    <ParamField body="step_unit" type="string">
-      Obligatorio para `step`: `sun` o `percent`
-    </ParamField>
-  </Expandable>
-</ParamField>
-
-<ParamField body="energy_price_alert_email_enabled" type="boolean">
-  Un correo al día a las 09:00 UTC: el precio actual, el mínimo y el máximo de 24 horas.
-</ParamField>
-
-<ParamField body="energy_price_alert_unit" type="string">
-  Cómo se muestra el precio en los mensajes: `trx` (por defecto), TRX por 65.000 de energía, aproximadamente una transferencia de USDT; `sun`, SUN por unidad de energía; `both`, ambos.
-</ParamField>
-
-<ParamField body="energy_price_alert_telegram_enabled" type="boolean">
-  El interruptor anterior, que se sigue aceptando. `true` conserva el modo elegido o pone `every` si estaba en `off`; `false` pone `off`. Se ignora si se envía `energy_price_alert_telegram`.
-</ParamField>
-
 ### Respuesta
+
+<ResponseField name="energy_price_alert_telegram.mode" type="string">
+  `off`, `daily`, `below`, `step`, `every`
+</ResponseField>
+
+<ResponseField name="energy_price_alert_telegram.below_sun" type="string | null">
+  `below`: tu precio en SUN por unidad de energía, de 1 a 100, con hasta 3 decimales
+</ResponseField>
+
+<ResponseField name="energy_price_alert_telegram.step" type="integer | null">
+  `step`: `3`, `5` o `10` si `step_unit` es `sun`; `10`, `20` o `30` si es `percent`
+</ResponseField>
+
+<ResponseField name="energy_price_alert_telegram.step_unit" type="string | null">
+  `step`: `sun` o `percent`
+</ResponseField>
+
+<ResponseField name="energy_price_alert_email_enabled" type="boolean">
+  Un correo al día a las 09:00 UTC: el precio actual, el mínimo y el máximo de 24 horas.
+</ResponseField>
+
+<ResponseField name="energy_price_alert_unit" type="string">
+  Cómo se muestra el precio en los mensajes: `trx` (por defecto), TRX por 65.000 de energía, aproximadamente una transferencia de USDT; `sun`, SUN por unidad de energía; `both`, ambos.
+</ResponseField>
 
 Todos los ajustes de notificaciones de la cuenta. Los campos `energy_price_alert_*` se describen arriba; `energy_price_alert_telegram_enabled` es `true` cuando el modo no es `off`. Los demás son la alerta de saldo bajo (`alert_*`), los correos sobre depósitos (`deposit_email_*`) y si la cuenta tiene correo y Telegram vinculado (`has_email`, `has_telegram`).
 
 ### Ejemplo
 
-Avísame cuando la energía cueste menos de 15,5 SUN:
-
 ```bash
-curl -X PATCH https://api.tronrental.com/v1/account/alerts \
-  -H "X-API-Key: your_api_key" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "energy_price_alert_telegram": {
-      "mode": "below",
-      "below_sun": "15.5"
-    }
-  }'
+curl https://api.tronrental.com/v1/account/alerts \
+  -H "X-API-Key: your_api_key"
 ```
 
 ```json Response
@@ -103,26 +83,3 @@ curl -X PATCH https://api.tronrental.com/v1/account/alerts \
   "has_telegram": true
 }
 ```
-
-El cuerpo para recibir un mensaje con cada cambio del 10%:
-
-```json
-{
-  "energy_price_alert_telegram": {
-    "mode": "step",
-    "step": 10,
-    "step_unit": "percent"
-  }
-}
-```
-
-### Errores
-
-`400` llega como `{"detail": "..."}` con un mensaje de texto. Después de cualquier error no ha cambiado nada.
-
-| Estado | Cuándo |
-|------|------|
-| `400` | Se activa un modo de Telegram, pero la cuenta no tiene Telegram vinculado |
-| `400` | Se activan los correos, pero la cuenta no tiene dirección de correo |
-| `400` | Falta `below_sun` para `below`, o `step` con `step_unit` no es uno de los valores de arriba |
-| `422` | Un valor no permitido, por ejemplo un `mode` desconocido o un `below_sun` mayor que 100 |
