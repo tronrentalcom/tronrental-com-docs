@@ -88,7 +88,7 @@ description: "Получайте уведомления о событиях ак
 </ResponseField>
 
 <ResponseField name="delivered_volume" type="number">
-  Сколько фактически делегировано на данный момент. Равно `volume`, когда заказ `filled`; на `processing` и `partial` — сумма уже выданных частей; `0` при отказе.
+  Сколько фактически делегировано на данный момент. Равно `volume`, когда заказ `filled`, и остаётся таким после окончания аренды (`reclaimed`, `reclaim_failed`); на `processing` и `partial` — сумма уже выданных частей; `0` при отказе.
 </ResponseField>
 
 <ResponseField name="price_trx" type="string">
