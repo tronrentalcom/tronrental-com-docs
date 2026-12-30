@@ -14,6 +14,8 @@ Tags: Payments, Withdrawals
 
 USDT is now converted to TRX at the current Binance rate, with no fee. Before, 2% was added to the rate, so the same USDT deposit now brings 2% more TRX to your balance. Invoices and transfer packages paid in USDT, as well as USDT withdrawals, use the same rate. [Deposits](https://docs.tronrental.com/api-reference/account/deposits)
 
+Since 2026-12-29: the balance is withdrawn in TRX only; withdrawals in USDT are closed.
+
 ## 2026-12-28 · Smart Mode or energy Auto-Refill: one per address
 
 Tags: Smart Mode, Auto-Refill, API
@@ -166,6 +168,8 @@ Tags: Withdrawals, API
 
 Breaking change: the withdrawal amount `amount_trx` takes at most 6 decimal places (1 SUN). A finer amount is refused with `422` before anything is charged, instead of being rounded; trailing zeros are fine. This applies to TRX and USDT withdrawals. [Withdrawals](https://docs.tronrental.com/api-reference/account/withdrawals)
 
+Since 2026-12-29: the balance is withdrawn in TRX only; withdrawals in USDT are closed.
+
 ## 2026-11-27 · Auto-Refill rules: 10 TRX for a new account
 
 Tags: Auto-Refill, API
@@ -227,6 +231,8 @@ Node API plans and quota overage now cost less. The current prices are always li
 Tags: Withdrawals, Payments
 
 Ask the AI assistant to withdraw TRX or USDT and it fills in a withdrawal card: check the address and amount and confirm with your 2FA code or passkey right in the card; the code never reaches the AI. Ask how to top up, and the card shows your deposit address with its QR code. [AI Assistant](https://tronrental.com/en/ai-assistant)
+
+Since 2026-12-29: the balance is withdrawn in TRX only; withdrawals in USDT are closed.
 
 ## 2026-11-16 · Webhook events for withdrawals
 
@@ -410,6 +416,8 @@ Tags: Withdrawals, API
 
 Withdraw your balance in USDT: you receive exactly the USDT amount you enter, and the exchange rate is locked while you confirm. In the API, pass `currency: "USDT"` to `POST /account/withdrawal`. [Withdrawals](https://docs.tronrental.com/api-reference/account/withdrawals)
 
+Since 2026-12-29: the balance is withdrawn in TRX only; withdrawals in USDT are closed.
+
 ## 2026-08-02 · Staking from your balance
 
 Tags: Staking
@@ -453,6 +461,8 @@ Tags: Withdrawals, API
 Withdraw TRX from your balance to any TRON address through the API.
 
 Since 2026-08-02: USDT as well. [Withdrawals](https://docs.tronrental.com/api-reference/account/withdrawals)
+
+Since 2026-12-29: the balance is withdrawn in TRX only; withdrawals in USDT are closed.
 
 ## 2026-02-22 · Smart Mode
 

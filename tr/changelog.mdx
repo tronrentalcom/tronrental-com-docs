@@ -12,6 +12,8 @@ Geriye uyumsuz değişiklik: bakiye artık yalnızca TRX olarak çekilir. USDT s
 
 <Update label="2026-12-28" description="Komisyonsuz USDT kuru" tags={["Payments", "Withdrawals"]}>
 USDT artık güncel Binance kuru üzerinden, komisyonsuz olarak TRX'e çevrilir. Önceden kura %2 ekleniyordu; bu nedenle aynı USDT yatırma işlemi artık bakiyenize %2 daha fazla TRX getirir. USDT ile ödenen faturalar ve transfer paketleri ile USDT çekimleri de aynı kurla hesaplanır. [Yatırmalar](/tr/api-reference/account/deposits)
+
+2026-12-29 tarihinden itibaren bakiye yalnızca TRX olarak çekilir; USDT çekimleri kapatıldı.
 </Update>
 
 <Update label="2026-12-28" description="Smart Mode veya enerji için Otomatik Dolum: adres başına biri" tags={["Smart Mode", "Auto-Refill", "API"]}>
@@ -114,6 +116,8 @@ Broadcaster ayarlarında cüzdanlarınızın adreslerini, en fazla 100 tane, lis
 
 <Update label="2026-11-27" description="Çekim tutarları tam SUN olarak" tags={["Withdrawals", "API"]}>
 Uyumluluğu bozan değişiklik: çekim tutarı `amount_trx` en fazla 6 ondalık basamak (1 SUN) kabul eder. Daha hassas bir tutar yuvarlanmak yerine, herhangi bir ücret alınmadan önce `422` ile reddedilir; sondaki sıfırlar sorun değildir. Kural TRX ve USDT çekimleri için geçerlidir. [Cekimler](/tr/api-reference/account/withdrawals)
+
+2026-12-29 tarihinden itibaren bakiye yalnızca TRX olarak çekilir; USDT çekimleri kapatıldı.
 </Update>
 
 <Update label="2026-11-27" description="Otomatik Dolum kuralları: yeni hesap için 10 TRX" tags={["Auto-Refill", "API"]}>
@@ -156,6 +160,8 @@ Node API planları ve kota aşımı artık daha ucuz. Güncel fiyatlar her zaman
 
 <Update label="2026-11-16" description="AI asistan sohbetinde çekim ve yükleme" tags={["Withdrawals", "Payments"]}>
 AI asistandan TRX veya USDT çekmesini isteyin, çekim kartını doldursun: adresi ve tutarı kontrol edip doğrudan kartta 2FA kodunuz veya passkey ile onaylayın; kod yapay zekâya hiç ulaşmaz. Nasıl yükleme yapacağınızı sorun, kart yatırma adresinizi QR koduyla gösterir. [AI Asistan](https://tronrental.com/tr/ai-assistant)
+
+2026-12-29 tarihinden itibaren bakiye yalnızca TRX olarak çekilir; USDT çekimleri kapatıldı.
 </Update>
 
 <Update label="2026-11-16" description="Çekimler için webhook olayları" tags={["Withdrawals", "API"]}>
@@ -278,6 +284,8 @@ TRON Bant Genişliği Satın Al sayfası, kayıt olmadan herhangi bir adrese ban
 
 <Update label="2026-08-02" description="USDT çekimleri" tags={["Withdrawals", "API"]}>
 Bakiyenizi USDT olarak çekin: girdiğiniz USDT tutarının tamamını alırsınız ve onaylarken döviz kuru sabitlenir. API'de `POST /account/withdrawal` çağrısına `currency: "USDT"` gönderin. [Çekimler](/tr/api-reference/account/withdrawals)
+
+2026-12-29 tarihinden itibaren bakiye yalnızca TRX olarak çekilir; USDT çekimleri kapatıldı.
 </Update>
 
 <Update label="2026-08-02" description="Bakiyenizden staking" tags={["Staking"]}>
@@ -310,6 +318,8 @@ Kontrol panelinde bir API anahtarını IP adresleri listesiyle sınırlayın; di
 API üzerinden bakiyenizden herhangi bir TRON adresine TRX çekin.
 
 2026-08-02 tarihinden itibaren: USDT de. [Çekimler](/tr/api-reference/account/withdrawals)
+
+2026-12-29 tarihinden itibaren bakiye yalnızca TRX olarak çekilir; USDT çekimleri kapatıldı.
 </Update>
 
 <Update label="2026-02-22" description="Smart Mode" tags={["Smart Mode"]}>

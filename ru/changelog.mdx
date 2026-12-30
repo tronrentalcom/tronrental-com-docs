@@ -12,6 +12,8 @@ rss: true
 
 <Update label="2026-12-28" description="Курс USDT без комиссии" tags={["Payments", "Withdrawals"]}>
 USDT теперь пересчитывается в TRX по текущему курсу Binance, без комиссии. Раньше к курсу добавлялось 2%, поэтому за то же пополнение в USDT на баланс приходит на 2% больше TRX. По этому же курсу считаются инвойсы и пакеты переводов с оплатой в USDT, а также вывод в USDT. [Депозиты](/ru/api-reference/account/deposits)
+
+С 2026-12-29: баланс выводится только в TRX, вывод в USDT закрыт.
 </Update>
 
 <Update label="2026-12-28" description="Smart Mode или автопополнение энергии: одно на адрес" tags={["Smart Mode", "Auto-Refill", "API"]}>
@@ -114,6 +116,8 @@ Bandwidth держится на адресе без даты окончания.
 
 <Update label="2026-11-27" description="Сумма вывода в целых SUN" tags={["Withdrawals", "API"]}>
 Ломающее изменение: сумма вывода `amount_trx` принимает не больше 6 знаков после запятой (1 SUN). Более точная сумма отклоняется с `422` до любого списания, а не округляется; нули в конце не мешают. Правило действует для выводов TRX и USDT. [Выводы](/ru/api-reference/account/withdrawals)
+
+С 2026-12-29: баланс выводится только в TRX, вывод в USDT закрыт.
 </Update>
 
 <Update label="2026-11-27" description="Правила автопополнения: 10 TRX для нового аккаунта" tags={["Auto-Refill", "API"]}>
@@ -156,6 +160,8 @@ Bandwidth держится на адресе без даты окончания.
 
 <Update label="2026-11-16" description="Вывод и пополнение в чате AI-ассистента" tags={["Withdrawals", "Payments"]}>
 Попросите AI-ассистента вывести TRX или USDT — он заполнит карточку вывода: проверьте адрес и сумму и подтвердите кодом 2FA или passkey прямо в карточке; код до ИИ не доходит. Спросите, как пополнить баланс, — карточка покажет ваш адрес для депозита с QR-кодом. [AI-ассистент](https://tronrental.com/ru/ai-assistant)
+
+С 2026-12-29: баланс выводится только в TRX, вывод в USDT закрыт.
 </Update>
 
 <Update label="2026-11-16" description="Вебхуки о выводах" tags={["Withdrawals", "API"]}>
@@ -278,6 +284,8 @@ URL вашего вебхука теперь один на аккаунт и з�
 
 <Update label="2026-08-02" description="Выводы в USDT" tags={["Withdrawals", "API"]}>
 Выводите баланс в USDT: вы получаете ровно ту сумму USDT, которую ввели, а курс обмена фиксируется на время подтверждения. В API передайте `currency: "USDT"` в `POST /account/withdrawal`. [Выводы](/ru/api-reference/account/withdrawals)
+
+С 2026-12-29: баланс выводится только в TRX, вывод в USDT закрыт.
 </Update>
 
 <Update label="2026-08-02" description="Стейкинг с баланса" tags={["Staking"]}>
@@ -310,6 +318,8 @@ URL вашего вебхука теперь один на аккаунт и з�
 Выводите TRX со своего баланса на любой адрес TRON через API.
 
 Начиная с 2026-08-02: также USDT. [Выводы](/ru/api-reference/account/withdrawals)
+
+С 2026-12-29: баланс выводится только в TRX, вывод в USDT закрыт.
 </Update>
 
 <Update label="2026-02-22" description="Smart Mode" tags={["Smart Mode"]}>
