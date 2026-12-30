@@ -42,6 +42,10 @@ Saca TRX para qualquer endereço TRON. Taxa: 1 TRX.
 - Um saque não finalizado (`pending`, `scheduled` ou `processing`) por vez: outra requisição enquanto ele existir recebe `400` com `You already have a pending withdrawal`.
 - Depois de um saque criado com `Idempotency-Key`, o próximo pode ser criado em 5 segundos; sem o cabeçalho a pausa continua de 60 segundos (`429`, veja [Limites de requisições](/resources/rate-limits)).
 
+Com uma chave de API, `POST /account/withdrawal` coloca o saque na fila sem prazo para cancelamento. Antes de responder, a API aguarda o resultado por até cerca de 15 segundos. Os fundos podem demorar mais para chegar.
+
+Se a resposta indicar `scheduled` ou `processing` e `tx_hash: null`, o saque ainda está em andamento. Consulte `GET /account/withdrawals/{id}` periodicamente com o `id` da resposta. Não solicite outro saque.
+
 ### Exemplo
 
 ```bash
@@ -98,14 +102,12 @@ curl https://api.tronrental.com/v1/account/withdrawals \
 
 | Status | Descrição |
 |--------|-----------|
-| `pending` | Na fila para processamento |
+| `pending` | Aguardando análise |
 | `completed` | TRX enviado, tx_hash disponível |
 | `failed` | Falhou, valor reembolsado |
-| `scheduled` | Criado no painel web; aguarda uma janela de cancelamento de 20 segundos antes do envio |
+| `scheduled` | Na fila de envio. Só o painel web oferece 20 segundos para cancelar. `execute_after` indica a partir de quando o saque pode ser enviado |
 | `processing` | Sendo enviado para a rede |
 | `cancelled` | Cancelado pelo usuário dentro da janela de cancelamento; valor devolvido |
-
-Saques criados via chave de API são enviados imediatamente e nunca passam por `scheduled`. Linhas criadas no painel web trazem `execute_after` — o momento do envio, salvo cancelamento antes dele.
 
 ### Bloqueio de segurança após a alteração do e-mail
 

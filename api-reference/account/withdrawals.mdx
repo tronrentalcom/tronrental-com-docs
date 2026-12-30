@@ -42,6 +42,10 @@ Withdraws TRX to any TRON address. Fee: 1 TRX.
 - One unsettled withdrawal (`pending`, `scheduled` or `processing`) at a time: another request while one is unsettled gets `400` with `You already have a pending withdrawal`.
 - After a withdrawal created with `Idempotency-Key`, the next one may be created in 5 seconds; without the header the pause stays 60 seconds (`429`, see [Rate limits](/resources/rate-limits)).
 
+With an API key, `POST /account/withdrawal` queues the withdrawal without a cancellation window. The API waits up to about 15 seconds for the result before replying. Delivery can take longer.
+
+If the response shows `scheduled` or `processing` with `tx_hash: null`, the withdrawal is still in progress. Poll `GET /account/withdrawals/{id}` with the `id` from the response. Do not create another withdrawal.
+
 ### Example
 
 ```bash
@@ -98,14 +102,12 @@ curl https://api.tronrental.com/v1/account/withdrawals \
 
 | Status | Description |
 |--------|-------------|
-| `pending` | Queued for processing |
+| `pending` | Awaiting review |
 | `completed` | TRX sent, tx_hash available |
 | `failed` | Failed, amount refunded |
-| `scheduled` | Created from the web dashboard; waits out a 20-second cancel window before it is sent |
+| `scheduled` | Queued for sending. Only the web dashboard has a 20-second cancellation window. `execute_after` is the earliest send time |
 | `processing` | Being sent to the network |
 | `cancelled` | Cancelled by the user inside the cancel window; amount refunded |
-
-Withdrawals created with an API key are sent immediately and never pass through `scheduled`. Rows created in the web dashboard carry `execute_after` — the moment the transfer is sent unless it is cancelled before then.
 
 ### Security hold after an email change
 
