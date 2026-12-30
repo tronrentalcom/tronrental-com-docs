@@ -98,10 +98,7 @@ Node API (`node.tronrental.com`) tiene sus propios códigos de error, en otro fo
 </Note>
 
 <Warning>
-`INSUFFICIENT_BALANCE` no se usa en todas partes. `POST /api/v1/smart-mode/activate` y
-`POST /api/v1/transfer-packages/buy` informan la misma condición como `400`, con mensaje y **sin
-código**: `{"detail":{"error":{"message":"Insufficient balance"}}}`. En esos dos endpoints, no detectes
-un problema de saldo solo por el código.
+Si el saldo es insuficiente, `POST /api/v1/smart-mode/activate` puede devolver `400` sin código. En `POST /api/v1/transfer-packages/buy`, `detail.error.code` indica si hubo un cargo y `detail.error.message` explica el motivo del rechazo.
 </Warning>
 
 ## Códigos de Recarga automática
@@ -142,6 +139,9 @@ Se devuelven en la forma estándar desde los endpoints de [Paquetes de Transfere
 
 | Código | Estado | Descripción |
 |--------|--------|-------------|
+| `PACKAGE_NOT_CHARGED` | `400` | No queda ningún cargo, incluso tras un reembolso total. |
+| `PACKAGE_ACTIVATION_CHARGED` | `400` | Solo se cobró la activación de la dirección. Solo este código incluye `detail.error.activation_cost_trx`, el importe en TRX como cadena. |
+| `PACKAGE_OUTCOME_UNKNOWN` | `400` | Puede haber un cargo. Comprueba la compra antes de volver a intentarlo. |
 | `ADDRESS_PAUSED` | `400` | Compra de un paquete: tus paquetes en esta dirección están en pausa. Movimiento de paquetes: tus paquetes en la nueva dirección están en pausa. Reanúdalos primero |
 | `PACKAGE_NOT_FOUND` | `404` | Pausa, reanudación o movimiento: la cuenta no tiene ningún paquete en el estado requerido en la dirección. Nombrar, archivar o restaurar una billetera: la cuenta no tiene ningún paquete en la dirección. Eliminar un paquete: la cuenta no tiene ningún paquete con este ID, o ya está eliminado |
 | `PACKAGE_NOT_SETTLED` | `400` | Pausa, reanudación o movimiento: un paquete de la dirección todavía se está activando — reintenta más tarde |

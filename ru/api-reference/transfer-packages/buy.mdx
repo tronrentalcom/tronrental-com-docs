@@ -57,6 +57,9 @@ curl -X POST https://api.tronrental.com/v1/transfer-packages/buy \
 
 | Код | Статус | Когда |
 |------|--------|------|
+| `PACKAGE_NOT_CHARGED` | `400` | Расход нулевой, в том числе после полного возврата. |
+| `PACKAGE_ACTIVATION_CHARGED` | `400` | Оплачена только активация адреса. Только при этом коде `detail.error.activation_cost_trx` содержит сумму в TRX в виде строки. |
+| `PACKAGE_OUTCOME_UNKNOWN` | `400` | Деньги могли списаться. Проверьте покупку перед повтором. |
 | `ADDRESS_PAUSED` | `400` | Ваши пакеты на этом адресе [приостановлены](/ru/api-reference/transfer-packages/pause) — сначала возобновите их. Покупка по инвойсу (`buy-invoice`) возвращает ту же ошибку |
 
 <Info>

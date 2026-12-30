@@ -97,10 +97,7 @@ Node API (`node.tronrental.com`) has error codes of its own, in a different form
 </Note>
 
 <Warning>
-`INSUFFICIENT_BALANCE` is not used everywhere. `POST /api/v1/smart-mode/activate` and
-`POST /api/v1/transfer-packages/buy` report the same condition as `400` with a message and **no code**:
-`{"detail":{"error":{"message":"Insufficient balance"}}}`. On those two endpoints, do not detect a
-funding problem by the code alone.
+Insufficient balance: `POST /api/v1/smart-mode/activate` can return `400` without a code. For `POST /api/v1/transfer-packages/buy`, `detail.error.code` describes the charge, not the reason. Read `detail.error.message` for the reason.
 </Warning>
 
 ## Auto Refill codes
@@ -141,6 +138,9 @@ Returned in the standard shape by the [Transfer Packages](/api-reference/transfe
 
 | Code | Status | Description |
 |------|--------|-------------|
+| `PACKAGE_NOT_CHARGED` | `400` | No net charge, including a full refund. |
+| `PACKAGE_ACTIVATION_CHARGED` | `400` | Only address activation was charged. Only this code includes `detail.error.activation_cost_trx`, the TRX amount as a string. |
+| `PACKAGE_OUTCOME_UNKNOWN` | `400` | A charge may remain. Check the purchase before trying again. |
 | `ADDRESS_PAUSED` | `400` | Buying a package: your packages on this address are paused. Moving packages: your packages on the new address are paused. Resume them first |
 | `PACKAGE_NOT_FOUND` | `404` | Pause, resume or move: the account has no package in the required state on the address. Name, archive or restore a wallet: the account has no package on the address. Delete a package: the account has no package with this ID, or it is already deleted |
 | `PACKAGE_NOT_SETTLED` | `400` | Pause, resume or move: a package on the address is still being activated — try again later |

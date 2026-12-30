@@ -1,0 +1,86 @@
+---
+title: एड्रेस जाँचें
+api: GET /v1/tools/address-info
+description: "TRON एड्रेस की सक्रियता, बैलेंस, एनर्जी और बैंडविड्थ"
+---
+
+बताता है कि एड्रेस सक्रिय है या नहीं, और उसका TRX व USDT बैलेंस, एनर्जी और बैंडविड्थ लौटाता है।
+
+**यह एंडपॉइंट सार्वजनिक है — प्रमाणीकरण की ज़रूरत नहीं।**
+
+### पैरामीटर
+
+<ParamField query="address" type="string" required>
+  TRON एड्रेस, 34 अक्षर
+</ParamField>
+
+### रिस्पॉन्स
+
+<ResponseField name="is_activated" type="boolean">
+  अगर एड्रेस अभी नेटवर्क पर नहीं है, तो `false`
+</ResponseField>
+
+<ResponseField name="is_contract" type="boolean">
+  स्मार्ट कॉन्ट्रैक्ट के लिए `true`: उसे संसाधन डेलीगेट नहीं किए जा सकते
+</ResponseField>
+
+<ResponseField name="trx_balance" type="string">
+  TRX बैलेंस
+</ResponseField>
+
+<ResponseField name="usdt_balance" type="string">
+  USDT बैलेंस
+</ResponseField>
+
+<ResponseField name="energy_used" type="integer">
+  इस्तेमाल हुई एनर्जी
+</ResponseField>
+
+<ResponseField name="energy_limit" type="integer">
+  एनर्जी की सीमा
+</ResponseField>
+
+<ResponseField name="bandwidth_used" type="integer">
+  कुल इस्तेमाल हुई बैंडविड्थ: मुफ़्त, स्टेक की हुई और डेलीगेट की हुई, सीमा से ऊपर का इस्तेमाल भी शामिल
+</ResponseField>
+
+<ResponseField name="bandwidth_limit" type="integer">
+  मुफ़्त सीमा और स्टेक व डेलीगेट की हुई बैंडविड्थ का जोड़
+</ResponseField>
+
+<ResponseField name="bandwidth_available" type="integer">
+  बैंडविड्थ जो एड्रेस अभी खर्च कर सकता है
+</ResponseField>
+
+<ResponseField name="trx_usd_rate" type="string | null">
+  TRX/USD दर; उपलब्ध न हो तो `null`
+</ResponseField>
+
+<Note>
+  कितनी बैंडविड्थ बची है, यह `bandwidth_available` में देखें। `bandwidth_limit` में से `bandwidth_used` न घटाएँ: नेटवर्क मुफ़्त और स्टेक की हुई बैंडविड्थ अलग-अलग गिनता है, और स्टेक की हुई का पुराना इस्तेमाल मुफ़्त हिस्से को कम नहीं करता।
+</Note>
+
+अगर नेटवर्क जवाब न दे, तो API कोड `TEMPORARILY_UNAVAILABLE` के साथ `503` लौटाता है। `Retry-After` हेडर में दिए सेकंड के बाद फिर कोशिश करें।
+
+### उदाहरण
+
+```bash cURL
+curl "https://api.tronrental.com/v1/tools/address-info?address=TYourAddress..."
+```
+
+```json Response
+{
+  "address": "TYourAddress...",
+  "is_valid": true,
+  "is_activated": true,
+  "is_contract": false,
+  "trx_balance": "12.500000",
+  "usdt_balance": "40.000000",
+  "energy_used": 0,
+  "energy_limit": 0,
+  "bandwidth_used": 251,
+  "bandwidth_limit": 600,
+  "bandwidth_available": 600,
+  "trx_usd_rate": "0.286"
+}
+```

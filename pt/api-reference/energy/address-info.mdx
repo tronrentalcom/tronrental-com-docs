@@ -1,0 +1,86 @@
+---
+title: Consultar endereço
+api: GET /v1/tools/address-info
+description: "Ativação, saldos, energia e bandwidth de um endereço TRON"
+---
+
+Retorna se um endereço está ativado, seus saldos em TRX e USDT, e sua energia e bandwidth.
+
+**Este endpoint é público: não requer autenticação.**
+
+### Parâmetros
+
+<ParamField query="address" type="string" required>
+  Endereço TRON, 34 caracteres
+</ParamField>
+
+### Resposta
+
+<ResponseField name="is_activated" type="boolean">
+  `false` se o endereço ainda não existe na rede
+</ResponseField>
+
+<ResponseField name="is_contract" type="boolean">
+  `true` para um contrato inteligente: não é possível delegar recursos a ele
+</ResponseField>
+
+<ResponseField name="trx_balance" type="string">
+  Saldo em TRX
+</ResponseField>
+
+<ResponseField name="usdt_balance" type="string">
+  Saldo em USDT
+</ResponseField>
+
+<ResponseField name="energy_used" type="integer">
+  Energia usada
+</ResponseField>
+
+<ResponseField name="energy_limit" type="integer">
+  Limite de energia
+</ResponseField>
+
+<ResponseField name="bandwidth_used" type="integer">
+  Bandwidth total usado: gratuito, em staking e delegado, incluindo o uso acima do limite
+</ResponseField>
+
+<ResponseField name="bandwidth_limit" type="integer">
+  Limite gratuito mais o bandwidth em staking e delegado
+</ResponseField>
+
+<ResponseField name="bandwidth_available" type="integer">
+  Bandwidth que o endereço pode gastar agora
+</ResponseField>
+
+<ResponseField name="trx_usd_rate" type="string | null">
+  Cotação TRX/USD; `null` se indisponível
+</ResponseField>
+
+<Note>
+  Para saber quanto bandwidth resta, leia `bandwidth_available`. Não subtraia `bandwidth_used` de `bandwidth_limit`: a rede conta separadamente o bandwidth gratuito e o de staking, e o uso antigo do de staking não reduz o gratuito.
+</Note>
+
+Se a rede não responder, a API retorna `503` com o código `TEMPORARILY_UNAVAILABLE`. Tente novamente após os segundos indicados no cabeçalho `Retry-After`.
+
+### Exemplo
+
+```bash cURL
+curl "https://api.tronrental.com/v1/tools/address-info?address=TYourAddress..."
+```
+
+```json Response
+{
+  "address": "TYourAddress...",
+  "is_valid": true,
+  "is_activated": true,
+  "is_contract": false,
+  "trx_balance": "12.500000",
+  "usdt_balance": "40.000000",
+  "energy_used": 0,
+  "energy_limit": 0,
+  "bandwidth_used": 251,
+  "bandwidth_limit": 600,
+  "bandwidth_available": 600,
+  "trx_usd_rate": "0.286"
+}
+```

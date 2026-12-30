@@ -57,6 +57,9 @@ curl -X POST https://api.tronrental.com/v1/transfer-packages/buy \
 
 | Código | Status | Quando |
 |--------|--------|--------|
+| `PACKAGE_NOT_CHARGED` | `400` | Não há cobrança líquida, inclusive após reembolso integral. |
+| `PACKAGE_ACTIVATION_CHARGED` | `400` | Apenas a ativação do endereço foi cobrada. Só este código inclui `detail.error.activation_cost_trx`, o valor em TRX como texto. |
+| `PACKAGE_OUTCOME_UNKNOWN` | `400` | Pode haver cobrança. Confira a compra antes de tentar novamente. |
 | `ADDRESS_PAUSED` | `400` | Seus pacotes neste endereço estão [pausados](/pt/api-reference/transfer-packages/pause) — retome-os primeiro. A compra por fatura (`buy-invoice`) retorna o mesmo erro |
 
 <Info>

@@ -57,6 +57,9 @@ curl -X POST https://api.tronrental.com/v1/transfer-packages/buy \
 
 | Code | Status | When |
 |------|--------|------|
+| `PACKAGE_NOT_CHARGED` | `400` | No net charge, including a full refund. |
+| `PACKAGE_ACTIVATION_CHARGED` | `400` | Only address activation was charged. Only this code includes `detail.error.activation_cost_trx`, the TRX amount as a string. |
+| `PACKAGE_OUTCOME_UNKNOWN` | `400` | A charge may remain. Check the purchase before trying again. |
 | `ADDRESS_PAUSED` | `400` | Your packages on this address are [paused](/api-reference/transfer-packages/pause) — resume them first. The invoice purchase (`buy-invoice`) returns the same error |
 
 <Info>
