@@ -1,0 +1,93 @@
+---
+title: Raporlar
+description: "Hesap geçmişini tek bir XLSX veya PDF dosyası olarak dışa aktarın"
+---
+
+## Rapor indirme
+
+<div>
+  `GET /api/v1/account/reports/{report}`
+</div>
+
+`view` izni gerekir. API seçilen döneme ait kayıtları sayfalara bölmeden tek dosyada döndürür.
+
+```bash
+curl "https://api.tronrental.com/v1/account/reports/purchases?from=2026-08-01&to=2026-08-31&format=xlsx&tz=Europe/Berlin" \
+  -H "X-API-Key: your_api_key" \
+  -o report.xlsx
+```
+
+`Content-Disposition: attachment` başlığı dosya adını belirtir. Örnekteki dosyanın adı `tronrental_purchases_2026-08-01_2026-08-31.xlsx`.
+
+### Raporlar
+
+| `report` | İçerik |
+|----------|----------|
+| `everything` | Satın almalar, etkinleştirmeler, Energy Broadcaster, para yatırma işlemleri (`deposit_view` izniyle) ve bakiye geçmişi |
+| `purchases` | Enerji ve bant genişliği siparişleri |
+| `energy` | Yalnızca enerji siparişleri |
+| `bandwidth` | Yalnızca bant genişliği siparişleri |
+| `autorefill` | [Otomatik dolum](/tr/api-reference/auto-refill/overview) kurallarının oluşturduğu siparişler, `GET /orders?source=autorefill` ile aynı kayıtlar |
+| `invoices` | Transferle ödenen InstantBuy faturaları |
+| `activations` | Adres etkinleştirmeleri |
+| `broadcast` | Başarısız istekler dahil Energy Broadcaster günlüğü. Tarihi, göndereni, sonucu, varsa transfer kimliğini, enerjiyi ve TRX cinsinden ücreti gösterir |
+| `deposits` | Para yatırma işlemleri. `deposit_view` izni gerekir |
+| `history` | Bakiye hareketleri. Para yatırma işlemlerini görmek için `deposit_view`, çekme işlemlerini görmek için `withdraw` gerekir |
+
+### Sorgu parametreleri
+
+| Parametre | Zorunlu | Açıklama |
+|-----------|----------|-------------|
+| `from` | Evet | Dönemin ilk günü dahil, `YYYY-MM-DD` biçiminde |
+| `to` | Evet | Dönemin son günü dahil, `YYYY-MM-DD` biçiminde |
+| `format` | Hayır | Varsayılan `xlsx` veya `pdf` |
+| `tz` | Hayır | Tarih aralığı ve rapordaki saatler için IANA saat dilimi, örneğin `Europe/Berlin`. Varsayılan UTC |
+
+`to=2026-08-31` seçilen saat diliminde 31 Ağustos gününün tamamını kapsar. `/orders`, `/invoices/my`, `/account/activations`, `/account/history` ve `/account/deposits` listeleri de `from`, `to` ve `tz` parametrelerini kabul eder. Listelerde bir yıllık sınır yoktur.
+
+### Bölümler
+
+`purchases`, `energy`, `bandwidth` ve `autorefill` raporlarında ikinci tablo adres etkinleştirmelerini gösterir. `everything` yukarıdaki sırayla beş bölüm içerir. `deposit_view` izni yoksa API para yatırma bölümünü atlar ve dört bölüm döndürür. Her bölüm XLSX dosyasında yeni bir çalışma sayfasında, PDF dosyasında yeni bir sayfada başlar.
+
+<Info>
+  `invoices` raporunu ayrı isteyin. Faturalar kimliği doğrulanan kullanıcıya, `everything` bölümleri ise `X-Account-Id` ile seçilen hesaba aittir. Ekip üyesinin oluşturduğu anahtarlar ve verdiği uygulama izinleriyle faturalar indirilemez. Bağlı uygulamalar için ayrıca `buy_energy` gerekir.
+</Info>
+
+### Toplamlar
+
+`broadcast` raporunda `of which delivered` başarılı istek sayısını gösterir. `Amount TRX` ayrı alınan bant genişliği ücretlerini içermez. Bunları `history` raporunda görebilirsiniz.
+
+Satın alma raporlarında `TOTAL` kısmi iadeleri düşer ve `failed` durumundaki siparişleri hariç tutar. `of which failed` bu siparişlerin sayısını ve tutarını gösterir. İadeler `history` raporunda görünür. Etkinleştirme toplamına başarısız siparişlerdeki etkinleştirmeler de dahildir.
+
+`invoices` raporunda `TOTAL` yalnızca teslim edilen siparişlerin toplamıdır. Ödenip teslim edilmeyen faturalar `of which paid but not delivered`, ödenmeyenler `of which never paid` satırında gösterilir.
+
+### Sınırlar
+
+Dosya başına en fazla bir yıl. PDF için bölüm başına 50 000, XLSX için dosya başına 250 000 satır. Hesap başına dakikada en fazla 5 istek.
+
+### Hatalar
+
+| Durum | Kod | Neden ve çözüm |
+|--------|------|------|
+| `403` | `FORBIDDEN` | Gerekli izin yok. Örneğin `deposits` için `deposit_view` gerekir |
+| `404` | `NOT_FOUND` | Bilinmeyen `report` değeri |
+| `413` | `REPORT_TOO_LARGE` | Satır sınırı veya rapor oluşturma süresi aşıldı. Dönemi kısaltın. PDF satır sınırı aşıldıysa `format=xlsx` de kullanabilirsiniz |
+| `422` | `INVALID_REPORT_PERIOD` | Dönem bir yıldan uzun, `from` tarihi `to` tarihinden sonra, `tz` bilinmiyor veya `format` geçersiz |
+| `429` | `RATE_LIMIT_EXCEEDED` | Dakikada 5'ten fazla istek |
+| `503` | `REPORT_BUSY` | Başka bir rapor hazırlanıyor. Yaklaşık 20 saniye sonra tekrar deneyin |
+| `503` | `REPORT_FAILED` | Rapor oluşturulamadı. Daha sonra tekrar deneyin veya dönemi kısaltın |
+
+```json
+{
+  "detail": {
+    "error": {
+      "code": "REPORT_TOO_LARGE",
+      "message": "This period holds more than the 50 000 rows a PDF can carry — choose XLSX, which has a far higher row limit, or narrow the period."
+    }
+  }
+}
+```
+
+<Info>
+  Raporlar hesap dilinden bağımsız olarak İngilizcedir. Ücretler TRX cinsinden gösterilir.
+</Info>

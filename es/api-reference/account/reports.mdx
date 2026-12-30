@@ -1,0 +1,93 @@
+---
+title: Informes
+description: "Exporta el historial de la cuenta a un solo archivo XLSX o PDF"
+---
+
+## Descargar un informe
+
+<div>
+  `GET /api/v1/account/reports/{report}`
+</div>
+
+Requiere el permiso `view`. La API devuelve un archivo para el periodo seleccionado, sin paginación.
+
+```bash
+curl "https://api.tronrental.com/v1/account/reports/purchases?from=2026-08-01&to=2026-08-31&format=xlsx&tz=Europe/Berlin" \
+  -H "X-API-Key: your_api_key" \
+  -o report.xlsx
+```
+
+La cabecera `Content-Disposition: attachment` indica el nombre del archivo. En el ejemplo es `tronrental_purchases_2026-08-01_2026-08-31.xlsx`.
+
+### Informes
+
+| `report` | Contenido |
+|----------|----------|
+| `everything` | Compras, activaciones, Energy Broadcaster, depósitos (con `deposit_view`) e historial de saldo |
+| `purchases` | Órdenes de energía y ancho de banda |
+| `energy` | Solo órdenes de energía |
+| `bandwidth` | Solo órdenes de ancho de banda |
+| `autorefill` | Órdenes de las reglas de [recarga automática](/es/api-reference/auto-refill/overview), como en `GET /orders?source=autorefill` |
+| `invoices` | Facturas de InstantBuy que se pagan por transferencia |
+| `activations` | Activaciones de direcciones |
+| `broadcast` | Registro de Energy Broadcaster, incluidas las solicitudes fallidas. Muestra fecha, remitente, resultado, ID de transferencia si lo hay, energía y cargo en TRX |
+| `deposits` | Depósitos recibidos. Requiere `deposit_view` |
+| `history` | Movimientos de saldo. Para ver depósitos se requiere `deposit_view` y para ver retiros, `withdraw` |
+
+### Parámetros de consulta
+
+| Parámetro | Obligatorio | Descripción |
+|-----------|----------|-------------|
+| `from` | Sí | Primer día del periodo, incluido, en formato `YYYY-MM-DD` |
+| `to` | Sí | Último día del periodo, incluido, en formato `YYYY-MM-DD` |
+| `format` | No | `xlsx` por defecto o `pdf` |
+| `tz` | No | Zona horaria IANA para las fechas y las horas del informe, por ejemplo `Europe/Berlin`. Por defecto, UTC |
+
+`to=2026-08-31` incluye todo el 31 de agosto en la zona elegida. Las listas `/orders`, `/invoices/my`, `/account/activations`, `/account/history` y `/account/deposits` aceptan los mismos parámetros `from`, `to` y `tz` sin el límite de un año.
+
+### Secciones
+
+`purchases`, `energy`, `bandwidth` y `autorefill` incluyen una segunda tabla de activaciones de direcciones. `everything` contiene cinco secciones en el orden indicado. Sin `deposit_view`, la API omite los depósitos y devuelve cuatro secciones. Cada sección empieza en una hoja nueva en XLSX o en una página nueva en PDF.
+
+<Info>
+  Solicita `invoices` por separado. Las facturas pertenecen al usuario autenticado. Las secciones de `everything` corresponden a la cuenta indicada en `X-Account-Id`. Las claves y autorizaciones de aplicaciones emitidas por un miembro del equipo no permiten descargar facturas. Las aplicaciones conectadas también necesitan `buy_energy`.
+</Info>
+
+### Totales
+
+En `broadcast`, `of which delivered` cuenta las solicitudes correctas. `Amount TRX` no incluye los cargos separados por ancho de banda. Consúltalos en `history`.
+
+En compras, `TOTAL` descuenta los reembolsos parciales y excluye las órdenes con estado `failed`. `of which failed` muestra su cantidad e importe. Los reembolsos figuran en `history`. El total de activaciones incluye las de órdenes fallidas.
+
+En `invoices`, `TOTAL` solo suma las órdenes entregadas. Las facturas pagadas sin entrega y las no pagadas aparecen por separado en `of which paid but not delivered` y `of which never paid`.
+
+### Límites
+
+Hasta un año por archivo, 50 000 filas por sección en PDF y 250 000 filas por archivo en XLSX. Hasta 5 solicitudes por minuto por cuenta.
+
+### Errores
+
+| Estado | Código | Causa y solución |
+|--------|------|------|
+| `403` | `FORBIDDEN` | Falta un permiso, por ejemplo `deposit_view` para `deposits` |
+| `404` | `NOT_FOUND` | Valor de `report` desconocido |
+| `413` | `REPORT_TOO_LARGE` | Se superó el límite de filas o se agotó el tiempo de generación. Acorta el periodo. Si se superó el límite de filas de PDF, también puedes usar `format=xlsx` |
+| `422` | `INVALID_REPORT_PERIOD` | Periodo superior a un año, `from` posterior a `to`, `tz` desconocida o `format` no válido |
+| `429` | `RATE_LIMIT_EXCEEDED` | Más de 5 solicitudes por minuto |
+| `503` | `REPORT_BUSY` | Hay otro informe en curso. Reintenta en unos 20 segundos |
+| `503` | `REPORT_FAILED` | No se pudo generar el informe. Reintenta más tarde o acorta el periodo |
+
+```json
+{
+  "detail": {
+    "error": {
+      "code": "REPORT_TOO_LARGE",
+      "message": "This period holds more than the 50 000 rows a PDF can carry — choose XLSX, which has a far higher row limit, or narrow the period."
+    }
+  }
+}
+```
+
+<Info>
+  Los informes están en inglés independientemente del idioma de la cuenta. Los cargos se indican en TRX.
+</Info>

@@ -1,0 +1,93 @@
+---
+title: 报表
+description: "将指定期间的账户历史记录导出为一个 XLSX 或 PDF 文件"
+---
+
+## 下载报表
+
+<div>
+  `GET /api/v1/account/reports/{report}`
+</div>
+
+需要 `view` 权限。API 返回所选期间的单个文件，结果不分页。
+
+```bash
+curl "https://api.tronrental.com/v1/account/reports/purchases?from=2026-08-01&to=2026-08-31&format=xlsx&tz=Europe/Berlin" \
+  -H "X-API-Key: your_api_key" \
+  -o report.xlsx
+```
+
+响应头 `Content-Disposition: attachment` 指定文件名。本例的文件名是 `tronrental_purchases_2026-08-01_2026-08-31.xlsx`。
+
+### 报表
+
+| `report` | 内容 |
+|----------|----------|
+| `everything` | 购买记录、地址激活、Energy Broadcaster、充值（需要 `deposit_view`）和余额历史 |
+| `purchases` | 能量和带宽订单 |
+| `energy` | 仅能量订单 |
+| `bandwidth` | 仅带宽订单 |
+| `autorefill` | [自动补充](/zh/api-reference/auto-refill/overview)规则创建的订单，与 `GET /orders?source=autorefill` 一致 |
+| `invoices` | 通过转账付款的 InstantBuy 账单 |
+| `activations` | 地址激活记录 |
+| `broadcast` | Energy Broadcaster 日志，包含失败的请求。显示日期、发送方、结果、转账哈希（如有）、能量和以 TRX 计的费用 |
+| `deposits` | 充值记录，需要 `deposit_view` 权限 |
+| `history` | 余额变动。查看充值记录需要 `deposit_view`，查看提现记录需要 `withdraw` |
+
+### 查询参数
+
+| 参数 | 必填 | 说明 |
+|-----------|----------|-------------|
+| `from` | 是 | 起始日期，格式为 `YYYY-MM-DD`，含当天 |
+| `to` | 是 | 结束日期，格式为 `YYYY-MM-DD`，含当天 |
+| `format` | 否 | `xlsx`（默认）或 `pdf` |
+| `tz` | 否 | 用于确定日期范围和显示时间的 IANA 时区，如 `Europe/Berlin`。默认为 UTC |
+
+`to=2026-08-31` 包含所选时区 8 月 31 日一整天。`/orders`、`/invoices/my`、`/account/activations`、`/account/history` 和 `/account/deposits` 列表也支持 `from`、`to` 和 `tz`，且不受一年期限限制。
+
+### 报表分区
+
+`purchases`、`energy`、`bandwidth` 和 `autorefill` 的第二张表列出地址激活记录。`everything` 按上表所列顺序包含五个分区。没有 `deposit_view` 权限时，报表省略充值分区，只返回四个分区。每个分区在 XLSX 中单独占一个工作表，在 PDF 中另起一页。
+
+<Info>
+  请单独请求 `invoices`。账单属于通过身份验证的用户，而 `everything` 各分区属于通过 `X-Account-Id` 选择的账户。团队成员签发的密钥或应用授权无法下载账单。已连接的应用还需要 `buy_energy` 权限。
+</Info>
+
+### 汇总
+
+在 `broadcast` 中，`of which delivered` 表示成功请求数。`Amount TRX` 不包括单独收取的带宽费用，这些费用可在 `history` 中查看。
+
+购买报表的 `TOTAL` 已扣除部分退款，且不计入状态为 `failed` 的订单。`of which failed` 列出失败订单的数量和金额。退款记录见 `history`。激活费用合计包含失败订单产生的激活费用。
+
+在 `invoices` 中，`TOTAL` 只统计已交付的订单。已付款但未交付的账单和未付款的账单分别列在 `of which paid but not delivered` 和 `of which never paid` 中。
+
+### 限制
+
+每个文件的时间跨度最多为一年。PDF 每个分区最多 50 000 行，XLSX 整个文件最多 250 000 行。每个账户每分钟最多请求 5 次。
+
+### 错误
+
+| 状态 | 错误码 | 原因和处理方式 |
+|--------|------|------|
+| `403` | `FORBIDDEN` | 权限不足，例如请求 `deposits` 时缺少 `deposit_view` |
+| `404` | `NOT_FOUND` | 未知的 `report` |
+| `413` | `REPORT_TOO_LARGE` | 行数超限或生成超时。请缩短日期范围。如果超过 PDF 行数上限，也可使用 `format=xlsx` |
+| `422` | `INVALID_REPORT_PERIOD` | 日期范围超过一年，`from` 晚于 `to`，`tz` 未知或 `format` 无效 |
+| `429` | `RATE_LIMIT_EXCEEDED` | 每分钟超过 5 次请求 |
+| `503` | `REPORT_BUSY` | 正在生成其他报表。请约 20 秒后重试 |
+| `503` | `REPORT_FAILED` | 报表生成失败。请稍后重试或缩短日期范围 |
+
+```json
+{
+  "detail": {
+    "error": {
+      "code": "REPORT_TOO_LARGE",
+      "message": "This period holds more than the 50 000 rows a PDF can carry — choose XLSX, which has a far higher row limit, or narrow the period."
+    }
+  }
+}
+```
+
+<Info>
+  无论账户语言如何，报表均为英文，费用以 TRX 计。
+</Info>

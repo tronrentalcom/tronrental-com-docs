@@ -60,7 +60,7 @@ Günlük harcama sınırı yoktur: seviye eşiğin altında olduğu ve bakiyeniz
 
 ### Siparişler ve webhook'lar
 
-Her dolum, sipariş geçmişinizde ([Siparişleri Listele](/tr/api-reference/orders/list-orders)) `source: "autorefill"` ile görünür. Yalnızca dolum siparişlerini listelemek için `GET /orders?source=autorefill` çağırın; bunları dosya olarak dışa aktarmak için `autorefill` [raporunu](/api-reference/account/reports) kullanın.
+Her dolum, sipariş geçmişinizde ([Siparişleri Listele](/tr/api-reference/orders/list-orders)) `source: "autorefill"` ile görünür. Yalnızca dolum siparişlerini listelemek için `GET /orders?source=autorefill` çağırın; bunları dosya olarak dışa aktarmak için `autorefill` [raporunu](/tr/api-reference/account/reports) kullanın.
 
 Her dolum siparişi, kural web sitesinde de API anahtarıyla da oluşturulmuş olsa, `source: "autorefill"` içeren bir [`order.updated` webhook'u](/tr/api-reference/webhooks/overview) gönderir.
 

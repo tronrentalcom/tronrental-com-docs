@@ -60,7 +60,7 @@ No hay un tope de gasto diario: una regla compra siempre que el nivel esté por 
 
 ### Órdenes y webhooks
 
-Cada recarga aparece en tu historial de órdenes ([Listar órdenes](/es/api-reference/orders/list-orders)) con `source: "autorefill"`. Para listar solo las órdenes de recarga, llama a `GET /orders?source=autorefill`; para exportarlas como archivo, usa el [informe](/api-reference/account/reports) `autorefill`.
+Cada recarga aparece en tu historial de órdenes ([Listar órdenes](/es/api-reference/orders/list-orders)) con `source: "autorefill"`. Para listar solo las órdenes de recarga, llama a `GET /orders?source=autorefill`; para exportarlas como archivo, usa el [informe](/es/api-reference/account/reports) `autorefill`.
 
 Cada orden de recarga envía un [webhook `order.updated`](/es/api-reference/webhooks/overview) con `source: "autorefill"`, tanto si la regla se creó en el sitio web como con una clave API.
 
