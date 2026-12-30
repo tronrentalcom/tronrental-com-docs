@@ -12,6 +12,8 @@ Cambio incompatible: el saldo ahora se retira solo en TRX. La opción de USDT ya
 
 <Update label="2026-12-28" description="Tipo de cambio de USDT sin comisión" tags={["Payments", "Withdrawals"]}>
 USDT ahora se convierte a TRX al tipo de cambio actual de Binance, sin comisión. Antes se añadía un 2% al tipo de cambio, así que el mismo depósito en USDT ahora suma un 2% más de TRX a tu saldo. El mismo tipo de cambio se aplica a las facturas y los paquetes de transferencias pagados en USDT, y también a los retiros en USDT. [Depósitos](/es/api-reference/account/deposits)
+
+Desde 2026-12-29: el saldo se retira solo en TRX; los retiros en USDT están cerrados.
 </Update>
 
 <Update label="2026-12-28" description="Smart Mode o Recarga automática de energía: uno por dirección" tags={["Smart Mode", "Auto-Refill", "API"]}>
@@ -114,6 +116,8 @@ Indica en los ajustes del broadcaster las direcciones de tus billeteras, hasta 1
 
 <Update label="2026-11-27" description="Importes de retiro en SUN enteros" tags={["Withdrawals", "API"]}>
 Cambio incompatible: el importe del retiro `amount_trx` admite como máximo 6 decimales (1 SUN). Un importe más fino se rechaza con `422` antes de cobrar nada, en lugar de redondearse; los ceros finales no afectan. Se aplica a retiros de TRX y de USDT. [Retiros](/es/api-reference/account/withdrawals)
+
+Desde 2026-12-29: el saldo se retira solo en TRX; los retiros en USDT están cerrados.
 </Update>
 
 <Update label="2026-11-27" description="Reglas de Recarga automática: 10 TRX para una cuenta nueva" tags={["Auto-Refill", "API"]}>
@@ -156,6 +160,8 @@ Los planes de Node API y el exceso de cuota ahora cuestan menos. Los precios act
 
 <Update label="2026-11-16" description="Retiros y recargas en el chat del asistente de IA" tags={["Withdrawals", "Payments"]}>
 Pide al asistente de IA que retire TRX o USDT y rellenará una tarjeta de retiro: revisa la dirección y el importe y confirma con tu código 2FA o passkey en la propia tarjeta; el código nunca llega a la IA. Pregunta cómo recargar y la tarjeta muestra tu dirección de depósito con su código QR. [Asistente de IA](https://tronrental.com/es/ai-assistant)
+
+Desde 2026-12-29: el saldo se retira solo en TRX; los retiros en USDT están cerrados.
 </Update>
 
 <Update label="2026-11-16" description="Eventos de webhook para retiros" tags={["Withdrawals", "API"]}>
@@ -278,6 +284,8 @@ La página Comprar bandwidth de TRON alquila bandwidth a cualquier dirección si
 
 <Update label="2026-08-02" description="Retiros en USDT" tags={["Withdrawals", "API"]}>
 Retira tu saldo en USDT: recibes exactamente el importe en USDT que indicas, y el tipo de cambio queda fijado mientras confirmas. En la API, pasa `currency: "USDT"` a `POST /account/withdrawal`. [Retiros](/es/api-reference/account/withdrawals)
+
+Desde 2026-12-29: el saldo se retira solo en TRX; los retiros en USDT están cerrados.
 </Update>
 
 <Update label="2026-08-02" description="Staking desde tu saldo" tags={["Staking"]}>
@@ -310,6 +318,8 @@ Limita una clave API a una lista de direcciones IP en el panel; las solicitudes 
 Retira TRX de tu saldo a cualquier dirección TRON mediante la API.
 
 Desde 2026-08-02: también USDT. [Retiros](/es/api-reference/account/withdrawals)
+
+Desde 2026-12-29: el saldo se retira solo en TRX; los retiros en USDT están cerrados.
 </Update>
 
 <Update label="2026-02-22" description="Smart Mode" tags={["Smart Mode"]}>

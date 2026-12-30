@@ -12,6 +12,8 @@ TronRental वेबसाइट, आपके डैशबोर्ड और A
 
 <Update label="2026-12-28" description="USDT की दर, बिना शुल्क" tags={["Payments", "Withdrawals"]}>
 USDT अब Binance की मौजूदा दर पर, बिना किसी शुल्क के TRX में बदला जाता है। पहले दर में 2% जोड़ा जाता था, इसलिए उतने ही USDT डिपॉज़िट पर अब आपके बैलेंस में 2% ज़्यादा TRX आता है। USDT से चुकाए गए इनवॉइस और ट्रांसफ़र पैकेज, और USDT निकासी भी इसी दर पर गिने जाते हैं। [डिपॉज़िट](/hi/api-reference/account/deposits)
+
+2026-12-29 से बैलेंस केवल TRX में निकाला जाता है; USDT में निकासी बंद है।
 </Update>
 
 <Update label="2026-12-28" description="Smart Mode या एनर्जी ऑटो रिफिल: एक एड्रेस पर एक ही" tags={["Smart Mode", "Auto-Refill", "API"]}>
@@ -114,6 +116,8 @@ Transfer Packages का दैनिक शुल्क हर पैकेज 
 
 <Update label="2026-11-27" description="निकासी की रकम पूरे SUN में" tags={["Withdrawals", "API"]}>
 ब्रेकिंग बदलाव: निकासी की रकम `amount_trx` में दशमलव के बाद ज़्यादा से ज़्यादा 6 अंक (1 SUN) हो सकते हैं। इससे बारीक रकम राउंड होने के बजाय, कुछ भी काटे जाने से पहले `422` के साथ अस्वीकार होती है; आख़िर के शून्य से फ़र्क नहीं पड़ता। यह नियम TRX और USDT दोनों की निकासी पर लागू है। [निकासी](/hi/api-reference/account/withdrawals)
+
+2026-12-29 से बैलेंस केवल TRX में निकाला जाता है; USDT में निकासी बंद है।
 </Update>
 
 <Update label="2026-11-27" description="ऑटो रिफिल नियम: नए अकाउंट के लिए 10 TRX" tags={["Auto-Refill", "API"]}>
@@ -156,6 +160,8 @@ Node API प्लान और कोटा से ज़्यादा इस
 
 <Update label="2026-11-16" description="AI असिस्टेंट चैट में निकासी और टॉप-अप" tags={["Withdrawals", "Payments"]}>
 AI असिस्टेंट से TRX या USDT निकालने को कहें, वह निकासी कार्ड भर देगा: एड्रेस और रकम जाँचें और कार्ड में ही अपने 2FA कोड या passkey से पुष्टि करें; कोड AI तक कभी नहीं पहुँचता। टॉप-अप कैसे करें पूछें, तो कार्ड आपका डिपॉज़िट एड्रेस उसके QR कोड के साथ दिखाता है। [AI असिस्टेंट](https://tronrental.com/hi/ai-assistant)
+
+2026-12-29 से बैलेंस केवल TRX में निकाला जाता है; USDT में निकासी बंद है।
 </Update>
 
 <Update label="2026-11-16" description="निकासी के लिए वेबहुक इवेंट" tags={["Withdrawals", "API"]}>
@@ -278,6 +284,8 @@ Buy TRON Bandwidth पेज रजिस्ट्रेशन के बिन�
 
 <Update label="2026-08-02" description="USDT में निकासी" tags={["Withdrawals", "API"]}>
 अपना बैलेंस USDT में निकालें: आप जितनी USDT राशि दर्ज करते हैं, ठीक उतनी ही आपको मिलती है, और पुष्टि करते समय विनिमय दर लॉक रहती है। API में `POST /account/withdrawal` को `currency: "USDT"` भेजें। [निकासी](/hi/api-reference/account/withdrawals)
+
+2026-12-29 से बैलेंस केवल TRX में निकाला जाता है; USDT में निकासी बंद है।
 </Update>
 
 <Update label="2026-08-02" description="बैलेंस से स्टेकिंग" tags={["Staking"]}>
@@ -310,6 +318,8 @@ API से किसी भी TRON एड्रेस के लिए बै�
 API से अपने बैलेंस से किसी भी TRON एड्रेस पर TRX निकालें।
 
 2026-08-02 से: USDT भी। [निकासी](/hi/api-reference/account/withdrawals)
+
+2026-12-29 से बैलेंस केवल TRX में निकाला जाता है; USDT में निकासी बंद है।
 </Update>
 
 <Update label="2026-02-22" description="Smart Mode" tags={["Smart Mode"]}>

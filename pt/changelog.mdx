@@ -12,6 +12,8 @@ Mudança incompatível: o saldo agora é sacado somente em TRX. A opção de USD
 
 <Update label="2026-12-28" description="Cotação do USDT sem taxa" tags={["Payments", "Withdrawals"]}>
 O USDT agora é convertido em TRX pela cotação atual da Binance, sem taxa. Antes, 2% eram acrescentados à cotação, então o mesmo depósito em USDT agora traz 2% a mais de TRX para o seu saldo. A mesma cotação vale para faturas e pacotes de transferência pagos em USDT e também para saques em USDT. [Depósitos](/pt/api-reference/account/deposits)
+
+Desde 2026-12-29: o saldo é sacado somente em TRX; os saques em USDT foram encerrados.
 </Update>
 
 <Update label="2026-12-28" description="Smart Mode ou Recarga automática de energia: um por endereço" tags={["Smart Mode", "Auto-Refill", "API"]}>
@@ -114,6 +116,8 @@ Informe nas configurações do broadcaster os endereços das suas carteiras, at�
 
 <Update label="2026-11-27" description="Valores de saque em SUN inteiros" tags={["Withdrawals", "API"]}>
 Mudança incompatível: o valor do saque `amount_trx` aceita no máximo 6 casas decimais (1 SUN). Um valor mais fino é recusado com `422` antes de qualquer cobrança, em vez de ser arredondado; zeros à direita não atrapalham. Vale para saques de TRX e de USDT. [Saques](/pt/api-reference/account/withdrawals)
+
+Desde 2026-12-29: o saldo é sacado somente em TRX; os saques em USDT foram encerrados.
 </Update>
 
 <Update label="2026-11-27" description="Regras de Recarga automática: 10 TRX para uma conta nova" tags={["Auto-Refill", "API"]}>
@@ -156,6 +160,8 @@ Os planos do Node API e o excedente de cota agora custam menos. Os preços atuai
 
 <Update label="2026-11-16" description="Saques e recargas no chat do assistente de IA" tags={["Withdrawals", "Payments"]}>
 Peça ao assistente de IA para sacar TRX ou USDT e ele preenche um cartão de saque: confira o endereço e o valor e confirme com seu código 2FA ou passkey no próprio cartão; o código nunca chega à IA. Pergunte como recarregar e o cartão mostra seu endereço de depósito com o QR code. [Assistente de IA](https://tronrental.com/pt/ai-assistant)
+
+Desde 2026-12-29: o saldo é sacado somente em TRX; os saques em USDT foram encerrados.
 </Update>
 
 <Update label="2026-11-16" description="Eventos de webhook para saques" tags={["Withdrawals", "API"]}>
@@ -278,6 +284,8 @@ A página Comprar largura de banda TRON aluga largura de banda para qualquer end
 
 <Update label="2026-08-02" description="Saques em USDT" tags={["Withdrawals", "API"]}>
 Saque o seu saldo em USDT: você recebe exatamente o valor em USDT que informar, e a taxa de câmbio fica travada enquanto você confirma. Na API, passe `currency: "USDT"` para `POST /account/withdrawal`. [Saques](/pt/api-reference/account/withdrawals)
+
+Desde 2026-12-29: o saldo é sacado somente em TRX; os saques em USDT foram encerrados.
 </Update>
 
 <Update label="2026-08-02" description="Staking a partir do seu saldo" tags={["Staking"]}>
@@ -310,6 +318,8 @@ Limite uma chave de API a uma lista de endereços IP no painel; as requisições
 Saque TRX do seu saldo para qualquer endereço TRON pela API.
 
 Desde 2026-08-02: USDT também. [Saques](/pt/api-reference/account/withdrawals)
+
+Desde 2026-12-29: o saldo é sacado somente em TRX; os saques em USDT foram encerrados.
 </Update>
 
 <Update label="2026-02-22" description="Smart Mode" tags={["Smart Mode"]}>

@@ -12,6 +12,8 @@ TronRental 网站、控制台和 API 的新功能与变更。可按标签筛选�
 
 <Update label="2026-12-28" description="USDT 汇率不再收取手续费" tags={["Payments", "Withdrawals"]}>
 USDT 现按 Binance 当前汇率兑换为 TRX，不收取手续费。此前汇率会额外加收 2%，因此同样金额的 USDT 充值，现在到账的 TRX 多 2%。以 USDT 支付的账单和转账套餐，以及 USDT 提现，也使用同一汇率。[充值](/zh/api-reference/account/deposits)
+
+自 2026-12-29 起，余额只能以 TRX 提现，USDT 提现已关闭。
 </Update>
 
 <Update label="2026-12-28" description="Smart Mode 与能量自动补充：每个地址二选一" tags={["Smart Mode", "Auto-Refill", "API"]}>
@@ -114,6 +116,8 @@ TronRental 不再接受从余额发起的新质押。此前开设的质押继续
 
 <Update label="2026-11-27" description="提现金额精确到整 SUN" tags={["Withdrawals", "API"]}>
 破坏性变更：提现金额 `amount_trx` 最多 6 位小数（1 SUN）。更精细的金额会在任何扣款之前以 `422` 拒绝，而不再被四舍五入；末尾的零不受影响。此规则适用于 TRX 和 USDT 提现。 [提现](/zh/api-reference/account/withdrawals)
+
+自 2026-12-29 起，余额只能以 TRX 提现，USDT 提现已关闭。
 </Update>
 
 <Update label="2026-11-27" description="自动补充规则：新账户需要 10 TRX" tags={["Auto-Refill", "API"]}>
@@ -156,6 +160,8 @@ Node API 套餐和超出配额的费用现已降低。当前价格始终列在�
 
 <Update label="2026-11-16" description="在 AI 助手聊天中提现和充值" tags={["Withdrawals", "Payments"]}>
 让 AI 助手提现 TRX 或 USDT，它会填好提现卡片：核对地址和金额后，直接在卡片中用 2FA 验证码或通行密钥确认，验证码不会传给 AI。询问如何充值，卡片会显示您的充值地址及其二维码。[AI 助手](https://tronrental.com/zh/ai-assistant)
+
+自 2026-12-29 起，余额只能以 TRX 提现，USDT 提现已关闭。
 </Update>
 
 <Update label="2026-11-16" description="提现 Webhook 事件" tags={["Withdrawals", "API"]}>
@@ -278,6 +284,8 @@ Energy Broadcaster 现在不再只服务于 USDT：其他 TRC-20 代币的转账
 
 <Update label="2026-08-02" description="USDT 提现" tags={["Withdrawals", "API"]}>
 以 USDT 提现您的余额：您收到的正是您输入的 USDT 金额，汇率在您确认期间保持锁定。在 API 中，向 `POST /account/withdrawal` 传入 `currency: "USDT"`。[提现](/zh/api-reference/account/withdrawals)
+
+自 2026-12-29 起，余额只能以 TRX 提现，USDT 提现已关闭。
 </Update>
 
 <Update label="2026-08-02" description="用余额质押" tags={["Staking"]}>
@@ -310,6 +318,8 @@ Energy Broadcaster 现在不再只服务于 USDT：其他 TRC-20 代币的转账
 通过 API 将余额中的 TRX 提现到任意 TRON 地址。
 
 自 2026-08-02 起：也支持 USDT。[提现](/zh/api-reference/account/withdrawals)
+
+自 2026-12-29 起，余额只能以 TRX 提现，USDT 提现已关闭。
 </Update>
 
 <Update label="2026-02-22" description="Smart Mode" tags={["Smart Mode"]}>
