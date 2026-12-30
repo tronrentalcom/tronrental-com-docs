@@ -47,6 +47,10 @@ Delega bandwidth a la dirección TRON especificada. El costo se deduce del saldo
   no cobró nada, como `409 PRICE_CHANGED` o `402 INSUFFICIENT_BALANCE`, la clave vuelve a quedar libre:
   reintente con ella y el nuevo precio.
 
+  Durante 24 horas, un reintento con la misma clave y el mismo cuerpo devuelve la respuesta guardada. Puede seguir indicando `submitted_unknown` aunque el pedido ya esté en `filled` o `failed`. Consulte el estado actual con [`GET /orders/{id}`](/es/api-reference/orders/get-order). No vuelva a comprar mientras desconozca el resultado.
+
+  Si la primera respuesta indica `failed`, se reembolsa el importe del pedido y se libera la clave. El ancho de banda puede llegar después del reembolso. Reintentar con la misma clave inicia otro pedido de pago y puede dar lugar a dos entregas.
+
   Mientras la primera solicitud con la clave sigue en curso, un reintento recibe
   `409 IDEMPOTENT_REQUEST_IN_PROGRESS`: espere unos segundos y reintente con la misma clave. Si no se
   puede comprobar la clave, la solicitud se rechaza con `503 IDEMPOTENCY_UNAVAILABLE` antes de comprar
@@ -62,9 +66,7 @@ Delega bandwidth a la dirección TRON especificada. El costo se deduce del saldo
 </ResponseField>
 
 <ResponseField name="status" type="string">
-  Estado del pedido: `filled`, `failed` o `submitted_unknown` — la delegación se transmitió pero aún no
-  está confirmada en un bloque; en pocos minutos pasa a `filled`, o a `failed` con reembolso completo:
-  consulte [Obtener orden](/es/api-reference/orders/get-order).
+  `submitted_unknown` indica que la delegación aún no se ha confirmado en un bloque. El `txid` por sí solo no demuestra la entrega. Consulte [`GET /orders/{id}`](/es/api-reference/orders/get-order) hasta que vea `filled` o `failed` (importe del pedido reembolsado). No haga otro pedido mientras espera.
 </ResponseField>
 
 <ResponseField name="txid" type="string | null">

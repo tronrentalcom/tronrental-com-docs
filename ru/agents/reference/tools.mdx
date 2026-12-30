@@ -15,4 +15,6 @@ import AgentTools from "/snippets/agent-tools-ru.mdx";
 
 **Деньги:** `списывает` — списывает с баланса при вызове; `регулярно` — включает списания, которые идут сами, и требует [`recurring`](/ru/agents/reference/permissions#списания-которые-идут-сами-recurring) для подключённого приложения; `на баланс` — возвращает деньги на баланс.
 
+Если на системном адресе осталась несобранная прибыль, `reset_resale_stats` возвращает `400 SUBLEASE_PROFIT_NOT_COLLECTED`. Сначала вызовите `collect_resale_profit` для этого адреса, затем повторите сброс.
+
 <AgentTools />

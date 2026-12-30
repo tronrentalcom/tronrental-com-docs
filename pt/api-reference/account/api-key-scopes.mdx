@@ -26,8 +26,7 @@ plano do Node API. Uma chave do Node API não pode chamar este endpoint — a AP
 </ResponseField>
 
 <ResponseField name="write" type="string[]">
-  Escopos que gastam o saldo ou alteram serviços: `buy_energy`, `buy_bandwidth`, `smart_mode`,
-  `transfer_packages`, `energy_resale`
+  Escopos de escrita disponíveis: `buy_energy`, `buy_bandwidth`, `smart_mode`, `transfer_packages`, `energy_resale`, `broadcaster`, `staking`, `node_api_plan`. Só o titular da conta pode ativar os três últimos e precisa selecioná-los explicitamente.
 </ResponseField>
 
 <ResponseField name="danger" type="string[]">
@@ -35,8 +34,7 @@ plano do Node API. Uma chave do Node API não pode chamar este endpoint — a AP
 </ResponseField>
 
 <ResponseField name="default" type="string[]">
-  Escopos que uma nova chave da API REST recebe quando nenhum é escolhido: todos os escopos de leitura e
-  de escrita, sem `withdraw`
+  Se você omitir `scopes` ao criar uma chave, ela receberá `view`, `deposit_view`, `buy_energy`, `buy_bandwidth`, `smart_mode`, `transfer_packages`, `energy_resale`. A chave de um membro da equipe só recebe os escopos dessa lista permitidos pela função dele.
 </ResponseField>
 
 <ResponseField name="locked" type="string[]">
@@ -54,7 +52,7 @@ curl https://api.tronrental.com/v1/auth/api-keys/scopes \
 {
   "read": ["view", "deposit_view"],
   "node": ["node_api"],
-  "write": ["buy_energy", "buy_bandwidth", "smart_mode", "transfer_packages", "energy_resale"],
+  "write": ["buy_energy", "buy_bandwidth", "smart_mode", "transfer_packages", "energy_resale", "broadcaster", "staking", "node_api_plan"],
   "danger": ["withdraw"],
   "default": ["view", "deposit_view", "buy_energy", "buy_bandwidth", "smart_mode", "transfer_packages", "energy_resale"],
   "locked": ["view"]

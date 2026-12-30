@@ -27,8 +27,7 @@ oluşturursunuz; kaç tane olabileceği Node API planınıza bağlıdır. Bir No
 </ResponseField>
 
 <ResponseField name="write" type="string[]">
-  Bakiye harcayan veya hizmetlerde değişiklik yapan kapsamlar: `buy_energy`, `buy_bandwidth`, `smart_mode`,
-  `transfer_packages`, `energy_resale`
+  Kullanılabilir yazma kapsamları: `buy_energy`, `buy_bandwidth`, `smart_mode`, `transfer_packages`, `energy_resale`, `broadcaster`, `staking`, `node_api_plan`. Son üç kapsamı yalnızca hesap sahibi açıkça seçerek etkinleştirebilir.
 </ResponseField>
 
 <ResponseField name="danger" type="string[]">
@@ -36,8 +35,7 @@ oluşturursunuz; kaç tane olabileceği Node API planınıza bağlıdır. Bir No
 </ResponseField>
 
 <ResponseField name="default" type="string[]">
-  Hiçbiri seçilmediğinde yeni bir REST API anahtarının aldığı kapsamlar: `withdraw` hariç tüm okuma ve
-  yazma kapsamları
+  Anahtarı oluştururken `scopes` alanını göndermezseniz anahtar şu kapsamları alır: `view`, `deposit_view`, `buy_energy`, `buy_bandwidth`, `smart_mode`, `transfer_packages`, `energy_resale`. Ekip üyesinin anahtarı bu listeden yalnızca rolünün izin verdiği kapsamları alır.
 </ResponseField>
 
 <ResponseField name="locked" type="string[]">
@@ -55,7 +53,7 @@ curl https://api.tronrental.com/v1/auth/api-keys/scopes \
 {
   "read": ["view", "deposit_view"],
   "node": ["node_api"],
-  "write": ["buy_energy", "buy_bandwidth", "smart_mode", "transfer_packages", "energy_resale"],
+  "write": ["buy_energy", "buy_bandwidth", "smart_mode", "transfer_packages", "energy_resale", "broadcaster", "staking", "node_api_plan"],
   "danger": ["withdraw"],
   "default": ["view", "deposit_view", "buy_energy", "buy_bandwidth", "smart_mode", "transfer_packages", "energy_resale"],
   "locked": ["view"]

@@ -135,12 +135,12 @@ Ek guvenlik icin API anahtarinizi belirli IP adresleriyle sinirlandirabilirsini.
 
 ### Anahtar izinleri
 
-Her API anahtarı **kapsamlar** (scopes) taşır — anahtarın yapabileceği işlemler. Bunları kontrol
-panelinde anahtarı oluştururken veya düzenlerken seçersiniz. Yeni bir anahtar tüm okuma ve yazma
-kapsamlarını alır (enerji ve bant genişliği satın alma, Smart Mode, bakiye ve geçmişi görüntüleme ve
-diğerleri), `withdraw` hariç: bu kapsam ayrıca etkinleştirilir ve 2FA ile IP beyaz listesi gerektirir; etkinleştirme, böyle bir anahtarın IP beyaz listesini değiştirme ve anahtarı yeniden oluşturma 2FA kodunuz veya passkey ile onaylanır.
-Anahtarın kapsamları dışındaki bir istek HTTP `403` ile reddedilir. Tam liste:
-[API Anahtarı Kapsamlarını Listele](/tr/api-reference/account/api-key-scopes).
+REST API anahtarını panelde oluştururken veya düzenlerken kapsamları seçin. Anahtarın kapsamları dışındaki istekler HTTP `403` yanıtı alır. Ayrıntılar: [API Anahtarı Kapsamlarını Listele](/tr/api-reference/account/api-key-scopes).
+
+- `default`: Anahtarı oluştururken `scopes` alanını göndermezseniz anahtar şu kapsamları alır: `view`, `deposit_view`, `buy_energy`, `buy_bandwidth`, `smart_mode`, `transfer_packages`, `energy_resale`. Ekip üyesinin anahtarı bu listeden yalnızca rolünün izin verdiği kapsamları alır.
+- `write`: Kullanılabilir yazma kapsamları: `buy_energy`, `buy_bandwidth`, `smart_mode`, `transfer_packages`, `energy_resale`, `broadcaster`, `staking`, `node_api_plan`. Son üç kapsamı yalnızca hesap sahibi açıkça seçerek etkinleştirebilir.
+
+`withdraw` kapsamını ayrıca etkinleştirin. Bunun için 2FA ve en az bir adres içeren bir IP beyaz listesi gerekir. Bu kapsamı etkinleştirirken, anahtarın IP beyaz listesini değiştirirken veya anahtarı yeniden oluştururken 2FA kodunuzla veya passkey ile onay verin.
 
 <Warning>
   API anahtarinizi gizli tutun. Istemci tarafli kodda, herkese acik depolarda veya URL'lerde ifsa etmeyin.

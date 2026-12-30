@@ -135,12 +135,12 @@ Puedes restringir tu clave API a direcciones IP especificas para mayor seguridad
 
 ### Permisos de la clave
 
-Cada clave API lleva **alcances** (scopes): las operaciones que puede realizar. Los eliges en el panel
-al crear o editar una clave. Una clave nueva recibe todos los alcances de lectura y escritura (comprar
-energía y ancho de banda, Smart Mode, consultar el saldo y el historial, entre otros) salvo `withdraw`:
-ese alcance se activa por separado y requiere 2FA y una lista blanca de IP; activarlo, cambiar la lista blanca de IP de esa clave y regenerarla se confirman con tu código 2FA o tu passkey. Una solicitud fuera de los
-alcances de la clave se rechaza con HTTP `403`. La lista completa:
-[Listar alcances de clave API](/es/api-reference/account/api-key-scopes).
+Elige los alcances al crear o editar una clave de la API REST en el panel. Las solicitudes que superan esos permisos reciben HTTP `403`. Consulta [Listar alcances de clave API](/es/api-reference/account/api-key-scopes).
+
+- `default`: Si omites `scopes` al crear una clave, esta recibe `view`, `deposit_view`, `buy_energy`, `buy_bandwidth`, `smart_mode`, `transfer_packages`, `energy_resale`. La clave de un miembro del equipo solo recibe los alcances de esa lista que permite su rol.
+- `write`: Alcances de escritura disponibles: `buy_energy`, `buy_bandwidth`, `smart_mode`, `transfer_packages`, `energy_resale`, `broadcaster`, `staking`, `node_api_plan`. Solo el titular de la cuenta puede seleccionar los tres últimos y debe hacerlo de forma explícita.
+
+Activa `withdraw` por separado. Requiere 2FA y una lista de IP permitidas con al menos una dirección. Confirma la activación, los cambios en la lista de esa clave y su regeneración con tu código 2FA o passkey.
 
 <Warning>
   Mantiene tu clave API en secreto. No la expongas en codigo del lado del cliente, repositorios publicos o URLs.

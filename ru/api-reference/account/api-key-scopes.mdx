@@ -26,8 +26,7 @@ description: "Разрешения, которые может нести API-к�
 </ResponseField>
 
 <ResponseField name="write" type="string[]">
-  Разрешения, которые расходуют баланс или изменяют услуги: `buy_energy`, `buy_bandwidth`, `smart_mode`,
-  `transfer_packages`, `energy_resale`
+  Доступные разрешения на запись: `buy_energy`, `buy_bandwidth`, `smart_mode`, `transfer_packages`, `energy_resale`, `broadcaster`, `staking`, `node_api_plan`. Последние три может включить только владелец аккаунта вручную.
 </ResponseField>
 
 <ResponseField name="danger" type="string[]">
@@ -35,8 +34,7 @@ description: "Разрешения, которые может нести API-к�
 </ResponseField>
 
 <ResponseField name="default" type="string[]">
-  Разрешения, которые получает новый ключ REST API, если ни одно не выбрано: все разрешения на чтение и
-  запись, кроме `withdraw`
+  Если при создании ключа не передать `scopes`, ключ получит `view`, `deposit_view`, `buy_energy`, `buy_bandwidth`, `smart_mode`, `transfer_packages`, `energy_resale`. Ключ участника команды получит только те разрешения из этого списка, которые допускает его роль.
 </ResponseField>
 
 <ResponseField name="locked" type="string[]">
@@ -54,7 +52,7 @@ curl https://api.tronrental.com/v1/auth/api-keys/scopes \
 {
   "read": ["view", "deposit_view"],
   "node": ["node_api"],
-  "write": ["buy_energy", "buy_bandwidth", "smart_mode", "transfer_packages", "energy_resale"],
+  "write": ["buy_energy", "buy_bandwidth", "smart_mode", "transfer_packages", "energy_resale", "broadcaster", "staking", "node_api_plan"],
   "danger": ["withdraw"],
   "default": ["view", "deposit_view", "buy_energy", "buy_bandwidth", "smart_mode", "transfer_packages", "energy_resale"],
   "locked": ["view"]

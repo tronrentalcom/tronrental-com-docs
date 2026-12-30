@@ -46,6 +46,8 @@ Belirtilen TRON adresine enerji devredilir. Maliyet hesap bakiyenizden dusulur.
   `402 INSUFFICIENT_BALANCE` gibi hiçbir ücret alınmayan bir retten sonra anahtar yeniden kullanılabilir
   hâle gelir: aynı anahtarla ve yeni fiyatla tekrar deneyin.
 
+  24 saat içinde aynı anahtar ve gövdeyle tekrarlanan istek kayıtlı yanıtı döndürür. Sipariş `filled` veya `failed` durumuna geçmiş olsa bile yanıtta `submitted_unknown` görünebilir. Güncel durumu [`GET /orders/{id}`](/tr/api-reference/orders/get-order) ile kontrol edin. Sonuç belli olana kadar yeniden satın almayın.
+
   Anahtarla yapılan ilk istek hâlâ işlenirken yapılan bir tekrar `409 IDEMPOTENT_REQUEST_IN_PROGRESS`
   döndürür: birkaç saniye bekleyin ve aynı anahtarla tekrar deneyin. Anahtar kontrol edilemezse istek,
   hiçbir şey satın alınmadan `503 IDEMPOTENCY_UNAVAILABLE` ile reddedilir: aynı anahtarla tekrar

@@ -42,6 +42,10 @@ Retira TRX a cualquier direccion TRON. Comision: 1 TRX.
 - Un solo retiro sin completar (`pending`, `scheduled` o `processing`) a la vez: otra solicitud mientras exista recibe `400` con `You already have a pending withdrawal`.
 - Tras un retiro creado con `Idempotency-Key`, el siguiente puede crearse a los 5 segundos; sin el encabezado la pausa sigue siendo de 60 segundos (`429`, consulta [Límites de solicitudes](/resources/rate-limits)).
 
+Con una clave API, `POST /account/withdrawal` pone el retiro en cola sin plazo de cancelación. La API espera hasta unos 15 segundos para obtener el resultado antes de responder. Los fondos pueden tardar más en llegar.
+
+Si la respuesta indica `scheduled` o `processing` y `tx_hash: null`, el retiro sigue en curso. Consulta periódicamente `GET /account/withdrawals/{id}` con el `id` de la respuesta. No crees otro retiro.
+
 ### Ejemplo
 
 ```bash
@@ -98,14 +102,12 @@ curl https://api.tronrental.com/v1/account/withdrawals \
 
 | Estado | Descripcion |
 |--------|-------------|
-| `pending` | En cola para procesamiento |
+| `pending` | Pendiente de revisión |
 | `completed` | TRX enviado, tx_hash disponible |
 | `failed` | Fallido, monto reembolsado |
-| `scheduled` | Creado desde el panel web; espera una ventana de cancelación de 20 segundos antes del envío |
+| `scheduled` | En cola para el envío. Solo el panel web ofrece 20 segundos para cancelar. `execute_after` indica a partir de cuándo se puede enviar el retiro |
 | `processing` | Enviándose a la red |
 | `cancelled` | Cancelado por el usuario dentro de la ventana de cancelación; importe devuelto |
-
-Los retiros creados con clave API se envían de inmediato y nunca pasan por `scheduled`. Las filas creadas en el panel web incluyen `execute_after`: el momento del envío, salvo cancelación previa.
 
 ### Bloqueo de seguridad tras cambiar el correo electrónico
 

@@ -42,6 +42,10 @@ Herhangi bir TRON adresine TRX ceker. Ucret: 1 TRX.
 - Aynı anda yalnızca bir tamamlanmamış çekim (`pending`, `scheduled` veya `processing`) olabilir: varken gelen yeni istek `400` ve `You already have a pending withdrawal` alır.
 - `Idempotency-Key` ile oluşturulan bir çekimden sonra bir sonraki 5 saniye içinde oluşturulabilir; başlık olmadan bekleme 60 saniye olarak kalır (`429`, bkz. [Hız limitleri](/resources/rate-limits)).
 
+API anahtarıyla çağrıldığında `POST /account/withdrawal` çekimi iptal süresi olmadan kuyruğa alır. API yanıt vermeden önce sonucu en fazla yaklaşık 15 saniye bekler. Paranın ulaşması daha uzun sürebilir.
+
+Yanıtta `scheduled` veya `processing` ile birlikte `tx_hash: null` varsa çekim henüz tamamlanmamıştır. Yanıttaki `id` ile `GET /account/withdrawals/{id}` üzerinden durumu düzenli olarak sorgulayın. Yeni bir çekim başlatmayın.
+
 ### Ornek
 
 ```bash
@@ -98,14 +102,12 @@ curl https://api.tronrental.com/v1/account/withdrawals \
 
 | Durum | Aciklama |
 |--------|-------------|
-| `pending` | Isleme alinmak uzere siraya alindi |
+| `pending` | İnceleme bekliyor |
 | `completed` | TRX gonderildi, tx_hash mevcut |
 | `failed` | Basarisiz oldu, tutar iade edildi |
-| `scheduled` | Web panelinden oluşturuldu; gönderimden önce 20 saniyelik iptal penceresini bekler |
+| `scheduled` | Gönderim kuyruğunda. Yalnızca web panelinde 20 saniyelik iptal süresi vardır. `execute_after` gönderimin en erken ne zaman yapılabileceğini gösterir |
 | `processing` | Ağa gönderiliyor |
 | `cancelled` | İptal penceresinde kullanıcı tarafından iptal edildi; tutar iade edildi |
-
-API anahtarıyla oluşturulan çekimler hemen gönderilir ve hiçbir zaman `scheduled` durumundan geçmez. Web panelinde oluşturulan satırlarda `execute_after` bulunur — daha önce iptal edilmezse gönderim anı.
 
 ### E-posta değişikliğinden sonra güvenlik kilidi
 

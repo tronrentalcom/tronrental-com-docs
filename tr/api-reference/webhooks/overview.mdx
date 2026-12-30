@@ -68,7 +68,9 @@ Başlıklar:
 </ResponseField>
 
 <ResponseField name="status" type="string">
-  `processing`, `filled`, `partial`, `failed`, `reclaimed` veya `reclaim_failed`. **Doğrunun kaynağı bu alandır** — aşağıdaki uyarıya bakın.
+  `processing`, `submitted_unknown`, `filled`, `partial`, `failed`, `reclaimed` veya `reclaim_failed`. **Doğrunun kaynağı bu alandır** — aşağıdaki uyarıya bakın.
+
+  `submitted_unknown` durumunda delegasyon hâlâ onay bekler. Bant genişliği siparişlerinde `delegate_txid` olsa bile `delivered_volume` değeri `0` olur. Yeniden satın almayın. `filled` veya `failed` durumunu bildiren `order.updated` olayını bekleyin ya da `data.id` ile [`GET /orders/{id}`](/tr/api-reference/orders/get-order) üzerinden durumu sorgulayın.
 </ResponseField>
 
 <ResponseField name="source" type="string">

@@ -26,8 +26,7 @@ de Node API. Una clave de Node API no puede llamar a este endpoint — la API RE
 </ResponseField>
 
 <ResponseField name="write" type="string[]">
-  Alcances que gastan el saldo o modifican servicios: `buy_energy`, `buy_bandwidth`, `smart_mode`,
-  `transfer_packages`, `energy_resale`
+  Alcances de escritura disponibles: `buy_energy`, `buy_bandwidth`, `smart_mode`, `transfer_packages`, `energy_resale`, `broadcaster`, `staking`, `node_api_plan`. Solo el titular de la cuenta puede seleccionar los tres últimos y debe hacerlo de forma explícita.
 </ResponseField>
 
 <ResponseField name="danger" type="string[]">
@@ -35,8 +34,7 @@ de Node API. Una clave de Node API no puede llamar a este endpoint — la API RE
 </ResponseField>
 
 <ResponseField name="default" type="string[]">
-  Alcances que recibe una nueva clave de la API REST cuando no se elige ninguno: todos los alcances de
-  lectura y escritura, sin `withdraw`
+  Si omites `scopes` al crear una clave, esta recibe `view`, `deposit_view`, `buy_energy`, `buy_bandwidth`, `smart_mode`, `transfer_packages`, `energy_resale`. La clave de un miembro del equipo solo recibe los alcances de esa lista que permite su rol.
 </ResponseField>
 
 <ResponseField name="locked" type="string[]">
@@ -54,7 +52,7 @@ curl https://api.tronrental.com/v1/auth/api-keys/scopes \
 {
   "read": ["view", "deposit_view"],
   "node": ["node_api"],
-  "write": ["buy_energy", "buy_bandwidth", "smart_mode", "transfer_packages", "energy_resale"],
+  "write": ["buy_energy", "buy_bandwidth", "smart_mode", "transfer_packages", "energy_resale", "broadcaster", "staking", "node_api_plan"],
   "danger": ["withdraw"],
   "default": ["view", "deposit_view", "buy_energy", "buy_bandwidth", "smart_mode", "transfer_packages", "energy_resale"],
   "locked": ["view"]

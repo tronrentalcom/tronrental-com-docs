@@ -68,7 +68,9 @@ Headers:
 </ResponseField>
 
 <ResponseField name="status" type="string">
-  `processing`, `filled`, `partial`, `failed`, `reclaimed` or `reclaim_failed`. **This field is the source of truth** — see the warning below.
+  `processing`, `submitted_unknown`, `filled`, `partial`, `failed`, `reclaimed` or `reclaim_failed`. **This field is the source of truth** — see the warning below.
+
+  With `submitted_unknown`, the delegation is still awaiting confirmation. For bandwidth, `delivered_volume` is `0` even if `delegate_txid` is present. Do not buy again. Wait for `order.updated` with `filled` or `failed`, or poll [`GET /orders/{id}`](/api-reference/orders/get-order) using `data.id`.
 </ResponseField>
 
 <ResponseField name="source" type="string">

@@ -68,7 +68,9 @@ description: "实时接收账户事件通知"
 </ResponseField>
 
 <ResponseField name="status" type="string">
-  `processing`、`filled`、`partial`、`failed`、`reclaimed` 或 `reclaim_failed`。**该字段是判断依据**，请看下面的警告。
+  `processing`、`submitted_unknown`、`filled`、`partial`、`failed`、`reclaimed` 或 `reclaim_failed`。**该字段是判断依据**，请看下面的警告。
+
+  `submitted_unknown` 表示委托仍在等待确认。对于带宽订单，即使有 `delegate_txid`，`delivered_volume` 也是 `0`。不要再次购买。请等待状态为 `filled` 或 `failed` 的 `order.updated` 事件，或使用 `data.id` 轮询 [`GET /orders/{id}`](/zh/api-reference/orders/get-order)。
 </ResponseField>
 
 <ResponseField name="source" type="string">

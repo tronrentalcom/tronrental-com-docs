@@ -23,7 +23,7 @@ Node API 密钥不能调用此端点——REST API 会以 `403 NODE_API_KEY_ONLY
 </ResponseField>
 
 <ResponseField name="write" type="string[]">
-  会花费余额或更改服务的权限：`buy_energy`、`buy_bandwidth`、`smart_mode`、`transfer_packages`、`energy_resale`
+  可用的写入权限为 `buy_energy`、`buy_bandwidth`、`smart_mode`、`transfer_packages`、`energy_resale`、`broadcaster`、`staking`、`node_api_plan`。最后三项只能由账户所有者主动选择。
 </ResponseField>
 
 <ResponseField name="danger" type="string[]">
@@ -31,7 +31,7 @@ Node API 密钥不能调用此端点——REST API 会以 `403 NODE_API_KEY_ONLY
 </ResponseField>
 
 <ResponseField name="default" type="string[]">
-  未选择权限时，新 REST API 密钥获得的权限：所有读取和写入权限，不含 `withdraw`
+  创建密钥时若省略 `scopes`，默认权限为 `view`、`deposit_view`、`buy_energy`、`buy_bandwidth`、`smart_mode`、`transfer_packages`、`energy_resale`。团队成员创建的密钥只能获得其中符合其角色的权限。
 </ResponseField>
 
 <ResponseField name="locked" type="string[]">
@@ -49,7 +49,7 @@ curl https://api.tronrental.com/v1/auth/api-keys/scopes \
 {
   "read": ["view", "deposit_view"],
   "node": ["node_api"],
-  "write": ["buy_energy", "buy_bandwidth", "smart_mode", "transfer_packages", "energy_resale"],
+  "write": ["buy_energy", "buy_bandwidth", "smart_mode", "transfer_packages", "energy_resale", "broadcaster", "staking", "node_api_plan"],
   "danger": ["withdraw"],
   "default": ["view", "deposit_view", "buy_energy", "buy_bandwidth", "smart_mode", "transfer_packages", "energy_resale"],
   "locked": ["view"]

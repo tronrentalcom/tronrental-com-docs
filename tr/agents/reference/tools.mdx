@@ -15,4 +15,6 @@ Her araç, çağıranın kimlik bilgileriyle sunucuda çağrılan bir [REST API]
 
 **Para:** `harcar` — çağrı anında bakiyeden ücret alır; `düzenli` — kendi kendine çalışan harcamayı açar ve bağlı bir uygulama için [`recurring`](/tr/agents/reference/permissions#kendi-kendine-çalışan-harcamalar-recurring) gerektirir; `bakiyeye` — parayı bakiyeye geri verir.
 
+Sistem adresinde tahsil edilmemiş kâr varsa `reset_resale_stats`, `400 SUBLEASE_PROFIT_NOT_COLLECTED` hatasını döndürür. Sıfırlamayı yeniden denemeden önce bu adres için `collect_resale_profit` çağrısı yapın.
+
 <AgentTools />

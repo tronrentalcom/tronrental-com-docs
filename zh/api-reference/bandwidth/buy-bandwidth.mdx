@@ -37,6 +37,10 @@ description: "为 TRON 地址购买带宽"
 <ParamField header="Idempotency-Key" type="string">
   可选，最多 64 个字符。使用同一个键和相同的请求体重试时，会返回原订单，而不会再次购买。订单成功后，同一个键配合不同的请求体——包括不同的 `max_price_trx`——会返回 `422 IDEMPOTENCY_KEY_REUSED`。若请求被拒绝且未扣除任何费用，例如 `409 PRICE_CHANGED` 或 `402 INSUFFICIENT_BALANCE`，该键可再次使用：用它和新价格重试即可。
 
+  在 24 小时内，使用相同的键和请求体重试会返回已保存的响应。即使订单已变为 `filled` 或 `failed`，该响应仍可能显示 `submitted_unknown`。请通过 [`GET /orders/{id}`](/zh/api-reference/orders/get-order) 查询当前状态。结果未确定前不要再次购买。
+
+  如果首次响应为 `failed`，订单费用会退还，该键也会释放。退款后带宽仍可能到账。使用相同的键重试会发起新的付费订单，可能导致两次交付。
+
   第一个带此键的请求仍在处理时，重试会收到 `409 IDEMPOTENT_REQUEST_IN_PROGRESS`：请等待几秒，并使用同一个键重试。如果无法检查该键，请求会在购买任何内容之前以 `503 IDEMPOTENCY_UNAVAILABLE` 被拒绝：请使用同一个键重试。键保留 24 小时；超过后，它将开启一次新的购买。
   重试的做法见[购买能量 → 超时与重试](/zh/api-reference/energy/buy-energy)。
 </ParamField>
@@ -48,7 +52,7 @@ description: "为 TRON 地址购买带宽"
 </ResponseField>
 
 <ResponseField name="status" type="string">
-  订单状态：`filled`、`failed` 或 `submitted_unknown` —— 委托已广播，但尚未在区块中确认；几分钟内会变为 `filled`，或变为 `failed` 并全额退款：请通过[查询订单](/zh/api-reference/orders/get-order)轮询。
+  `submitted_unknown` 表示委托尚未在区块中确认。有 `txid` 并不代表已交付。请轮询 [`GET /orders/{id}`](/zh/api-reference/orders/get-order)，等待 `filled` 或 `failed`（已退还订单费用）。等待期间不要再次下单。
 </ResponseField>
 
 <ResponseField name="txid" type="string | null">

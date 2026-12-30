@@ -15,4 +15,6 @@ Cada ferramenta é uma rota da [API REST](/pt/api-reference/energy/get-prices), 
 
 **Dinheiro:** `gasta` — cobra o saldo na chamada; `recorrente` — ativa gastos que rodam sozinhos e exige [`recurring`](/pt/agents/reference/permissions#gastos-que-rodam-sozinhos-recurring) para um app conectado; `para o saldo` — devolve dinheiro ao saldo.
 
+Se um endereço do sistema tiver lucro a receber, `reset_resale_stats` retorna `400 SUBLEASE_PROFIT_NOT_COLLECTED`. Chame `collect_resale_profit` para esse endereço antes de tentar zerar as estatísticas de novo.
+
 <AgentTools />
