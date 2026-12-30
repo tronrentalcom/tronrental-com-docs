@@ -55,9 +55,7 @@ description: "Покупка bandwidth для адреса TRON"
 </ResponseField>
 
 <ResponseField name="status" type="string">
-  Статус заказа: `filled`, `failed` или `submitted_unknown` — делегирование отправлено в сеть, но ещё не
-  подтверждено в блоке; в течение нескольких минут оно переходит в `filled` или в `failed` с полным возвратом:
-  опрашивайте [Получить заказ](/ru/api-reference/orders/get-order).
+  При `submitted_unknown` делегирование ещё не подтверждено в блоке. Наличие `txid` не доказывает доставку. Проверяйте статус через [`GET /orders/{id}`](/ru/api-reference/orders/get-order) до `filled` или `failed` (стоимость заказа возвращена). Пока ждёте, не создавайте новый заказ.
 </ResponseField>
 
 <ResponseField name="txid" type="string | null">

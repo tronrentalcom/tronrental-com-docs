@@ -68,7 +68,9 @@ Cabeceras:
 </ResponseField>
 
 <ResponseField name="status" type="string">
-  `processing`, `filled`, `partial`, `failed`, `reclaimed` o `reclaim_failed`. **Este campo es la fuente de verdad**; vea la advertencia siguiente.
+  `processing`, `submitted_unknown`, `filled`, `partial`, `failed`, `reclaimed` o `reclaim_failed`. **Este campo es la fuente de verdad**; vea la advertencia siguiente.
+
+  Con `submitted_unknown`, la delegación sigue pendiente de confirmación. En pedidos de ancho de banda, `delivered_volume` es `0` aunque haya un `delegate_txid`. No vuelva a comprar. Espere un evento `order.updated` con `filled` o `failed`, o consulte [`GET /orders/{id}`](/es/api-reference/orders/get-order) con `data.id`.
 </ResponseField>
 
 <ResponseField name="source" type="string">

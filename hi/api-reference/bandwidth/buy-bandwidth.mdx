@@ -64,9 +64,7 @@ description: "TRON पते के लिए bandwidth खरीदें"
 </ResponseField>
 
 <ResponseField name="status" type="string">
-  ऑर्डर स्थिति: `filled`, `failed`, या `submitted_unknown` — डेलिगेशन ब्रॉडकास्ट हो चुका है, पर अभी ब्लॉक में
-  पुष्टि नहीं हुई; यह कुछ मिनटों में `filled` हो जाता है, या पूरे रिफंड के साथ `failed`:
-  [Get Order](/hi/api-reference/orders/get-order) से जाँचें।
+  `submitted_unknown` का मतलब है कि अभी किसी ब्लॉक में डेलिगेशन की पुष्टि नहीं हुई है। सिर्फ़ `txid` मिलना डिलीवरी का सबूत नहीं है। `filled` या `failed` (ऑर्डर की कीमत वापस मिली) दिखने तक [`GET /orders/{id}`](/hi/api-reference/orders/get-order) से स्थिति जाँचते रहें। इस बीच नया ऑर्डर न दें।
 </ResponseField>
 
 <ResponseField name="txid" type="string | null">

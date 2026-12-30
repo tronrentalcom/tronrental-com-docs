@@ -68,7 +68,9 @@ description: "अपने खाते की घटनाओं की सू�
 </ResponseField>
 
 <ResponseField name="status" type="string">
-  `processing`, `filled`, `partial`, `failed`, `reclaimed` या `reclaim_failed`। **यही फ़ील्ड सत्य का स्रोत है** — नीचे दी चेतावनी देखें।
+  `processing`, `submitted_unknown`, `filled`, `partial`, `failed`, `reclaimed` या `reclaim_failed`। **यही फ़ील्ड सत्य का स्रोत है** — नीचे दी चेतावनी देखें।
+
+  `submitted_unknown` में डेलिगेशन की पुष्टि अभी बाकी है। बैंडविड्थ ऑर्डर में `delegate_txid` होने पर भी `delivered_volume` का मान `0` होता है। दोबारा खरीदारी न करें। `filled` या `failed` वाले `order.updated` इवेंट का इंतज़ार करें या `data.id` से [`GET /orders/{id}`](/hi/api-reference/orders/get-order) पर स्थिति जाँचें।
 </ResponseField>
 
 <ResponseField name="source" type="string">

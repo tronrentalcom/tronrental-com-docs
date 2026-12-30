@@ -66,9 +66,7 @@ Delegates bandwidth to the specified TRON address. The cost is deducted from you
 </ResponseField>
 
 <ResponseField name="status" type="string">
-  Order status: `filled`, `failed`, or `submitted_unknown` — the delegation is broadcast but not yet
-  confirmed in a block; it settles to `filled`, or to `failed` with a full refund, within minutes:
-  poll [Get Order](/api-reference/orders/get-order).
+  `submitted_unknown` means the delegation has not yet been confirmed in a block. A `txid` alone does not prove delivery. Poll [`GET /orders/{id}`](/api-reference/orders/get-order) for `filled` or `failed` (order price refunded). Do not place another order while you wait.
 </ResponseField>
 
 <ResponseField name="txid" type="string | null">

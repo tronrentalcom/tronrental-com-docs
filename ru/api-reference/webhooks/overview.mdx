@@ -68,7 +68,9 @@ description: "Получайте уведомления о событиях ак
 </ResponseField>
 
 <ResponseField name="status" type="string">
-  `processing`, `filled`, `partial`, `failed`, `reclaimed` или `reclaim_failed`. **Это поле — источник истины**, см. предупреждение ниже.
+  `processing`, `submitted_unknown`, `filled`, `partial`, `failed`, `reclaimed` или `reclaim_failed`. **Это поле — источник истины**, см. предупреждение ниже.
+
+  При `submitted_unknown` делегирование ещё ждёт подтверждения. Для bandwidth значение `delivered_volume` равно `0`, даже если есть `delegate_txid`. Не покупайте повторно. Дождитесь `order.updated` со статусом `filled` или `failed` либо проверяйте [`GET /orders/{id}`](/ru/api-reference/orders/get-order) по `data.id`.
 </ResponseField>
 
 <ResponseField name="source" type="string">

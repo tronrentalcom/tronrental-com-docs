@@ -52,7 +52,7 @@ description: "为 TRON 地址购买带宽"
 </ResponseField>
 
 <ResponseField name="status" type="string">
-  订单状态：`filled`、`failed` 或 `submitted_unknown` —— 委托已广播，但尚未在区块中确认；几分钟内会变为 `filled`，或变为 `failed` 并全额退款：请通过[查询订单](/zh/api-reference/orders/get-order)轮询。
+  `submitted_unknown` 表示委托尚未在区块中确认。有 `txid` 并不代表已交付。请轮询 [`GET /orders/{id}`](/zh/api-reference/orders/get-order)，等待 `filled` 或 `failed`（已退还订单费用）。等待期间不要再次下单。
 </ResponseField>
 
 <ResponseField name="txid" type="string | null">

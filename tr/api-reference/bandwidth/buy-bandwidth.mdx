@@ -66,9 +66,7 @@ Belirtilen TRON adresine bandwidth devreder. Maliyet hesap bakiyenizden düşül
 </ResponseField>
 
 <ResponseField name="status" type="string">
-  Sipariş durumu: `filled`, `failed` veya `submitted_unknown` — delegasyon yayınlandı ancak henüz bir
-  blokta onaylanmadı; birkaç dakika içinde `filled` olur ya da tam iadeyle `failed` olur:
-  [Get Order](/tr/api-reference/orders/get-order) ile kontrol edin.
+  `submitted_unknown`, delegasyonun henüz bir blokta onaylanmadığını gösterir. Tek başına `txid` teslimatı kanıtlamaz. `filled` veya `failed` (sipariş bedeli iade edildi) durumunu görene kadar [`GET /orders/{id}`](/tr/api-reference/orders/get-order) ile sorgulayın. Beklerken yeni sipariş vermeyin.
 </ResponseField>
 
 <ResponseField name="txid" type="string | null">

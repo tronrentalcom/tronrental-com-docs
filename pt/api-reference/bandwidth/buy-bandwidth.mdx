@@ -66,9 +66,7 @@ Delega bandwidth para o endereço TRON especificado. O custo é deduzido do sald
 </ResponseField>
 
 <ResponseField name="status" type="string">
-  Status do pedido: `filled`, `failed` ou `submitted_unknown` — a delegação foi transmitida, mas ainda
-  não foi confirmada em um bloco; em poucos minutos ela passa a `filled`, ou a `failed` com reembolso
-  integral: consulte [Get Order](/pt/api-reference/orders/get-order).
+  `submitted_unknown` indica que a delegação ainda não foi confirmada em um bloco. O `txid` por si só não comprova a entrega. Consulte [`GET /orders/{id}`](/pt/api-reference/orders/get-order) até obter `filled` ou `failed` (valor do pedido reembolsado). Não faça outro pedido enquanto espera.
 </ResponseField>
 
 <ResponseField name="txid" type="string | null">
