@@ -27,8 +27,7 @@ Node API कुंजियाँ एक अलग तरह की कुंज
 </ResponseField>
 
 <ResponseField name="write" type="string[]">
-  ऐसे स्कोप जो बैलेंस खर्च करते हैं या सेवाएँ बदलते हैं: `buy_energy`, `buy_bandwidth`, `smart_mode`,
-  `transfer_packages`, `energy_resale`
+  लिखने के लिए उपलब्ध स्कोप: `buy_energy`, `buy_bandwidth`, `smart_mode`, `transfer_packages`, `energy_resale`, `broadcaster`, `staking`, `node_api_plan`। आखिरी तीन स्कोप सिर्फ़ खाते का मालिक खुद चुनकर चालू कर सकता है।
 </ResponseField>
 
 <ResponseField name="danger" type="string[]">
@@ -36,7 +35,7 @@ Node API कुंजियाँ एक अलग तरह की कुंज
 </ResponseField>
 
 <ResponseField name="default" type="string[]">
-  कोई स्कोप न चुने जाने पर नई REST API कुंजी को मिलने वाले स्कोप: पढ़ने और लिखने वाले सभी स्कोप, `withdraw` के बिना
+  कुंजी बनाते समय `scopes` न भेजने पर ये स्कोप मिलते हैं: `view`, `deposit_view`, `buy_energy`, `buy_bandwidth`, `smart_mode`, `transfer_packages`, `energy_resale`। टीम के सदस्य की कुंजी को इस सूची में से केवल वे स्कोप मिलते हैं जिनकी अनुमति उसकी भूमिका देती है।
 </ResponseField>
 
 <ResponseField name="locked" type="string[]">
@@ -54,7 +53,7 @@ curl https://api.tronrental.com/v1/auth/api-keys/scopes \
 {
   "read": ["view", "deposit_view"],
   "node": ["node_api"],
-  "write": ["buy_energy", "buy_bandwidth", "smart_mode", "transfer_packages", "energy_resale"],
+  "write": ["buy_energy", "buy_bandwidth", "smart_mode", "transfer_packages", "energy_resale", "broadcaster", "staking", "node_api_plan"],
   "danger": ["withdraw"],
   "default": ["view", "deposit_view", "buy_energy", "buy_bandwidth", "smart_mode", "transfer_packages", "energy_resale"],
   "locked": ["view"]
