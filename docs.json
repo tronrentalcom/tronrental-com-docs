@@ -417,6 +417,7 @@
                   "ru/api-reference/account/get-profile",
                   "ru/api-reference/account/deposits",
                   "ru/api-reference/account/withdrawals",
+                  "ru/api-reference/account/reports",
                   "ru/api-reference/account/energy-price-alerts",
                   "ru/api-reference/account/api-key-scopes",
                   "ru/api-reference/account/api-key-limits"
@@ -649,6 +650,7 @@
                   "zh/api-reference/account/get-profile",
                   "zh/api-reference/account/deposits",
                   "zh/api-reference/account/withdrawals",
+                  "zh/api-reference/account/reports",
                   "zh/api-reference/account/energy-price-alerts",
                   "zh/api-reference/account/api-key-scopes",
                   "zh/api-reference/account/api-key-limits"
@@ -881,6 +883,7 @@
                   "es/api-reference/account/get-profile",
                   "es/api-reference/account/deposits",
                   "es/api-reference/account/withdrawals",
+                  "es/api-reference/account/reports",
                   "es/api-reference/account/energy-price-alerts",
                   "es/api-reference/account/api-key-scopes",
                   "es/api-reference/account/api-key-limits"
@@ -1113,6 +1116,7 @@
                   "tr/api-reference/account/get-profile",
                   "tr/api-reference/account/deposits",
                   "tr/api-reference/account/withdrawals",
+                  "tr/api-reference/account/reports",
                   "tr/api-reference/account/energy-price-alerts",
                   "tr/api-reference/account/api-key-scopes",
                   "tr/api-reference/account/api-key-limits"
@@ -1345,6 +1349,7 @@
                   "pt/api-reference/account/get-profile",
                   "pt/api-reference/account/deposits",
                   "pt/api-reference/account/withdrawals",
+                  "pt/api-reference/account/reports",
                   "pt/api-reference/account/energy-price-alerts",
                   "pt/api-reference/account/api-key-scopes",
                   "pt/api-reference/account/api-key-limits"
@@ -1577,6 +1582,7 @@
                   "hi/api-reference/account/get-profile",
                   "hi/api-reference/account/deposits",
                   "hi/api-reference/account/withdrawals",
+                  "hi/api-reference/account/reports",
                   "hi/api-reference/account/energy-price-alerts",
                   "hi/api-reference/account/api-key-scopes",
                   "hi/api-reference/account/api-key-limits"

@@ -60,7 +60,7 @@ description: "Энергия или bandwidth на адресе не опуск�
 
 ### Заказы и вебхуки
 
-Каждое пополнение появляется в истории заказов ([Список заказов](/ru/api-reference/orders/list-orders)) с `source: "autorefill"`. Чтобы получить только заказы пополнения, вызовите `GET /orders?source=autorefill`; чтобы выгрузить их файлом, используйте [отчёт](/api-reference/account/reports) `autorefill`.
+Каждое пополнение появляется в истории заказов ([Список заказов](/ru/api-reference/orders/list-orders)) с `source: "autorefill"`. Чтобы получить только заказы пополнения, вызовите `GET /orders?source=autorefill`; чтобы выгрузить их файлом, используйте [отчёт](/ru/api-reference/account/reports) `autorefill`.
 
 Каждый заказ пополнения отправляет [вебхук `order.updated`](/ru/api-reference/webhooks/overview) с `source: "autorefill"` — неважно, создано правило на сайте или с API-ключом.
 

@@ -60,7 +60,7 @@ Não há teto de gasto diário: uma regra compra sempre que o nível está abaix
 
 ### Pedidos e webhooks
 
-Toda recarga aparece no seu histórico de pedidos ([Listar pedidos](/pt/api-reference/orders/list-orders)) com `source: "autorefill"`. Para listar apenas os pedidos de recarga, chame `GET /orders?source=autorefill`; para exportá-los como arquivo, use o [relatório](/api-reference/account/reports) `autorefill`.
+Toda recarga aparece no seu histórico de pedidos ([Listar pedidos](/pt/api-reference/orders/list-orders)) com `source: "autorefill"`. Para listar apenas os pedidos de recarga, chame `GET /orders?source=autorefill`; para exportá-los como arquivo, use o [relatório](/pt/api-reference/account/reports) `autorefill`.
 
 Todo pedido de recarga envia um [webhook `order.updated`](/pt/api-reference/webhooks/overview) com `source: "autorefill"`, seja a regra criada no site ou com uma chave de API.
 

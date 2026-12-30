@@ -60,7 +60,7 @@ API कुंजी से बनाए गए नियम की कीमत 
 
 ### ऑर्डर और वेबहुक
 
-हर रिफिल आपके ऑर्डर इतिहास ([ऑर्डर सूची](/hi/api-reference/orders/list-orders)) में `source: "autorefill"` के साथ दिखता है। केवल रिफिल ऑर्डर की सूची पाने के लिए `GET /orders?source=autorefill` कॉल करें; उन्हें फ़ाइल के रूप में एक्सपोर्ट करने के लिए `autorefill` [रिपोर्ट](/api-reference/account/reports) का उपयोग करें।
+हर रिफिल आपके ऑर्डर इतिहास ([ऑर्डर सूची](/hi/api-reference/orders/list-orders)) में `source: "autorefill"` के साथ दिखता है। केवल रिफिल ऑर्डर की सूची पाने के लिए `GET /orders?source=autorefill` कॉल करें; उन्हें फ़ाइल के रूप में एक्सपोर्ट करने के लिए `autorefill` [रिपोर्ट](/hi/api-reference/account/reports) का उपयोग करें।
 
 हर रिफिल ऑर्डर `source: "autorefill"` के साथ [`order.updated` वेबहुक](/hi/api-reference/webhooks/overview) भेजता है, चाहे नियम वेबसाइट पर बनाया गया हो या API कुंजी से।
 
