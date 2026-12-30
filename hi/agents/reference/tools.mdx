@@ -15,4 +15,6 @@ import AgentTools from "/snippets/agent-tools-hi.mdx";
 
 **पैसे:** `spends` — कॉल के समय बैलेंस से पैसे काटता है; `recurring` — अपने-आप चलने वाला खर्च चालू करता है और कनेक्ट किए गए ऐप के लिए [`recurring`](/hi/agents/reference/permissions) चाहिए; `to balance` — पैसे बैलेंस में लौटाता है।
 
+अगर सिस्टम पते पर मुनाफ़ा अभी लेना बाकी है, तो `reset_resale_stats` से `400 SUBLEASE_PROFIT_NOT_COLLECTED` मिलता है। दोबारा रीसेट करने से पहले उस पते के लिए `collect_resale_profit` कॉल करें।
+
 <AgentTools />

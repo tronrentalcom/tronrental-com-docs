@@ -15,4 +15,6 @@ import AgentTools from "/snippets/agent-tools-zh.mdx";
 
 **资金：** `spends`——调用时从余额扣款；`recurring`——开启自动执行的支出，已连接的应用需要 [`recurring`](/zh/agents/reference/permissions) 权限；`to balance`——把资金退回余额。
 
+如果系统地址还有未领取的利润，`reset_resale_stats` 会返回 `400 SUBLEASE_PROFIT_NOT_COLLECTED`。请先对该地址调用 `collect_resale_profit`，然后重试重置操作。
+
 <AgentTools />

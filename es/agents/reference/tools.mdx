@@ -15,4 +15,6 @@ Cada herramienta es una ruta de la [API REST](/es/api-reference/energy/get-price
 
 **Dinero:** `gasta` — cobra del saldo en la llamada; `recurrente` — activa un gasto que se ejecuta solo y necesita [`recurring`](/es/agents/reference/permissions#gasto-que-se-ejecuta-solo-recurring) para una app conectada; `al saldo` — devuelve dinero al saldo.
 
+Si una dirección del sistema tiene ganancias sin cobrar, `reset_resale_stats` devuelve `400 SUBLEASE_PROFIT_NOT_COLLECTED`. Llama a `collect_resale_profit` para esa dirección antes de volver a intentar el restablecimiento.
+
 <AgentTools />

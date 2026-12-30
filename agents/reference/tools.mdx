@@ -15,4 +15,6 @@ Each tool is one route of the [REST API](/api-reference/energy/get-prices), call
 
 **Money:** `spends` — charges the balance at the call; `recurring` — turns on spending that runs by itself and needs [`recurring`](/agents/reference/permissions#spending-that-runs-by-itself-recurring) for a connected app; `to balance` — returns money to the balance.
 
+If a system address has uncollected profit, `reset_resale_stats` returns `400 SUBLEASE_PROFIT_NOT_COLLECTED`. Call `collect_resale_profit` for that address before retrying the reset.
+
 <AgentTools />
