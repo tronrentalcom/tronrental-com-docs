@@ -57,6 +57,9 @@ curl -X POST https://api.tronrental.com/v1/transfer-packages/buy \
 
 | 代码 | 状态 | 何时返回 |
 |------|--------|------|
+| `PACKAGE_NOT_CHARGED` | `400` | 实际扣款为零，包括已全额退款的情况。 |
+| `PACKAGE_ACTIVATION_CHARGED` | `400` | 仅收取了地址激活费。只有此错误码会附带 `detail.error.activation_cost_trx`，以字符串表示 TRX 金额。 |
+| `PACKAGE_OUTCOME_UNKNOWN` | `400` | 可能已扣款。请先核实购买状态，再决定是否重试。 |
 | `ADDRESS_PAUSED` | `400` | 您在该地址上的套餐已[暂停](/zh/api-reference/transfer-packages/pause)——请先恢复。通过账单购买（`buy-invoice`）时返回同样的错误 |
 
 <Info>

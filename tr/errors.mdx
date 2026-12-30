@@ -97,10 +97,7 @@ Node API'nin (`node.tronrental.com`) farklı bir biçimde kendi hata kodları va
 </Note>
 
 <Warning>
-`INSUFFICIENT_BALANCE` her yerde kullanılmaz. `POST /api/v1/smart-mode/activate` ve
-`POST /api/v1/transfer-packages/buy` aynı durumu `400` olarak, mesajla ve **kodsuz** bildirir:
-`{"detail":{"error":{"message":"Insufficient balance"}}}`. Bu iki uç noktada bakiye sorununu yalnızca
-koda bakarak tespit etmeyin.
+Bakiye yetersizse `POST /api/v1/smart-mode/activate` kod olmadan `400` döndürebilir. `POST /api/v1/transfer-packages/buy` için `detail.error.code` ücret durumunu, `detail.error.message` ise ret nedenini bildirir.
 </Warning>
 
 ## Otomatik Dolum kodları
@@ -141,6 +138,9 @@ koda bakarak tespit etmeyin.
 
 | Kod | Durum | Açıklama |
 |------|--------|-------------|
+| `PACKAGE_NOT_CHARGED` | `400` | Tam iade dahil net ücret sıfırdır. |
+| `PACKAGE_ACTIVATION_CHARGED` | `400` | Yalnızca adres etkinleştirme ücreti alındı. Yalnızca bu kodda `detail.error.activation_cost_trx` alanı TRX tutarını metin olarak verir. |
+| `PACKAGE_OUTCOME_UNKNOWN` | `400` | Ücret alınmış olabilir. Tekrar denemeden önce satın alma işlemini kontrol edin. |
 | `ADDRESS_PAUSED` | `400` | Paket satın alma: bu adresteki paketleriniz duraklatılmış. Paket taşıma: yeni adresteki paketleriniz duraklatılmış. Önce devam ettirin |
 | `PACKAGE_NOT_FOUND` | `404` | Duraklatma, devam ettirme veya taşıma: hesabın adreste gereken durumda paketi yok. Cüzdana ad verme, arşivleme veya geri getirme: hesabın adreste paketi yok. Paket silme: hesapta bu ID'ye sahip bir paket yok veya paket zaten silinmiş |
 | `PACKAGE_NOT_SETTLED` | `400` | Duraklatma, devam ettirme veya taşıma: adresteki bir paketin etkinleştirilmesi hâlâ sürüyor — daha sonra yeniden deneyin |

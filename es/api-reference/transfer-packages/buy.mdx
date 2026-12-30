@@ -57,6 +57,9 @@ curl -X POST https://api.tronrental.com/v1/transfer-packages/buy \
 
 | Código | Estado | Cuándo |
 |--------|--------|--------|
+| `PACKAGE_NOT_CHARGED` | `400` | No queda ningún cargo, incluso tras un reembolso total. |
+| `PACKAGE_ACTIVATION_CHARGED` | `400` | Solo se cobró la activación de la dirección. Solo este código incluye `detail.error.activation_cost_trx`, el importe en TRX como cadena. |
+| `PACKAGE_OUTCOME_UNKNOWN` | `400` | Puede haber un cargo. Comprueba la compra antes de volver a intentarlo. |
 | `ADDRESS_PAUSED` | `400` | Tus paquetes en esta dirección están [en pausa](/es/api-reference/transfer-packages/pause) — reanúdalos primero. La compra por factura (`buy-invoice`) devuelve el mismo error |
 
 <Info>

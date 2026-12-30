@@ -1,0 +1,86 @@
+---
+title: 查询地址
+api: GET /v1/tools/address-info
+description: "TRON 地址的激活状态、余额、能量和带宽"
+---
+
+返回地址是否已激活、TRX 和 USDT 余额，以及能量和带宽。
+
+**此端点公开，无需身份验证。**
+
+### 参数
+
+<ParamField query="address" type="string" required>
+  TRON 地址，34 个字符
+</ParamField>
+
+### 响应
+
+<ResponseField name="is_activated" type="boolean">
+  地址尚未存在于网络时为 `false`
+</ResponseField>
+
+<ResponseField name="is_contract" type="boolean">
+  智能合约为 `true`：无法向其委托资源
+</ResponseField>
+
+<ResponseField name="trx_balance" type="string">
+  TRX 余额
+</ResponseField>
+
+<ResponseField name="usdt_balance" type="string">
+  USDT 余额
+</ResponseField>
+
+<ResponseField name="energy_used" type="integer">
+  已用能量
+</ResponseField>
+
+<ResponseField name="energy_limit" type="integer">
+  能量上限
+</ResponseField>
+
+<ResponseField name="bandwidth_used" type="integer">
+  已用带宽总量：免费、质押和委托的带宽，包括超出上限的用量
+</ResponseField>
+
+<ResponseField name="bandwidth_limit" type="integer">
+  免费上限加上质押和委托的带宽
+</ResponseField>
+
+<ResponseField name="bandwidth_available" type="integer">
+  该地址当前可用的带宽
+</ResponseField>
+
+<ResponseField name="trx_usd_rate" type="string | null">
+  TRX/USD 汇率；不可用时为 `null`
+</ResponseField>
+
+<Note>
+  要了解剩余带宽，请读取 `bandwidth_available`。不要用 `bandwidth_limit` 减去 `bandwidth_used`：网络分别计算免费带宽和质押带宽，质押带宽的历史用量不会减少免费额度。
+</Note>
+
+如果网络没有响应，API 返回 `503`，代码为 `TEMPORARILY_UNAVAILABLE`。请等待 `Retry-After` 响应头中的秒数后重试。
+
+### 示例
+
+```bash cURL
+curl "https://api.tronrental.com/v1/tools/address-info?address=TYourAddress..."
+```
+
+```json Response
+{
+  "address": "TYourAddress...",
+  "is_valid": true,
+  "is_activated": true,
+  "is_contract": false,
+  "trx_balance": "12.500000",
+  "usdt_balance": "40.000000",
+  "energy_used": 0,
+  "energy_limit": 0,
+  "bandwidth_used": 251,
+  "bandwidth_limit": 600,
+  "bandwidth_available": 600,
+  "trx_usd_rate": "0.286"
+}
+```

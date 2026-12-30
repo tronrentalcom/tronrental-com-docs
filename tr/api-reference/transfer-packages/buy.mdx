@@ -57,6 +57,9 @@ curl -X POST https://api.tronrental.com/v1/transfer-packages/buy \
 
 | Kod | Durum | Ne zaman |
 |------|--------|------|
+| `PACKAGE_NOT_CHARGED` | `400` | Tam iade dahil net ücret sıfırdır. |
+| `PACKAGE_ACTIVATION_CHARGED` | `400` | Yalnızca adres etkinleştirme ücreti alındı. Yalnızca bu kodda `detail.error.activation_cost_trx` alanı TRX tutarını metin olarak verir. |
+| `PACKAGE_OUTCOME_UNKNOWN` | `400` | Ücret alınmış olabilir. Tekrar denemeden önce satın alma işlemini kontrol edin. |
 | `ADDRESS_PAUSED` | `400` | Bu adresteki paketleriniz [duraklatilmis](/tr/api-reference/transfer-packages/pause) — once devam ettirin. Faturayla satin alma (`buy-invoice`) ayni hatayi dondurur |
 
 <Info>

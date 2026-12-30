@@ -57,6 +57,9 @@ curl -X POST https://api.tronrental.com/v1/transfer-packages/buy \
 
 | कोड | स्थिति | कब |
 |------|--------|------|
+| `PACKAGE_NOT_CHARGED` | `400` | कोई शुद्ध शुल्क नहीं लगा। इसमें पूरा रिफ़ंड भी शामिल है। |
+| `PACKAGE_ACTIVATION_CHARGED` | `400` | केवल एड्रेस सक्रिय करने का शुल्क लगा। सिर्फ़ इस कोड के साथ `detail.error.activation_cost_trx` में TRX राशि स्ट्रिंग के रूप में मिलती है। |
+| `PACKAGE_OUTCOME_UNKNOWN` | `400` | पैसे कटे हो सकते हैं। दोबारा कोशिश करने से पहले खरीद की स्थिति जाँचें। |
 | `ADDRESS_PAUSED` | `400` | इस एड्रेस पर आपके पैकेज [रुके हुए](/hi/api-reference/transfer-packages/pause) हैं — पहले उन्हें फिर से शुरू करें। इनवॉइस से खरीद (`buy-invoice`) भी यही त्रुटि लौटाती है |
 
 <Info>

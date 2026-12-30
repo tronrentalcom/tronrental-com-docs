@@ -41,6 +41,7 @@ Cada conexión puede gastar una cantidad fija en cualquier periodo de 24 horas: 
 
 - Antes de una llamada que gasta, el servidor reserva lo máximo que puede costar: `max_price_trx` más la activación de una dirección nueva en las compras, el precio en Smart Mode, paquetes, activaciones y planes de Node API.
 - Tras la llamada, la reserva pasa a ser el importe real, o se libera si no se cobró nada. Si el resultado es desconocido (un timeout), la reserva se mantiene 24 horas: ante la duda, el límite rechaza.
+- Los reembolsos confirmados de un pedido de energía reducen el gasto de la conexión que lo hizo, incluso después de recibir la respuesta. Si pagaste por activar la dirección, ese cargo sigue contando.
 - El gasto que se ejecuta solo (`recurring`) queda fuera del límite.
 - **Aplicaciones conectadas** en el panel muestra lo que gastó cada app en las últimas 24 horas.
 

@@ -41,6 +41,7 @@ Each connection may spend a set amount in any 24 hours — **100 TRX** unless th
 
 - Before a call that spends, the server reserves the most it can cost: `max_price_trx` plus the activation of a new address for purchases, the price for Smart Mode, packages, activations and Node API plans.
 - After the call the reserve becomes the real amount, or is released if nothing was charged. If the outcome is unknown (a timeout), the reserve stays for 24 hours — the cap errs on the side of refusing.
+- Confirmed refunds for an energy order reduce spending on the connection that placed it, even after the call returns. Any address activation fee you paid still counts.
 - Spending that runs by itself (`recurring`) is outside the cap.
 - **Connected apps** in the dashboard shows what each app spent in the last 24 hours.
 

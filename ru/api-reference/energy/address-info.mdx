@@ -1,0 +1,86 @@
+---
+title: Проверка адреса
+api: GET /v1/tools/address-info
+description: "Активация, балансы, энергия и bandwidth адреса TRON"
+---
+
+Возвращает, активирован ли адрес, его балансы TRX и USDT, энергию и bandwidth.
+
+**Этот эндпоинт публичный — аутентификация не требуется.**
+
+### Параметры
+
+<ParamField query="address" type="string" required>
+  Адрес TRON, 34 символа
+</ParamField>
+
+### Ответ
+
+<ResponseField name="is_activated" type="boolean">
+  `false`, если адреса ещё нет в сети
+</ResponseField>
+
+<ResponseField name="is_contract" type="boolean">
+  `true` для смарт-контракта: делегировать ему ресурсы нельзя
+</ResponseField>
+
+<ResponseField name="trx_balance" type="string">
+  Баланс TRX
+</ResponseField>
+
+<ResponseField name="usdt_balance" type="string">
+  Баланс USDT
+</ResponseField>
+
+<ResponseField name="energy_used" type="integer">
+  Израсходовано энергии
+</ResponseField>
+
+<ResponseField name="energy_limit" type="integer">
+  Лимит энергии
+</ResponseField>
+
+<ResponseField name="bandwidth_used" type="integer">
+  Весь израсходованный bandwidth: бесплатный, застейканный и делегированный, включая расход сверх лимита
+</ResponseField>
+
+<ResponseField name="bandwidth_limit" type="integer">
+  Бесплатный лимит плюс застейканный и делегированный bandwidth
+</ResponseField>
+
+<ResponseField name="bandwidth_available" type="integer">
+  Bandwidth, который адрес может потратить сейчас
+</ResponseField>
+
+<ResponseField name="trx_usd_rate" type="string | null">
+  Курс TRX/USD; `null`, если недоступен
+</ResponseField>
+
+<Note>
+  Чтобы узнать остаток bandwidth, читайте `bandwidth_available`. Не вычитайте `bandwidth_used` из `bandwidth_limit`: сеть считает бесплатный и застейканный bandwidth отдельно, и старый расход застейканного не уменьшает бесплатный остаток.
+</Note>
+
+Если сеть не ответила, API возвращает `503` с кодом `TEMPORARILY_UNAVAILABLE`. Повторите запрос через число секунд из заголовка `Retry-After`.
+
+### Пример
+
+```bash cURL
+curl "https://api.tronrental.com/v1/tools/address-info?address=TYourAddress..."
+```
+
+```json Response
+{
+  "address": "TYourAddress...",
+  "is_valid": true,
+  "is_activated": true,
+  "is_contract": false,
+  "trx_balance": "12.500000",
+  "usdt_balance": "40.000000",
+  "energy_used": 0,
+  "energy_limit": 0,
+  "bandwidth_used": 251,
+  "bandwidth_limit": 600,
+  "bandwidth_available": 600,
+  "trx_usd_rate": "0.286"
+}
+```

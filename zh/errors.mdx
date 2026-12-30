@@ -92,9 +92,7 @@ Node API（`node.tronrental.com`）有自己的错误代码，格式也不同—
 </Note>
 
 <Warning>
-`INSUFFICIENT_BALANCE` 并非处处适用。`POST /api/v1/smart-mode/activate` 和
-`POST /api/v1/transfer-packages/buy` 会把同样的情况报成 `400`，只带消息、**不带代码**：
-`{"detail":{"error":{"message":"Insufficient balance"}}}`。在这两个端点上，请勿仅凭代码判断余额不足。
+余额不足时，`POST /api/v1/smart-mode/activate` 可能返回不含错误码的 `400`。对于 `POST /api/v1/transfer-packages/buy`，`detail.error.code` 表示扣款情况，`detail.error.message` 说明失败原因。
 </Warning>
 
 ## 自动补充代码
@@ -135,6 +133,9 @@ Node API（`node.tronrental.com`）有自己的错误代码，格式也不同—
 
 | 代码 | 状态 | 说明 |
 |------|--------|-------------|
+| `PACKAGE_NOT_CHARGED` | `400` | 实际扣款为零，包括已全额退款的情况。 |
+| `PACKAGE_ACTIVATION_CHARGED` | `400` | 仅收取了地址激活费。只有此错误码会附带 `detail.error.activation_cost_trx`，以字符串表示 TRX 金额。 |
+| `PACKAGE_OUTCOME_UNKNOWN` | `400` | 可能已扣款。请先核实购买状态，再决定是否重试。 |
 | `ADDRESS_PAUSED` | `400` | 购买套餐：您在该地址上的套餐已暂停。迁移套餐：您在新地址上的套餐已暂停。请先恢复 |
 | `PACKAGE_NOT_FOUND` | `404` | 暂停、恢复或迁移：账户在该地址上没有处于所需状态的套餐。为钱包命名、归档或恢复钱包：账户在该地址上没有套餐。删除套餐：账户没有此 ID 的套餐，或该套餐已被删除 |
 | `PACKAGE_NOT_SETTLED` | `400` | 暂停、恢复或迁移：该地址上有套餐仍在激活中——请稍后重试 |

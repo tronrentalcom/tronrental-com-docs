@@ -41,6 +41,7 @@ Her bağlantı herhangi bir 24 saatte belirli bir tutar harcayabilir — kullan�
 
 - Harcama yapan bir çağrıdan önce sunucu, çağrının tutabileceği en yüksek tutarı ayırır: satın almalarda `max_price_trx` artı yeni bir adresin aktivasyonu; Smart Mode, paketler, aktivasyonlar ve Node API planlarında fiyat.
 - Çağrıdan sonra ayrılan tutar gerçek tutara dönüşür veya ücret alınmadıysa serbest bırakılır. Sonuç bilinmiyorsa (zaman aşımı), ayrılan tutar 24 saat kalır — limit şüphede reddetmeyi tercih eder.
+- Enerji siparişi için onaylanan iadeler, çağrı yanıtlandıktan sonra bile siparişi veren bağlantının harcamasını azaltır. Adres aktivasyonu için ödediğiniz ücret harcamaya dahil kalır.
 - Kendi kendine çalışan harcamalar (`recurring`) limitin dışındadır.
 - Paneldeki **Bağlı uygulamalar** her uygulamanın son 24 saatte ne harcadığını gösterir.
 

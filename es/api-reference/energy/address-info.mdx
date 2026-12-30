@@ -1,0 +1,86 @@
+---
+title: Consultar dirección
+api: GET /v1/tools/address-info
+description: "Activación, saldos, energía y bandwidth de una dirección TRON"
+---
+
+Devuelve si una dirección está activada, sus saldos en TRX y USDT, y su energía y bandwidth.
+
+**Este endpoint es público: no requiere autenticación.**
+
+### Parámetros
+
+<ParamField query="address" type="string" required>
+  Dirección TRON, 34 caracteres
+</ParamField>
+
+### Respuesta
+
+<ResponseField name="is_activated" type="boolean">
+  `false` si la dirección aún no existe en la red
+</ResponseField>
+
+<ResponseField name="is_contract" type="boolean">
+  `true` si es un contrato inteligente: no se le pueden delegar recursos
+</ResponseField>
+
+<ResponseField name="trx_balance" type="string">
+  Saldo en TRX
+</ResponseField>
+
+<ResponseField name="usdt_balance" type="string">
+  Saldo en USDT
+</ResponseField>
+
+<ResponseField name="energy_used" type="integer">
+  Energía usada
+</ResponseField>
+
+<ResponseField name="energy_limit" type="integer">
+  Límite de energía
+</ResponseField>
+
+<ResponseField name="bandwidth_used" type="integer">
+  Bandwidth total usado: gratuito, en staking y delegado, incluido el uso por encima del límite
+</ResponseField>
+
+<ResponseField name="bandwidth_limit" type="integer">
+  Límite gratuito más el bandwidth en staking y delegado
+</ResponseField>
+
+<ResponseField name="bandwidth_available" type="integer">
+  Bandwidth que la dirección puede gastar ahora
+</ResponseField>
+
+<ResponseField name="trx_usd_rate" type="string | null">
+  Tipo de cambio TRX/USD; `null` si no está disponible
+</ResponseField>
+
+<Note>
+  Para saber cuánto bandwidth queda, lea `bandwidth_available`. No reste `bandwidth_used` de `bandwidth_limit`: la red cuenta por separado el bandwidth gratuito y el de staking, y el uso anterior del de staking no reduce el gratuito.
+</Note>
+
+Si la red no responde, la API devuelve `503` con el código `TEMPORARILY_UNAVAILABLE`. Reintente tras los segundos indicados en la cabecera `Retry-After`.
+
+### Ejemplo
+
+```bash cURL
+curl "https://api.tronrental.com/v1/tools/address-info?address=TYourAddress..."
+```
+
+```json Response
+{
+  "address": "TYourAddress...",
+  "is_valid": true,
+  "is_activated": true,
+  "is_contract": false,
+  "trx_balance": "12.500000",
+  "usdt_balance": "40.000000",
+  "energy_used": 0,
+  "energy_limit": 0,
+  "bandwidth_used": 251,
+  "bandwidth_limit": 600,
+  "bandwidth_available": 600,
+  "trx_usd_rate": "0.286"
+}
+```
