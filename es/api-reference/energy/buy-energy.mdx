@@ -46,6 +46,8 @@ Delega energia a la direccion TRON especificada. El costo se deduce del saldo de
   no cobró nada, como `409 PRICE_CHANGED` o `402 INSUFFICIENT_BALANCE`, la clave vuelve a quedar libre:
   reintente con ella y el nuevo precio.
 
+  Durante 24 horas, un reintento con la misma clave y el mismo cuerpo devuelve la respuesta guardada. Puede seguir indicando `submitted_unknown` aunque el pedido ya esté en `filled` o `failed`. Consulte el estado actual con [`GET /orders/{id}`](/es/api-reference/orders/get-order). No vuelva a comprar mientras desconozca el resultado.
+
   Mientras la primera solicitud con la clave sigue en curso, un reintento recibe
   `409 IDEMPOTENT_REQUEST_IN_PROGRESS`: espere unos segundos y reintente con la misma clave. Si no se
   puede comprobar la clave, la solicitud se rechaza con `503 IDEMPOTENCY_UNAVAILABLE` antes de comprar

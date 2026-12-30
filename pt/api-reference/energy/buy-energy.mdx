@@ -46,6 +46,8 @@ Delega energia ao endereço TRON especificado. O custo é deduzido do saldo da s
   não cobrou nada, como `409 PRICE_CHANGED` ou `402 INSUFFICIENT_BALANCE`, a chave fica livre de novo:
   repita com ela e o novo preço.
 
+  Durante 24 horas, uma nova tentativa com a mesma chave e o mesmo corpo retorna a resposta salva. Ela pode continuar mostrando `submitted_unknown` mesmo que o pedido já esteja em `filled` ou `failed`. Consulte o status atual em [`GET /orders/{id}`](/pt/api-reference/orders/get-order). Não compre de novo enquanto o resultado estiver indefinido.
+
   Enquanto a primeira requisição com a chave ainda está em execução, uma repetição recebe
   `409 IDEMPOTENT_REQUEST_IN_PROGRESS`: aguarde alguns segundos e repita com a mesma chave. Se a chave
   não puder ser verificada, a requisição é recusada com `503 IDEMPOTENCY_UNAVAILABLE` antes de qualquer

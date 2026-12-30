@@ -46,6 +46,8 @@ Delegates energy to the specified TRON address. The cost is deducted from your a
   charged nothing, such as `409 PRICE_CHANGED` or `402 INSUFFICIENT_BALANCE`, the key is free again:
   retry with it and the new price.
 
+  For 24 hours, a retry with the same key and body replays the saved response. It can still show `submitted_unknown` after the order has reached `filled` or `failed`. Check [`GET /orders/{id}`](/api-reference/orders/get-order) for the current status. Do not buy again while the outcome is unknown.
+
   While the first request with the key is still running, a retry gets
   `409 IDEMPOTENT_REQUEST_IN_PROGRESS`: wait a few seconds and retry with the same key. If the key
   cannot be checked, the request is refused with `503 IDEMPOTENCY_UNAVAILABLE` before anything is
