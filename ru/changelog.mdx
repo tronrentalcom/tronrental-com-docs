@@ -6,6 +6,14 @@ rss: true
 
 Новые возможности и изменения на сайте TronRental, в вашем личном кабинете и в API. Фильтруйте записи по тегу или подпишитесь на RSS-ленту.
 
+<Update label="2026-12-30" description="Проверка адреса через API" tags={["API", "Energy", "Bandwidth"]}>
+Один запрос показывает, активирован ли адрес TRON, его балансы TRX и USDT, энергию и bandwidth, в том числе сколько bandwidth адрес может потратить сейчас. API-ключ не нужен. [Проверка адреса](/ru/api-reference/energy/address-info)
+</Update>
+
+<Update label="2026-12-30" description="Пакеты переводов: что списано при отказе" tags={["Transfer Packages", "API"]}>
+Если покупка пакета с баланса не прошла, в ошибке API теперь есть код, по которому видно, что списано: ничего, только активация адреса или неизвестно. Если неизвестно, проверьте покупку перед повтором. [Купить пакет](/ru/api-reference/transfer-packages/buy)
+</Update>
+
 <Update label="2026-12-29" description="Вывод только в TRX" tags={["Withdrawals", "API"]}>
 Ломающее изменение: баланс теперь выводится только в TRX. Варианта с USDT больше нет ни на странице вывода, ни у AI-ассистента, а API на `currency: USDT` отвечает `400 USDT_WITHDRAWAL_CLOSED` и ничего не списывает. Эндпоинт фиксации курса USDT удалён, а `GET /v1/account/withdrawal-fee` больше не возвращает поля для USDT. Прошлые выводы в USDT остаются в истории. Пополнения и инвойсы в USDT работают как раньше. [Выводы](/ru/api-reference/account/withdrawals)
 </Update>

@@ -2,6 +2,18 @@
 
 What's new in TronRental. The same log, with tag filters and an RSS feed, is published at https://docs.tronrental.com/changelog.
 
+## 2026-12-30 · Check an address through the API
+
+Tags: API, Energy, Bandwidth
+
+One request tells you whether a TRON address is activated, its TRX and USDT balances, and its energy and bandwidth, including the bandwidth it can spend now. No API key is needed. [Check Address](https://docs.tronrental.com/api-reference/energy/address-info)
+
+## 2026-12-30 · Transfer Packages: what a refused purchase charged
+
+Tags: Transfer Packages, API
+
+When the purchase of a package from your balance is refused, the API error now has a code that says what was charged: nothing, only the address activation, or unknown. If it is unknown, check the purchase before you try again. [Buy Package](https://docs.tronrental.com/api-reference/transfer-packages/buy)
+
 ## 2026-12-29 · Withdrawals in TRX only
 
 Tags: Withdrawals, API

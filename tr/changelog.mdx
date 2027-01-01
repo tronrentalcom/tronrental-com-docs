@@ -6,6 +6,14 @@ rss: true
 
 TronRental web sitesindeki, kontrol panelinizdeki ve API'deki yeni özellikler ve değişiklikler. Etikete göre filtreleyebilir veya RSS akışına abone olabilirsiniz.
 
+<Update label="2026-12-30" description="API ile adres sorgulama" tags={["API", "Energy", "Bandwidth"]}>
+Tek bir istek, TRON adresinin etkin olup olmadığını, TRX ve USDT bakiyelerini, enerjisini ve bant genişliğini gösterir; şu anda harcayabileceği bant genişliği de buna dahildir. API anahtarı gerekmez. [Adres Sorgulama](/tr/api-reference/energy/address-info)
+</Update>
+
+<Update label="2026-12-30" description="Transfer paketleri: reddedilen satın almada ne tahsil edildi" tags={["Transfer Packages", "API"]}>
+Bakiyenizle paket satın alma işlemi reddedildiğinde API hatası artık neyin tahsil edildiğini belirten bir kod içerir: hiçbir şey, yalnızca adres etkinleştirme ücreti veya bilinmiyor. Bilinmiyorsa tekrar denemeden önce satın alma işlemini kontrol edin. [Paket Satın Al](/tr/api-reference/transfer-packages/buy)
+</Update>
+
 <Update label="2026-12-29" description="Çekimler yalnızca TRX ile" tags={["Withdrawals", "API"]}>
 Geriye uyumsuz değişiklik: bakiye artık yalnızca TRX olarak çekilir. USDT seçeneği çekim sayfasından ve yapay zekâ asistanından kaldırıldı; API, `currency: USDT` için hiçbir ücret almadan `400 USDT_WITHDRAWAL_CLOSED` döndürür. USDT kurunu sabitleyen uç nokta kaldırıldı ve `GET /v1/account/withdrawal-fee` artık USDT alanlarını döndürmüyor. Önceki USDT çekimleriniz geçmişte kalır. USDT ile yatırma ve faturalar eskisi gibi çalışır. [Çekimler](/tr/api-reference/account/withdrawals)
 </Update>
