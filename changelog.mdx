@@ -6,6 +6,14 @@ rss: true
 
 New features and changes across the TronRental website, your dashboard and the API. Filter by tag or subscribe to the RSS feed.
 
+<Update label="2026-12-30" description="Check an address through the API" tags={["API", "Energy", "Bandwidth"]}>
+One request tells you whether a TRON address is activated, its TRX and USDT balances, and its energy and bandwidth, including the bandwidth it can spend now. No API key is needed. [Check Address](/api-reference/energy/address-info)
+</Update>
+
+<Update label="2026-12-30" description="Transfer Packages: what a refused purchase charged" tags={["Transfer Packages", "API"]}>
+When the purchase of a package from your balance is refused, the API error now has a code that says what was charged: nothing, only the address activation, or unknown. If it is unknown, check the purchase before you try again. [Buy Package](/api-reference/transfer-packages/buy)
+</Update>
+
 <Update label="2026-12-29" description="Withdrawals in TRX only" tags={["Withdrawals", "API"]}>
 Breaking change: the balance is now withdrawn in TRX only. The USDT option is gone from the withdrawal page and from the AI assistant, and the API returns `400 USDT_WITHDRAWAL_CLOSED` for `currency: USDT` without charging anything. The USDT rate lock endpoint is removed, and `GET /v1/account/withdrawal-fee` no longer returns the USDT fields. Your earlier USDT withdrawals stay in the history. Deposits and invoices in USDT work as before. [Withdrawals](/api-reference/account/withdrawals)
 </Update>

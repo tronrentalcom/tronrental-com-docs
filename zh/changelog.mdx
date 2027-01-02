@@ -6,6 +6,14 @@ rss: true
 
 TronRental 网站、控制台和 API 的新功能与变更。可按标签筛选，或订阅 RSS 源。
 
+<Update label="2026-12-30" description="通过 API 查询地址" tags={["API", "Energy", "Bandwidth"]}>
+一次请求即可了解 TRON 地址是否已激活、TRX 和 USDT 余额，以及能量和带宽，包括当前可用的带宽。无需 API 密钥。 [查询地址](/zh/api-reference/energy/address-info)
+</Update>
+
+<Update label="2026-12-30" description="转账套餐：购买失败时的扣款情况" tags={["Transfer Packages", "API"]}>
+使用余额购买套餐失败时，API 错误现在会附带错误码，说明扣款情况：未扣款、仅收取地址激活费，或结果未知。如果结果未知，请先核实购买状态，再决定是否重试。 [购买套餐](/zh/api-reference/transfer-packages/buy)
+</Update>
+
 <Update label="2026-12-29" description="仅支持 TRX 提现" tags={["Withdrawals", "API"]}>
 不兼容变更：余额现在只能以 TRX 提现。提现页面和 AI 助手中的 USDT 选项已移除；API 收到 `currency: USDT` 时返回 `400 USDT_WITHDRAWAL_CLOSED`，不会扣款。锁定 USDT 汇率的端点已删除，`GET /v1/account/withdrawal-fee` 不再返回 USDT 相关字段。您以前的 USDT 提现记录仍保留在历史中。USDT 充值和账单照常使用。 [提现](/zh/api-reference/account/withdrawals)
 </Update>

@@ -6,6 +6,14 @@ rss: true
 
 Novedades y cambios en el sitio web de TronRental, en tu panel y en la API. Filtra por etiqueta o suscríbete al feed RSS.
 
+<Update label="2026-12-30" description="Consulta de direcciones por API" tags={["API", "Energy", "Bandwidth"]}>
+Una sola petición te dice si una dirección TRON está activada, sus saldos en TRX y USDT, y su energía y bandwidth, incluido el bandwidth que puede gastar ahora. No hace falta clave de API. [Consultar dirección](/es/api-reference/energy/address-info)
+</Update>
+
+<Update label="2026-12-30" description="Paquetes de transferencias: qué se cobró en una compra rechazada" tags={["Transfer Packages", "API"]}>
+Si se rechaza la compra de un paquete con tu saldo, el error de la API ahora incluye un código que indica qué se cobró: nada, solo la activación de la dirección, o no se sabe. Si no se sabe, comprueba la compra antes de volver a intentarlo. [Comprar paquete](/es/api-reference/transfer-packages/buy)
+</Update>
+
 <Update label="2026-12-29" description="Retiros solo en TRX" tags={["Withdrawals", "API"]}>
 Cambio incompatible: el saldo ahora se retira solo en TRX. La opción de USDT ya no está en la página de retiro ni en el asistente de IA, y la API responde `400 USDT_WITHDRAWAL_CLOSED` a `currency: USDT` sin cobrar nada. Se eliminó el endpoint que fijaba el tipo de cambio de USDT, y `GET /v1/account/withdrawal-fee` ya no devuelve los campos de USDT. Tus retiros anteriores en USDT siguen en el historial. Los depósitos y las facturas en USDT funcionan como antes. [Retiros](/es/api-reference/account/withdrawals)
 </Update>
